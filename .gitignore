@@ -1,0 +1,11 @@
+.venv/
+.pio/
+.ruff_cache/
+__pycache__/
+*.pyc
+build/
+runs/
+*.sqlite*
+.DS_Store
+*.slxc
+slprj/
