@@ -2,7 +2,9 @@
 
 **Can a speed controller hide a failing motor?** In the shaft friction experiment the controller holds 1,800 rpm while the motor draws more current. A separate physics model estimates how a healthy machine would respond to the same drive command. The difference helps a classifier spot degradation before any protection trips.
 
-This project includes a DC motor–generator simulator, ESP32 firmware, a CAN hardware-in-the-loop (HIL) test runner, an independent digital twin, maintenance models, a local dashboard and MATLAB/Simulink replay tools.
+This laboratory project combines a DC motor–generator simulator, a three-phase induction pump model, ESP32 firmware, CAN hardware-in-the-loop (HIL) tooling, adaptive digital twins, on-device inference and MATLAB/Simulink replay.
+
+[Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/workflows/verify.yml)
 
 ![Desktop dashboard showing the shaft friction experiment](docs/dashboard.png)
 
@@ -18,7 +20,7 @@ make test
 make demo
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting. The web interface runs locally and has no actuator control endpoint. Stop the server with Control-C. For a self-contained presentation, run `make offline` and open `build/ECU-Demo.html`. It includes the 11 precomputed scenarios at 1,800 rpm, replay, FFT and CSV export.
+Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting. The web interface runs locally and has no actuator control endpoint. Stop the server with Control-C. For a self-contained presentation, run `make offline` and open `build/ECU-Demo.html`. It includes 11 DC scenarios at 1,800 rpm, six pump experiments, replay, FFT, spectrograms, local maintenance references and CSV export.
 
 ### A three-minute demonstration
 
@@ -26,6 +28,15 @@ Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting
 2. Switch to **Increasing shaft friction**. At 5 s friction begins to rise. At the end, measured speed is still about 1,800 rpm while the healthy model predicts around 2,074 rpm. The controller has compensated by raising duty.
 3. Choose **Rotor imbalance**, select **FFT**, and scrub to 10 seconds. A peak near 30 Hz corresponds to one revolution per cycle. Watch the estimated time to the example 80 mg inspection limit.
 4. Choose **CAN telemetry timeout**. The drive request falls to zero 50 ms after the last good pair. Even though data resumes, the fault stays latched.
+
+## Explore the industrial extensions
+
+![Three-phase pump model and simulated bearing vibration](docs/pump.png)
+
+- **DC drive** shows estimated friction and winding resistance, capture quality and pre-trip readings. Compare the EKF and UKF with the [tracking commands](docs/industry.md#reproduce-an-investigation).
+- **Induction pump** shows operating points and high-rate vibration and phase current analysis. Choose rotor modulation to see sidebands, then valve restriction to compare flow and head.
+- **Maintenance** separates measured hydraulic results from synthetic remaining life. Search the service notes or run `python -m lab ask "Why did telemetry stop?" --case dropout`.
+- **Integration** includes eight ESP32 builds, a [CAN database](hardware/ecu.dbc), a passive PCB and printable carrier, [local industrial interfaces](docs/industry.md#local-integration), a Docker historian, and [signed build verification](docs/assurance.md#release-evidence).
 
 ## How it fits together
 
@@ -60,11 +71,11 @@ Run and capture commands append to `runs/lab.sqlite`. Each CSV export replaces i
 
 ## Evidence and limits
 
-- [Validation results](reports/validation.md) compare thresholds, model residuals, a raw-feature forest and the hybrid forest. The [machine-readable scores](reports/benchmark.json) include a shifted test with extra measurement error. All reported scores come from synthetic data.
+- [Validation results](reports/validation.md) compare thresholds, model residuals, a raw-feature forest and the hybrid forest. The [machine-readable scores](reports/benchmark.json) include a shifted test with extra measurement error. The DC drive scores are synthetic. The independent [hydraulic benchmark](reports/hydraulics.json) uses measured UCI data from a different rig. The [lifetime report](reports/life.json) uses simulated histories and falls short of its uncertainty target.
 - [Model and research notes](docs/method.md) describe the physics, feature windows, calibration assumptions, experiment design and MATLAB workflow.
 - [Bench guide](docs/hardware.md) specifies the parts, pin assignments, isolated HIL procedure, timing checks and physical commissioning steps.
 - [CAN protocol](docs/protocol.md) defines frame packing, scheduling, fault masks and serial commands.
 
-**Verification boundary.** The software tests exercise the C++ core, three firmware roles with in-memory I/O, data pipeline and synthetic classifiers. All seven PlatformIO targets have been cross-compiled. Real wiring, CAN deadlines, plant parameters, protection performance and model accuracy need bench measurements. MATLAB and Simulink have a separate verification job. The AI has no authority to move a motor or clear a fault.
+**Verification boundary.** The software tests exercise the C++ core, three firmware roles with in-memory I/O, data pipeline and synthetic classifiers. All eight PlatformIO targets have been cross-compiled. The [132-case campaign](reports/native-campaign.csv) uses mocked I/O, and the [24-hour endurance run](reports/endurance.json) uses accelerated simulated time. Real wiring, CAN deadlines, plant parameters, protection performance and model accuracy need bench measurements. MATLAB and Simulink have a separate verification job. The AI has no authority to move a motor or clear a fault.
 
 This is a teaching and research prototype for an isolated laboratory rig. Keep it off vehicles and operational machinery. Use independent hardware protection and a supervised test procedure before any powered experiment.
