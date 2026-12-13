@@ -1,0 +1,11 @@
+*
+!firmware/
+!firmware/include/
+!firmware/include/*.hpp
+!firmware/native/
+!firmware/native/sim.cpp
+!lab/
+!lab/*.py
+!requirements*.txt
+**/__pycache__/
+**/*.pyc

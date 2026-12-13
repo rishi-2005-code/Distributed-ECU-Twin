@@ -1,0 +1,68 @@
+services:
+  influx:
+    image: influxdb:2.7
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: labadmin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:?set INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ecu
+      DOCKER_INFLUXDB_INIT_BUCKET: lab
+      DOCKER_INFLUXDB_INIT_RETENTION: 72h
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:?set INFLUX_TOKEN}
+    volumes:
+      - history:/var/lib/influxdb2
+      - configuration:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      retries: 30
+      interval: 4s
+      timeout: 3s
+  provision:
+    image: python:3.12-slim-bookworm
+    depends_on:
+      influx:
+        condition: service_healthy
+    entrypoint: ["python","-B","/provision.py"]
+    environment:
+      INFLUX_TOKEN: ${INFLUX_TOKEN:?set INFLUX_TOKEN}
+    volumes:
+      - ./deployment/provision.py:/provision.py:ro
+      - reader:/read
+      - writer:/write
+  exporter:
+    build: .
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+    environment:
+      ECU_COMPOSE: '1'
+      ECU_API_TOKEN: ${ECU_API_TOKEN:?set ECU_API_TOKEN}
+    volumes:
+      - writer:/write:ro
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  grafana:
+    image: grafana/grafana:12.3.0
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+    user: "472:0"
+    entrypoint: ["/bin/sh", "-ec", 'export INFLUX_TOKEN="$$(cat /read/token)" && exec /run.sh']
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD}
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+    ports:
+      - "127.0.0.1:3300:3000"
+    volumes:
+      - reader:/read:ro
+      - ./deployment/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./deployment/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./deployment/panels:/var/lib/grafana/dashboards:ro
+volumes:
+  history:
+  configuration:
+  reader:
+  writer:

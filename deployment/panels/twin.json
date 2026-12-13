@@ -1,0 +1,175 @@
+{
+  "uid": "ecu-lab",
+  "title": "Distributed ECU Twin",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Shaft speed",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecu"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"lab\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"ecu\" and r._field == \"rpm\") |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "rpm",
+          "displayName": "${__field.labels.source}"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Bus current",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecu"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"lab\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"ecu\" and r._field == \"bus_a\") |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "amp",
+          "displayName": "${__field.labels.source}"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Case temperature",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecu"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"lab\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"ecu\" and r._field == \"temp_c\") |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "displayName": "${__field.labels.source}"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Duty",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecu"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"lab\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"ecu\" and r._field == \"duty\") |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "displayName": "${__field.labels.source}"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Latched mask",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecu"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"lab\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"ecu\" and r._field == \"faults\") |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "displayName": "${__field.labels.source}"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Sample validity",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "influxdb",
+        "uid": "ecu"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "query": "from(bucket: \"lab\") |> range(start: v.timeRangeStart, stop: v.timeRangeStop) |> filter(fn: (r) => r._measurement == \"ecu\" and r._field == \"valid\") |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "displayName": "${__field.labels.source}"
+        }
+      }
+    }
+  ]
+}
