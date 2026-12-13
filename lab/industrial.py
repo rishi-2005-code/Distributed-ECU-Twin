@@ -13,6 +13,9 @@ from .rotating import PROFILES, analyze, burst, pump, read_burst
 
 
 def add_commands(subs):
+    from . import bench
+
+    bench.add(subs)
     p = subs.add_parser("bearings")
     p.add_argument("archive", type=Path)
     p.set_defaults(handler=run)
