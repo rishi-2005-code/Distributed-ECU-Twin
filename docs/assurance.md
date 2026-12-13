@@ -18,7 +18,11 @@ The project is intended for isolated educational experiments. Its controller, es
 | OPS-01 | Prevent duplicate alerts and orders, preserve confirmed incidents during rework and require comparable measurements for closure. | [Order and retry checks](../tests/test_fleet.py), [recovery checks](../tests/test_ops.py) |
 | OPS-02 | Check synchronized metering, delivery constraints and C++ register interoperability. | [Power fixtures](../tests/test_meter.py), [RTU frame tests](../tests/test_rtu.py) |
 | SEC-02 | Separate device and browser trust, reject replay and revoke credentials on recovery. | [Local TLS, session, release and restore checks](../tests/test_site.py) |
-| SEC-01 | Reject bad signatures, role mismatch, image changes, SBOM changes and replayed counters. | Release tests, [temporary-key verification for ten roles](../tools/check_release.sh) |
+| SEC-01 | Reject bad signatures, role mismatch, image changes, SBOM changes and replayed counters. | Release tests, [temporary-key verification for eleven roles](../tools/check_release.sh) |
+| LINE-01 | Preserve water balance and inhibit unavailable or blocked stages across 4,096 fault masks. | [Simulation results](../reports/line-injection.json), [firmware parser and receipt tests](../tests/test_line.py), [open physical checks](../hardware/industrial/pilot-checklist.md) |
+| ML-02 | Match quantized current classifier outputs and require new inspection evidence after repair. | [Generated cases and inspection tests](../tests/test_evidence.py) |
+| OPS-03 | Keep separate causes, supervise telemetry loss, enforce stock limits and recheck schedules. | [Reliability checks](../tests/test_reliability.py), [planning and reporting tests](../tests/test_planning.py) |
+| SEC-03 | Detect duplicate or conflicting offline edits and reject replayed site reports. | [Sync and rollup tests](../tests/test_field_cloud.py), [offline browser test](../tools/check_mobile.py) |
 | INT-01 | Restrict interfaces to observation. Reject unauthorized HTTP, write requests and stale data. | [Loopback tests](../integration/test_bridge.py), [Grafana checks](../tools/stack_test.py) |
 
 ## Preliminary failure mode and effects analysis
