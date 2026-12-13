@@ -154,3 +154,19 @@ def windows(d, twin):
     return np.asarray(ends, dtype=int), np.asarray(features).reshape(
         (-1, len(RAW + DELTA))
     )
+
+
+def current_window(d, end):
+    """Only carry advice until the next hop on an uninterrupted running stream."""
+    n = len(d["ms"])
+    if not 0 <= end < n or n - 1 - end >= 50:
+        return False
+    for i in range(end, n):
+        if not d["valid"][i] or d["faults"][i] or d["state"][i] != 1:
+            return False
+        if i > end and (
+            (d["seq"][i] - d["seq"][i - 1]) % 256 != 1
+            or not 4 <= d["ms"][i] - d["ms"][i - 1] <= 16
+        ):
+            return False
+    return True

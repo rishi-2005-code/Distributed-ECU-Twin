@@ -6,6 +6,7 @@ from functools import lru_cache
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from .data import ROOT, reasons
+from .twin import current_window
 
 
 @lru_cache(maxsize=1)
@@ -27,16 +28,7 @@ def retrieve(query, packet):
     fault = reasons(raw["faults"][i])
     valid = bool(raw["valid"][i])
     est = packet["estimates"][-1] if packet["estimates"] else None
-    label = (
-        est["label"]
-        if est
-        and valid
-        and not fault
-        and raw["state"][i] == 1
-        and i - est["idx"] < 50
-        and all(raw["valid"][est["idx"] :])
-        else None
-    )
+    label = est["label"] if est and current_window(raw, est["idx"]) else None
     corpus = cards()
     vec = TfidfVectorizer(stop_words="english", ngram_range=(1, 2))
     matrix = vec.fit_transform(

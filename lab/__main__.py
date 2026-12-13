@@ -8,7 +8,7 @@ from .health import TRAIN, fit, predict, report
 from .industrial import add_commands
 from .serialio import capture, run_hil, verify
 from .server import serve
-from .twin import Motor, calibrate, observe, windows
+from .twin import Motor, calibrate, current_window, observe, windows
 
 
 def main():
@@ -97,11 +97,7 @@ def main():
     key = store(d, source, a.db)
     write_csv(d, a.out)
     end, x = windows(d, observe(d, motor))
-    last = (
-        predict(x[-1:])
-        if len(x) and end[-1] >= len(d["ms"]) - 51 and d["state"][-1] == 1
-        else []
-    )
+    last = predict(x[-1:]) if len(x) and current_window(d, end[-1]) else []
     result = {
         "source": source,
         "session": key,

@@ -25,6 +25,7 @@ from lab.release import digest, sign, verify
 from lab.rotating import analyze, burst, pump, read_burst
 from lab.serialio import COMMANDS
 from lab.server import extensions, payload
+from lab.twin import current_window
 
 
 class Experiments(unittest.TestCase):
@@ -156,6 +157,45 @@ class Experiments(unittest.TestCase):
         self.assertIsNone(event["now"])
         self.assertEqual(event["ms"] - event["previous"]["ms"], 50)
         self.assertIn("Telemetry timeout", event["reasons"])
+
+    def test_stale_advisory(self):
+        d = {k: v[:-2] for k, v in simulate("drag").items()}
+        self.assertTrue(current_window(d, 2349))
+        for key, value in [
+            ("valid", 0),
+            ("seq", 7),
+            ("ms", 31000),
+            ("state", 0),
+            ("faults", 4),
+        ]:
+            altered = {k: v.copy() for k, v in d.items()}
+            altered[key][-1] = value
+            self.assertFalse(current_window(altered, 2349))
+        d["seq"][-1] += 3
+        self.assertIsNone(
+            retrieve("drag", payload(d, "replay"))["evidence"]["advisory"]
+        )
+        log = self.path / "dropped.csv"
+        write_csv(d, log)
+        with (
+            redirect_stdout(io.StringIO()) as output,
+            patch.object(
+                sys,
+                "argv",
+                [
+                    "lab",
+                    "run",
+                    "--csv",
+                    str(log),
+                    "--db",
+                    str(self.path / "log.db"),
+                    "--out",
+                    str(self.path / "copy.csv"),
+                ],
+            ),
+        ):
+            main()
+        self.assertIsNone(json.loads(output.getvalue())["latest_advisory"])
 
     def test_scoring(self):
         write_csv(simulate("drag"), self.path / "one.csv")
