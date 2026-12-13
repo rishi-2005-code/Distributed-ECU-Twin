@@ -179,9 +179,19 @@ def server(store, port, listen="127.0.0.1", cert=None, key=None):
     Handler.store = store
 
     class SiteServer(ThreadingHTTPServer):
+        reports = None
+        report_due = 0.0
         due = 0.0
 
         def service_actions(self):
+            if self.reports and time.monotonic() >= self.report_due:
+                self.report_due = time.monotonic() + 60
+                try:
+                    from .report import daily
+
+                    daily(store, self.reports)
+                except (OSError, ValueError, sqlite3.Error):
+                    logging.exception("Periodic engineering report failed")
             if not store.demo and time.monotonic() >= self.due:
                 self.due = time.monotonic() + 2
                 try:

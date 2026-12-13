@@ -122,5 +122,24 @@ def demo(n=18):
                     if i % 18 == 12:
                         x.update(vibration_mg=20, shaft_mg=38)
                 s.add(key, now - 3600 * (11 - j), x, "synthetic")
+        from .operations import DEFAULT, profile, register
+
+        for site in ("North", "South"):
+            profile(s, dict(site=site, hourly=DEFAULT))
+            if n == 1 and site == "South":
+                continue
+            register(
+                s,
+                dict(
+                    site=site,
+                    line="Bay-1" if site == "North" else "Bay-2",
+                    end=now,
+                    planned_min=480,
+                    run_min=427,
+                    ideal_hourly=60,
+                    output=400,
+                    accepted=394,
+                ),
+            )
         s.log("simulator", "seed", detail=dict(count=n))
     return s

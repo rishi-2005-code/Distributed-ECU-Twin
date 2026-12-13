@@ -44,6 +44,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS evidence(asset TEXT,t INTEGER,kind TEXT,digest TEXT UNIQUE,reference TEXT,result TEXT,PRIMARY KEY(asset,kind,t));
 CREATE TABLE IF NOT EXISTS peers(site TEXT PRIMARY KEY,secret TEXT,last INTEGER,summary TEXT);
 CREATE TABLE IF NOT EXISTS receipts(actor TEXT,tag TEXT,digest TEXT,PRIMARY KEY(actor,tag));
+CREATE TABLE IF NOT EXISTS shifts(site TEXT,line TEXT,start REAL,end INTEGER,body TEXT,PRIMARY KEY(site,line,end));
 CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY,meta TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS samples(asset TEXT,t INTEGER,source TEXT,point TEXT,result TEXT,uid TEXT UNIQUE, PRIMARY KEY(asset,t));
 CREATE TABLE IF NOT EXISTS models(id INTEGER PRIMARY KEY,asset TEXT,band TEXT,model TEXT,state TEXT,source TEXT);
@@ -80,6 +81,9 @@ READ = {
     "devices",
     "queue",
     "network",
+    "report",
+    "operations",
+    "allocation",
     "plant",
 }
 ACCESS = {
@@ -91,6 +95,9 @@ ACCESS = {
         "field",
         "sync",
         "approve",
+        "book",
+        "production",
+        "demand",
         "dismiss",
         "reserve",
         "propose",
@@ -390,7 +397,8 @@ class Store:
         busy = [
             j
             for j in self.jobs()
-            if j["status"] == "Scheduled" and (not tech or j["tech"] == tech)
+            if j["status"] == "Scheduled"
+            and (not tech or j["tech"] == tech or j["asset"] == key)
         ]
         for _ in range(60):
             if not any(
@@ -677,6 +685,10 @@ class Store:
 
     def dispatch(self, op, p, actor):
         k = p.get("asset")
+        if op in {"operations", "allocation", "book", "production", "demand", "report"}:
+            from .operations import handle
+
+            return handle(self, op, p, actor)
         if op == "network":
             from .network import alerts
 

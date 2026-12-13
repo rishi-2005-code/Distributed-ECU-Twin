@@ -27,6 +27,8 @@ def add(subs):
         q.add_argument(
             "--port", type=int, default=8843 if name == "collector" else 8780
         )
+        if name == "serve":
+            q.add_argument("--reports", type=Path)
         if name == "demo":
             q.add_argument("--size", default=18, type=int)
         if name == "collector":
@@ -59,6 +61,9 @@ def add(subs):
     q.add_argument("site")
     q.add_argument("url")
     q.add_argument("--ca")
+    q = cmd.add_parser("report")
+    q.add_argument("out", type=Path)
+    q.add_argument("--site", default="")
     q = cmd.add_parser("user")
     q.add_argument("user")
     q.add_argument("role", choices=[*security.ACCESS, "admin"])
@@ -232,7 +237,12 @@ def execute(a):
                     else f"Fleet ready at http://127.0.0.1:{a.port}/fleet/",
                     flush=True,
                 )
+                http.reports = getattr(a, "reports", None)
                 http.serve_forever()
+        if task == "report":
+            from .report import write
+
+            return write(s, a.out, a.site)
         if task in ("peer", "publish"):
             from .network import enroll, publish
 
