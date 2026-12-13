@@ -10,12 +10,28 @@ from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 
+from .adaptive import history
+from .assistant import cards
 from .data import COLS, FAULTS, ROOT, SCENARIOS, simulate
 from .health import fit, forecast, predict
+from .qualification import diagnostics
+from .rotating import experiments
 from .serialio import open_port, recording, rows
 from .twin import Motor, observe, spectrum, windows
 
 DEFAULT_MOTOR = Motor()
+
+
+@lru_cache(maxsize=1)
+def extensions():
+    return dict(
+        pumps=experiments(),
+        notes=cards(),
+        reports={
+            k: json.loads((ROOT / "reports" / f"{k}.json").read_text())
+            for k in ("hydraulics", "life")
+        },
+    )
 
 
 def payload(d, source, motor=DEFAULT_MOTOR):
@@ -44,6 +60,8 @@ def payload(d, source, motor=DEFAULT_MOTOR):
         "raw": {k: d[k].tolist() for k in COLS},
         "model": model,
         "estimates": estimates,
+        "adaptive": history(d, motor),
+        "diagnostics": diagnostics(d),
     }
 
 
@@ -126,6 +144,7 @@ def serve(port, record=None, device=None, motor=DEFAULT_MOTOR):
                     self.reply(
                         {
                             "cases": SCENARIOS,
+                            **extensions(),
                             "faults": FAULTS,
                             "record": saved is not None,
                             "live": live is not None,

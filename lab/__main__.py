@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .data import ROOT, SCENARIOS, parse, reasons, restore, simulate, store, write_csv
 from .health import TRAIN, fit, predict, report
+from .industrial import add_commands
 from .serialio import capture, run_hil, verify
 from .server import serve
 from .twin import Motor, calibrate, observe, windows
@@ -22,6 +23,7 @@ def main():
     sub = subs.add_parser("hil")
     for name in ["plant", "controller", "gateway"]:
         sub.add_argument("--" + name, required=True)
+    sub.add_argument("--trials", type=int, default=1)
     sub.add_argument("--cases", nargs="+", choices=SCENARIOS, default=list(SCENARIOS))
     sub.add_argument("--out", type=Path, required=True)
     for op in ["run", "serve", "capture"]:
@@ -45,7 +47,10 @@ def main():
             group.add_argument("--session", type=int)
             if op == "serve":
                 group.add_argument("--device")
+    add_commands(subs)
     a = p.parse_args()
+    if hasattr(a, "handler"):
+        return a.handler(a)
     if a.op == "train":
         fit()
         print(
@@ -62,7 +67,7 @@ def main():
         print(params)
         return
     if a.op == "hil":
-        result = run_hil(a.plant, a.controller, a.gateway, a.cases, a.out)
+        result = run_hil(a.plant, a.controller, a.gateway, a.cases, a.out, a.trials)
         print(json.dumps(result, indent=2))
         if not all(all(r["checks"].values()) for r in result.values()):
             raise SystemExit(1)

@@ -20,93 +20,231 @@
           <circle cx="23" cy="29" r="3" fill="#fff" />
         </svg>
         <strong>Distributed ECU Twin</strong
-        ><span class="tag">Motor–generator lab</span
+        ><span class="tag">Condition monitoring</span
         ><span id="source">Starting</span>
       </div>
     </header>
     <main class="frame">
-      <div class="head">
-        <div>
-          <div class="kicker">DC DRIVE &nbsp; / &nbsp; 12 V</div>
-          <h1>Test bench</h1>
+      <nav id="views" aria-label="Workspace">
+        <button data-view="bench" aria-pressed="true">DC drive</button>
+        <button data-view="pump" aria-pressed="false">Induction pump</button>
+        <button data-view="service" aria-pressed="false">Maintenance</button>
+      </nav>
+      <div id="bench">
+        <div class="head">
+          <div>
+            <div class="kicker">DC DRIVE &nbsp; / &nbsp; 12 V</div>
+            <h1>Test bench</h1>
+          </div>
+          <div class="actions">
+            <label
+              >Experiment<select id="case" aria-label="Experiment"></select
+            ></label>
+            <label
+              >Setpoint<select id="rpm" aria-label="Setpoint">
+                <option>1450</option>
+                <option>1650</option>
+                <option selected>1800</option>
+                <option>2000</option>
+                <option>2150</option>
+              </select></label
+            >
+            <button id="save">Export CSV ↓</button>
+          </div>
         </div>
-        <div class="actions">
-          <label
-            >Experiment<select id="case" aria-label="Experiment"></select
-          ></label>
-          <label
-            >Setpoint<select id="rpm" aria-label="Setpoint">
-              <option>1450</option>
-              <option>1650</option>
-              <option selected>1800</option>
-              <option>2000</option>
-              <option>2150</option>
-            </select></label
-          >
-          <button id="save">Export CSV ↓</button>
-        </div>
-      </div>
-      <div id="notice" role="status">Opening telemetry…</div>
-      <section id="metrics" aria-label="Operating point"></section>
-      <div class="layout">
-        <section class="card plot">
-          <div class="row">
-            <h2>Response</h2>
-            <div id="tabs" role="group" aria-label="Signal">
-              <button data-key="rpm" class="active">Speed</button
-              ><button data-key="bus_a">Current</button
-              ><button data-key="temp_c">Heat</button
-              ><button data-key="fft">FFT</button>
+        <div id="notice" role="status">Opening telemetry…</div>
+        <section id="metrics" aria-label="Operating point"></section>
+        <div class="layout">
+          <section class="card plot">
+            <div class="row">
+              <h2>Response</h2>
+              <div id="tabs" role="group" aria-label="Signal">
+                <button data-key="rpm" class="active">Speed</button
+                ><button data-key="bus_a">Current</button
+                ><button data-key="temp_c">Heat</button
+                ><button data-key="fft">FFT</button>
+              </div>
             </div>
-          </div>
-          <div class="legend" id="legend"></div>
-          <canvas
-            id="chart"
-            height="256"
-            aria-label="Measured signal and twin prediction"
-          ></canvas>
-          <div class="row transport">
-            <button id="play">Replay</button
-            ><input
-              aria-label="Playback time"
-              id="scrub"
-              type="range"
-              min="0"
-              value="0"
-              max="1"
-            /><output id="time"></output>
-          </div>
-        </section>
-        <section class="card diag">
-          <div class="row">
-            <h2>Diagnostics</h2>
-            <span id="state"></span>
-          </div>
-          <div class="kicker" id="type"></div>
-          <h3 id="finding"></h3>
-          <p id="tip"></p>
-          <dl id="scores"></dl>
-        </section>
+            <div class="legend" id="legend"></div>
+            <canvas
+              id="chart"
+              height="256"
+              aria-label="Measured signal and twin prediction"
+            ></canvas>
+            <div class="row transport">
+              <button id="play">Replay</button
+              ><input
+                aria-label="Playback time"
+                id="scrub"
+                type="range"
+                min="0"
+                value="0"
+                max="1"
+              /><output id="time"></output>
+            </div>
+          </section>
+          <section class="card diag">
+            <div class="row">
+              <h2>Diagnostics</h2>
+              <span id="state"></span>
+            </div>
+            <div class="kicker" id="type"></div>
+            <h3 id="finding"></h3>
+            <p id="tip"></p>
+            <dl id="scores"></dl>
+          </section>
+        </div>
+        <div class="layout lower">
+          <section class="card">
+            <div class="row">
+              <h2>Event log</h2>
+              <span id="count"></span>
+            </div>
+            <div id="events"></div>
+          </section>
+          <section class="card">
+            <div class="row">
+              <h2>CAN snapshot</h2>
+              <span id="sequence"></span>
+            </div>
+            <dl id="bus"></dl>
+          </section>
+        </div>
+
+        <div class="layout equal">
+          <section class="card">
+            <div class="row">
+              <h2>Adaptive twin</h2>
+              <span class="kicker">EKF + RLS</span>
+            </div>
+            <dl id="adapt"></dl>
+            <p>
+              Parameters update during settled operation. The classifier retains
+              its independent healthy reference.
+            </p>
+          </section>
+          <section class="card">
+            <div class="row">
+              <h2>Capture quality</h2>
+              <span class="kicker">WHOLE LOG</span>
+            </div>
+            <dl id="quality"></dl>
+            <p id="freeze"></p>
+          </section>
+        </div>
       </div>
-      <div class="layout lower">
-        <section class="card">
-          <div class="row">
-            <h2>Event log</h2>
-            <span id="count"></span>
+      <div id="pump" hidden>
+        <div class="head">
+          <div>
+            <div class="kicker">
+              THREE PHASE &nbsp; / &nbsp; 50 Hz &nbsp; / &nbsp; 4 POLES
+            </div>
+            <h1>Induction pump</h1>
           </div>
-          <div id="events"></div>
-        </section>
-        <section class="card">
-          <div class="row">
-            <h2>CAN snapshot</h2>
-            <span id="sequence"></span>
+          <div class="actions">
+            <label
+              >Experiment<select id="profile">
+                <option value="nominal">Normal operation</option>
+                <option value="valve">Valve restriction</option>
+                <option value="sag">Supply sag</option>
+                <option value="friction">Extra friction</option>
+                <option value="rotor">Rotor modulation</option>
+                <option value="bearing" selected>Bearing modulation</option>
+              </select></label
+            >
           </div>
-          <dl id="bus"></dl>
-        </section>
+        </div>
+        <section
+          class="stats"
+          id="pumpStats"
+          aria-label="Settled values"
+        ></section>
+        <div class="layout">
+          <section class="card">
+            <div class="row">
+              <h2>Hydraulic response</h2>
+              <span class="kicker">6 s SIMULATION</span>
+            </div>
+            <p id="pumpHint"></p>
+            <canvas
+              id="flow"
+              aria-label="Pump flow, litres per second against time"
+            ></canvas>
+          </section>
+          <section class="card">
+            <h2>Motor and load</h2>
+            <dl id="loads"></dl>
+          </section>
+        </div>
+        <div class="layout">
+          <section class="card">
+            <div class="row">
+              <h2>Vibration spectrogram</h2>
+              <span class="kicker">6.4 kHz</span>
+            </div>
+            <p>
+              Four seconds of simulated steady operation. Brighter cells
+              indicate larger acceleration in each frequency band.
+            </p>
+            <canvas
+              id="heatmap"
+              aria-label="Short-time Fourier transform of acceleration"
+            ></canvas>
+          </section>
+          <section class="card">
+            <h2>Signal analysis</h2>
+            <dl id="spectral"></dl>
+            <p>
+              Sidebands are relative to the supply fundamental. Modulation is a
+              synthetic signal test.
+            </p>
+          </section>
+        </div>
+      </div>
+      <div id="service" hidden>
+        <div class="head">
+          <div>
+            <div class="kicker">
+              CONDITION MONITORING &nbsp; / &nbsp; READ ONLY
+            </div>
+            <h1>Maintenance</h1>
+          </div>
+        </div>
+        <div class="layout">
+          <section class="card">
+            <h2>Service notes</h2>
+            <p id="context"></p>
+            <label
+              >Search local references<input
+                id="search"
+                type="search"
+                maxlength="100"
+                placeholder="Try vibration, current or timeout"
+            /></label>
+            <div id="answers" aria-live="polite"></div>
+          </section>
+          <div class="column">
+            <section class="card">
+              <div class="kicker">MEASURED &nbsp; / &nbsp; UCI 447</div>
+              <h2>Pump leakage detection</h2>
+              <dl id="hydraulic"></dl>
+              <p>
+                Each test withholds a cooler setting on a single hydraulic rig.
+                These results apply only to this dataset.
+              </p>
+            </section>
+            <section class="card">
+              <div class="kicker">SYNTHETIC &nbsp; / &nbsp; RUN TO FAILURE</div>
+              <h2>Remaining life</h2>
+              <dl id="life"></dl>
+              <p id="coverage"></p>
+            </section>
+          </div>
+        </div>
       </div>
       <footer>
-        Advisory models trained on simulated data. The dashboard reads telemetry
-        only. &nbsp; · &nbsp; Nominal sample rate 100 Hz
+        Advisory models for laboratory use. The dashboard reads telemetry only.
+        &nbsp; · &nbsp; DC telemetry 100 Hz · Pump bursts 6.4 kHz
       </footer>
     </main>
     <script src="/app.js"></script>

@@ -3,7 +3,7 @@
 import json
 
 from .data import FAULTS, ROOT, SCENARIOS, simulate
-from .server import payload
+from .server import extensions, payload
 
 
 def build(path):
@@ -16,6 +16,7 @@ def build(path):
     pack = {
         "config": {
             "cases": SCENARIOS,
+            **extensions(),
             "faults": FAULTS,
             "record": False,
             "live": False,

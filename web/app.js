@@ -68,13 +68,21 @@ function indexEvents() {
         events.push([i, "Model", titles[estimate.label], "ml"]);
       prev = estimate.label;
     }
-    if (!data.valid[i] || data.state[i] !== 1 || i - estimate?.idx > 50)
+    if (
+      !data.valid[i] ||
+      data.state[i] !== 1 ||
+      i - estimate?.idx >= 50 ||
+      (i &&
+        ((data.seq[i] - data.seq[i - 1] + 256) % 256 !== 1 ||
+          data.ms[i] - data.ms[i - 1] > 16 ||
+          data.ms[i] - data.ms[i - 1] < 4))
+    )
       estimate = null;
     frames.push(estimate);
   }
 }
 function draw() {
-  if (!data) return;
+  if (!data || $("bench").hidden) return;
   const cv = $("chart"),
     w = cv.clientWidth,
     h = cv.clientHeight,
@@ -276,6 +284,7 @@ function render() {
         " " +
         units[signal] +
         "</b>";
+  reportState();
   draw();
 }
 function stop() {
@@ -368,7 +377,7 @@ async function load(refresh = false) {
     packet = obj;
     data = packet.raw;
     cursor = data.ms.length - 1;
-    $("source").textContent = packet.source;
+    setSource();
     $("scrub").max = cursor;
     indexEvents();
     render();
@@ -398,7 +407,266 @@ async function init() {
   if (config.live) $("case").add(new Option("Live USB gateway", "live"));
   $("case").value = config.live ? "live" : config.record ? "record" : "drag";
   $("case").onchange = $("rpm").onchange = () => load();
-  window.onresize = draw;
+  initViews();
   await load();
 }
 init().catch((e) => message(e.message));
+
+function reportState() {
+  const a = packet.adaptive.findLast((x) => x.idx <= cursor),
+    q = packet.diagnostics;
+  $("adapt").innerHTML =
+    line(
+      "Resistance",
+      a.updates
+        ? fmt(a.r_ohm, 3) + " Ω"
+        : a.updates == null
+          ? "Unavailable"
+          : "Learning",
+    ) +
+    line(
+      "Viscous friction",
+      a.updates
+        ? fmt(a.b_uNms, 1) + " µN·m·s"
+        : a.updates == null
+          ? "Unavailable"
+          : "Learning",
+    ) +
+    line("Estimated shaft speed", fmt(a.rpm, 1) + " RPM") +
+    line(
+      "Estimated generator torque",
+      fmt(a.generator_nm == null ? null : 1000 * a.generator_nm, 1) + " mN·m",
+    ) +
+    line("Settled updates", fmt(a.updates));
+  $("quality").innerHTML =
+    line("P99 interval", fmt(q.p99_interval_ms, 1) + " ms") +
+    line("Longest interval", fmt(q.max_interval_ms, 1) + " ms") +
+    line("Sequence jumps", fmt(q.jumps)) +
+    line("Duplicate sequence", fmt(q.duplicate)) +
+    line("Invalid rows", fmt(q.invalid));
+  const f = q.freeze_frames.findLast((x) => x.idx <= cursor);
+  $("freeze").textContent = f
+    ? "Last trip at " +
+      fmt(seconds(f.idx), 2) +
+      " s · " +
+      f.reasons.join(", ") +
+      (f.previous
+        ? " · Previous valid reading " +
+          fmt(f.previous.rpm) +
+          " RPM, " +
+          fmt(f.previous.bus_a, 2) +
+          " A"
+        : "")
+    : "No trip through the current position.";
+  if (!$("service").hidden) showNotes();
+}
+function setSource() {
+  $("source").textContent = !$("pump").hidden
+    ? "Simulation"
+    : !$("service").hidden
+      ? "Reference"
+      : packet?.source || "Loading";
+}
+function showNotes() {
+  if (!data) return;
+  const context =
+    faultText(cursor) || titles[frames[cursor]?.label] || "No active diagnosis";
+  $("context").textContent = [
+    packet.source,
+    config.cases[$("case").value],
+    fmt(seconds(cursor), 2) + " s",
+    context,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const query = $("search").value.toLowerCase().trim();
+  const words = (query || context.toLowerCase())
+    .split(/\s+/)
+    .filter((x) => x.length > 2);
+  const candidates = config.notes
+    .map((note) => ({
+      note,
+      score: words.reduce(
+        (sum, w) =>
+          sum +
+          (note.title.toLowerCase().includes(w)
+            ? 4
+            : note.text.toLowerCase().includes(w)
+              ? 1
+              : 0),
+        0,
+      ),
+    }))
+    .sort((a, b) => b.score - a.score);
+  const box = $("answers");
+  box.replaceChildren();
+  for (const { note, score } of candidates.slice(0, 3)) {
+    if (!score && query) continue;
+    const h = document.createElement("h3"),
+      p = document.createElement("p");
+    h.textContent = note.id + " · " + note.title;
+    p.textContent = note.text;
+    box.append(h, p);
+  }
+  if (!box.children.length)
+    box.textContent = "No matching reference. Try another term.";
+}
+function plotPump(id, spectrum, points) {
+  const canvas = $(id),
+    ctx = canvas.getContext("2d"),
+    w = canvas.clientWidth,
+    h = canvas.clientHeight,
+    dpr = window.devicePixelRatio || 1;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  const L = 47,
+    T = 16,
+    W = w - L - 14,
+    H = h - T - 30;
+  ctx.font = "11px monospace";
+  ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const y = T + (i * H) / 4;
+    ctx.fillStyle = "#52657c";
+    ctx.fillText(
+      fmt((1 - i / 4) * (spectrum ? spectrum.max_hz : 6), spectrum ? 0 : 1),
+      L - 7,
+      y + 4,
+    );
+    ctx.fillStyle = "#e7edf3";
+    ctx.fillRect(L, y, W, 1);
+  }
+  if (spectrum) {
+    const img = spectrum.stft_mg,
+      dh = H / img.length,
+      dw = W / img[0].length;
+    img.forEach((row, j) =>
+      row.forEach((v, i) => {
+        const t = Math.max(0, Math.min(1, (Math.log10(v + 0.001) + 1.1) / 2.5));
+        ctx.fillStyle =
+          "hsl(" +
+          (218 - 66 * t) +
+          ", " +
+          (50 + 32 * t) +
+          "%, " +
+          (14 + 63 * t) +
+          "%)";
+        ctx.fillRect(L + i * dw, T + H - (j + 1) * dh, dw + 0.5, dh + 0.5);
+      }),
+    );
+  } else {
+    ctx.fillStyle = "#f1f6fc";
+    ctx.fillRect(L + W / 2, T, W / 2, H);
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = "#8e9eb0";
+    ctx.beginPath();
+    ctx.moveTo(L + W / 2, T);
+    ctx.lineTo(L + W / 2, T + H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "#007c71";
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    points.forEach((v, i) =>
+      ctx.lineTo(L + (W * i) / 600, T + H * (1 - v / 6)),
+    );
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#52657c";
+  ctx.fillText(spectrum ? "Hz" : "L/s", L - 7, 10);
+  const count = spectrum ? 4 : 6;
+  for (let i = 0; i <= count; i++) {
+    ctx.textAlign = "center";
+    ctx.fillText(i + " s", L + (i * W) / count, h - 7);
+  }
+}
+function showPump() {
+  const name = $("profile").value,
+    { points: p, spectrum: s } = config.pumps[name];
+  const stat = (k, v, u) =>
+    '<div class="stat">' +
+    k +
+    "<b>" +
+    v +
+    " <small>" +
+    u +
+    "</small></b></div>";
+  $("pumpStats").innerHTML =
+    stat("Shaft speed", fmt(p.rpm.at(-1)), "RPM") +
+    stat("Flow", fmt(p.flow_lps.at(-1), 2), "L/s") +
+    stat("Head", fmt(p.head_m.at(-1), 1), "m") +
+    stat("Slip", fmt(100 * s.slip, 2), "%");
+  $("pumpHint").textContent = {
+    nominal: "The nominal run continues under a fixed system curve.",
+    valve:
+      "The simulated restriction increases at 3 s. Flow falls while head rises.",
+    sag: "Supply voltage drops by 20% at 3 s.",
+    friction: "Viscous shaft losses rise at 3 s.",
+    rotor:
+      "The settled current burst includes slip sidebands. Hydraulic load is unchanged.",
+    bearing:
+      "The settled vibration burst includes a modulated carrier at 1,450 Hz. Flow is unchanged.",
+  }[name];
+  $("loads").innerHTML =
+    line("Line current", fmt(p.line_a.at(-1), 2) + " A") +
+    line("Motor torque", fmt(p.torque_nm.at(-1), 2) + " N·m") +
+    line("Hydraulic power", fmt(p.water_w.at(-1), 0) + " W") +
+    line("Peak current", fmt(Math.max(...p.line_a), 1) + " A") +
+    line("Synchronous speed", "1,500 RPM");
+  $("spectral").innerHTML =
+    line("X acceleration", fmt(s.rms_mg[0], 1) + " mg RMS") +
+    line("Shaft peak", fmt(s.shaft_order[0], 2) + " ×") +
+    line("Envelope peak", fmt(s.envelope_peak[0], 1) + " Hz") +
+    s.sidebands
+      .map((b) => line(fmt(b.hz, 2) + " Hz", fmt(b.dbc, 1) + " dBc"))
+      .join("");
+  plotPump("flow", null, p.flow_lps);
+  plotPump("heatmap", s);
+}
+function initViews() {
+  const { hydraulics: h, life: l } = config.reports;
+  $("hydraulic").innerHTML =
+    line("Cycles", fmt(h.cycles)) +
+    line("Pooled macro F1", fmt(h.macro_f1, 3)) +
+    h.folds
+      .map((x) =>
+        line(x.unseen_cooler_pct + "% cooler held out", fmt(x.macro_f1, 3)),
+      )
+      .join("");
+  $("life").innerHTML =
+    line("Test assets", fmt(l.test_assets)) +
+    line("Mean absolute error", fmt(l.asset_mean_mae_h, 1) + " h") +
+    line(
+      "Median baseline error",
+      fmt(l.median_lifetime_baseline_mae_h, 1) + " h",
+    ) +
+    line("Interval radius", fmt(l.radius_h, 1) + " h");
+  $("coverage").textContent =
+    l.test_assets_fully_covered +
+    " of " +
+    l.test_assets +
+    " test histories were fully covered by the target 90% band. This experiment cannot estimate life for the connected motor.";
+  const buttons = document.querySelectorAll("#views button");
+  buttons.forEach(
+    (b) =>
+      (b.onclick = () => {
+        stop();
+        buttons.forEach((t) => {
+          const active = b === t;
+          $(t.dataset.view).hidden = !active;
+          t.setAttribute("aria-pressed", String(active));
+        });
+        setSource();
+        if (!$("pump").hidden) showPump();
+        else if (!$("service").hidden) showNotes();
+        else draw();
+      }),
+  );
+  $("profile").onchange = showPump;
+  $("search").oninput = showNotes;
+  window.onresize = () => {
+    if (!$("pump").hidden) showPump();
+    else draw();
+  };
+}
