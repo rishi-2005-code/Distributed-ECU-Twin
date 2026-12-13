@@ -38,11 +38,11 @@ def generate():
         )
         source.extend(
             [
-                f"static const int8_t W{i}[]={{"
+                f"static const int8_t mcsa_W{i}[]={{"
                 + ",".join(map(str, weight.flatten()))
                 + "};",
-                f"static const int32_t B{i}[]={{" + ",".join(map(str, bias)) + "};",
-                f"constexpr int D{i}={divisor};",
+                f"static const int32_t mcsa_B{i}[]={{" + ",".join(map(str, bias)) + "};",
+                f"constexpr int mcsa_D{i}={divisor};",
             ]
         )
         input_scale = 16
