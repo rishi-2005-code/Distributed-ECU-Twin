@@ -1,6 +1,7 @@
 #pragma once
 #include <Arduino.h>
 #include "process.hpp"
+#include "mcsa.hpp"
 
 // An addressed HIL reply is an observation, never a physical motor command.
 void setup() {
@@ -14,6 +15,16 @@ void loop() {
   size_t n=Serial.readBytesUntil('\n',line,sizeof(line)-1);
   if(n==0||n==sizeof(line)-1)return;
   if(!strcmp(line,"ID")){Serial.println("ID process-hil-v1");return;}
+  if(line[0]=='M'){
+    int values[8];
+    if(sscanf(line,"M %d %d %d %d %d %d %d %d",values,values+1,values+2,values+3,
+              values+4,values+5,values+6,values+7)!=8)return;
+    int32_t features[8], logits[4];
+    for(int i=0;i<8;i++)features[i]=values[i];
+    int label=currentnet::predict(features,logits);
+    if(label>=0)Serial.printf("N %d %ld %ld %ld %ld\n",label,(long)logits[0],(long)logits[1],(long)logits[2],(long)logits[3]);
+    return;
+  }
   process::Input x{};
   int node;
   if(sscanf(line,"Q %d %d %d %d %d %d %d %d %d",&node,&x.minute,&x.levels,&x.buffer,

@@ -41,6 +41,7 @@ def count(n):
 
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS evidence(asset TEXT,t INTEGER,kind TEXT,digest TEXT UNIQUE,reference TEXT,result TEXT,PRIMARY KEY(asset,kind,t));
 CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY,meta TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS samples(asset TEXT,t INTEGER,source TEXT,point TEXT,result TEXT,uid TEXT UNIQUE, PRIMARY KEY(asset,t));
 CREATE TABLE IF NOT EXISTS models(id INTEGER PRIMARY KEY,asset TEXT,band TEXT,model TEXT,state TEXT,source TEXT);
@@ -429,7 +430,7 @@ class Store:
                 **self.plan(key, p.get("start"), tech),
             )
             job["part"] = code(p.get("part", job["part"]))
-            job["needs_part"] = p.get("needs_part", True)
+            job["needs_part"] = p.get("needs_part", job["source"] != "evidence")
             if type(job["needs_part"]) is not bool:
                 raise ValueError("Specify parts requirement")
             status = "Awaiting parts" if job["needs_part"] else "Scheduled"
@@ -442,9 +443,26 @@ class Store:
                 repair=note(p["text"], 1000),
                 cost=ai.number(p["cost"]),
                 completed=int(time.time()),
-                after_id=self.recent(key, 1)[0]["t"],
+                after_id=(self.recent(key, 1) or [{"t": 0}])[0]["t"],
             )
             status = "Verify"
+        elif op == "verify" and status == "Verify" and job["source"] == "evidence":
+            sample = self.one(
+                "SELECT * FROM evidence WHERE asset=? AND kind=? ORDER BY t DESC LIMIT 1",
+                (key, job["kind"]),
+            )
+            if (
+                sample["t"] <= job["completed"]
+                or sample["reference"] != job["reference"]
+            ):
+                raise ValueError(
+                    "Repeat this inspection after repair with the same reference"
+                )
+            ok = not json.loads(sample["result"])["review"]
+            job["verification"] = dict(passed=ok, change={}, digest=sample["digest"])
+            status = "Closed" if ok else "Review"
+            if not ok:
+                job.pop("confirmed", None)
         elif op == "verify" and status == "Verify":
             after = self.recent(key, 3)
             if len(after) != 3 or min(x["t"] - x["x"]["seconds"] for x in after) < max(
@@ -590,6 +608,13 @@ class Store:
                 )
                 if latest
                 else None,
+                evidence=[
+                    dict(**r, metrics=json.loads(r["result"]))
+                    for r in self.many(
+                        "SELECT * FROM evidence WHERE asset=? ORDER BY t DESC LIMIT 24",
+                        (key,),
+                    )
+                ],
                 jobs=self.jobs(key),
                 observations=self.recent(key, 120),
                 models=self.many(

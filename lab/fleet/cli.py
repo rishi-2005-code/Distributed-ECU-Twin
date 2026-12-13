@@ -33,6 +33,18 @@ def add(subs):
             q.add_argument("--listen", default="127.0.0.1")
             for k in ("cert", "key"):
                 q.add_argument("--" + k, required=True)
+    q = cmd.add_parser(
+        "sense", help="Inspect an image, temperature grid, WAV or electrical burst"
+    )
+    q.add_argument("kind", choices=["current", "visual", "sound", "thermal"])
+    q.add_argument("path", type=Path)
+    q.add_argument("--reference", type=Path)
+    q.add_argument("--asset")
+    q.add_argument("--end", type=int)
+    q.add_argument("--mains", type=int, default=50)
+    q.add_argument("--poles", type=int, default=4)
+    q.add_argument("--record", action="store_true")
+    q.add_argument("--device")
     q = cmd.add_parser("benchmark")
     q.add_argument("--csv", type=Path)
     q.add_argument("--epochs", type=int, default=55)
@@ -161,6 +173,10 @@ def execute(a):
     from .http import server
 
     task = a.task
+    if task == "sense" and not a.record:
+        from .evidence import operate
+
+        return operate(a, None)
     if task == "benchmark":
         try:
             from research.lifetime import run as compare
@@ -231,6 +247,10 @@ def execute(a):
                 s.call(row["op"], row.get("params", {}), "host")
                 for row in json.loads(a.file.read_text())
             ]
+        if task == "sense":
+            from .evidence import operate
+
+            return operate(a, s)
         if task == "import":
             return load_record(a, s)
         if task == "provision":

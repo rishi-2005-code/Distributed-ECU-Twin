@@ -1,0 +1,26 @@
+#pragma once
+#include "mcsa_weights.hpp"
+namespace currentnet {
+inline void layer(const int32_t* x, int width, int n, const int8_t* weights,
+                  const int32_t* bias, int divisor, int32_t* out) {
+  for (int k=0;k<n;k++) {
+    int32_t a=bias[k];
+    for (int i=0;i<width;i++) a+=x[i]*weights[i*n+k];
+    if (divisor) {
+      a=a<0?0:a/divisor;
+      if(a>127)a=127;
+    }
+    out[k]=a;
+  }
+}
+inline int predict(const int32_t* x,int32_t* logits) {
+  for(int i=0;i<8;i++)if(x[i]<0||x[i]>127)return -1;
+  int32_t a[16],b[8];
+  layer(x,8,16,W0,B0,D0,a);
+  layer(a,16,8,W1,B1,D1,b);
+  layer(b,8,4,W2,B2,0,logits);
+  int best=0;
+  for(int i=1;i<4;i++)if(logits[i]>logits[best])best=i;
+  return best;
+}
+}

@@ -1,0 +1,40 @@
+{
+  "source": "synthetic three-phase currents",
+  "train": 960,
+  "validation": 240,
+  "labels": [
+    "Nominal spectrum",
+    "Rotor sidebands",
+    "Phase imbalance",
+    "Harmonic distortion"
+  ],
+  "float_accuracy": 1.0,
+  "quantized_accuracy": 0.9875,
+  "confusion_true_by_predicted": [
+    [
+      60,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      59,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      58,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      60
+    ]
+  ],
+  "limits": "Isolated signatures. No simultaneous faults, field data or false alarm guarantee."
+}

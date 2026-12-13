@@ -7,3 +7,4 @@ cantools>=40,<46
 
 qrcode>=8,<9
 pyotp>=2.9,<3
+Pillow>=10,<14
