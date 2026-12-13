@@ -712,7 +712,8 @@ function initViews() {
       "Median baseline error",
       fmt(l.median_lifetime_baseline_mae_h, 1) + " h",
     ) +
-    line("Mean interval width", fmt(l.mean_interval_width_h, 1) + " h");
+    line("Mean interval width", fmt(l.mean_interval_width_h, 1) + " h") +
+    line("Width in the last fifth", fmt(l.final_fifth_width_h, 1) + " h");
   $("coverage").textContent =
     l.test_assets_fully_covered +
     " of " +
@@ -721,7 +722,11 @@ function initViews() {
     l.independent_audit.test_assets_fully_covered +
     " of " +
     l.independent_audit.test_assets +
-    ". This experiment cannot estimate life for the connected motor.";
+    ". A fresh run covered " +
+    fmt(l.confirmation.test_assets_fully_covered) +
+    " of " +
+    fmt(l.confirmation.test_assets) +
+    ". These bands are too wide to schedule service.";
   const buttons = document.querySelectorAll("#views button");
   buttons.forEach(
     (b) =>

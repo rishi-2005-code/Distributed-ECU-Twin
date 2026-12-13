@@ -83,7 +83,7 @@ Run and capture commands append to `runs/lab.sqlite`. Each CSV export replaces i
 
 ## Evidence and limits
 
-- [Validation results](reports/validation.md) compare thresholds, model residuals, a raw-feature forest and the hybrid forest. The [machine-readable scores](reports/benchmark.json) include a shifted test with extra measurement error. The DC drive scores are synthetic. The independent [hydraulic benchmark](reports/hydraulics.json) uses measured UCI data from a different rig. The [lifetime report](reports/life.json) covers 11 of 12 synthetic histories and 292 of 300 additional simulated histories. Mean interval width on the original test is 936.53 h. These estimates are too broad for maintenance scheduling.
+- [Validation results](reports/validation.md) compare thresholds, model residuals, a raw-feature forest and the hybrid forest. The [machine-readable scores](reports/benchmark.json) include a shifted test with extra measurement error. The DC drive scores are synthetic. The independent [hydraulic benchmark](reports/hydraulics.json) uses measured UCI data from a different rig. The [lifetime report](reports/life.json) covers all 12 original synthetic histories and 993 of 1,000 fresh simulated histories. Mean interval width on the original test is 890.06 h. These estimates are too broad for maintenance scheduling.
 - [Model and research notes](docs/method.md) describe the physics, feature windows, calibration assumptions, experiment design and MATLAB workflow.
 - [Bench guide](docs/hardware.md) specifies the parts, pin assignments, isolated HIL procedure, timing checks and physical commissioning steps.
 - [CAN protocol](docs/protocol.md) defines frame packing, scheduling, fault masks and serial commands.

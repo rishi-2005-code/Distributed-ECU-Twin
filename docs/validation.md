@@ -56,3 +56,24 @@ Train on 14 whole bearings per fold. For the held-out bearing compare errors aga
 | Largest ensemble error, Bearing3_3 | 1,687.87 min |
 
 The mean improvement depends heavily on long runs and Bearing3_5. The model loses on all five bearings at 35 Hz. For Bearing3_4 the baseline wins by over 760 min. This is a small cross-validation study with correlated folds and no separately calibrated uncertainty interval. These external bearings cannot validate the synthetic lifetime bands or a new 6 V motor. The 100 Hz recorder cannot reproduce this dataset's high-frequency measurements.
+
+## Remaining-life intervals
+
+Run `python -m lab life --audit` for the same synthetic histories, two additional populations and a baseline that uses only median training lifetime and elapsed operating hours. The 36 training, 12 calibration and 12 original test histories share no assets. The original test and the 300-unit audit were examined during development. The last row below provides the subsequent check on a fresh seed. All draws use the same wear generator and sampling cadence.
+
+| Experiment | Entire histories covered | Mean absolute error | Mean band width | Conflicting histories |
+|---|---:|---:|---:|---:|
+| [Original forest](../reports/life-v1.json) | 8/12 | 114.40 h | Fixed radius 521.40 h before clipping | — |
+| [First revision](../reports/life-v2.json) | 11/12 | 93.39 h | 936.53 h | — |
+| [Revised bands](../reports/life.json) | 12/12 | 93.39 h | 890.06 h | 0 |
+| Extra sample, seed 20261213 | 298/300 | 88.45 h | 868.19 h | 2 |
+| Fresh sample, seed 20261214 | 993/1,000 | 86.81 h | 879.48 h | 6 |
+
+The target is 90% **whole-history** coverage. Every prediction from observation six through the last pre-failure record must cover its true remaining hours for that history to count. Average metrics weight each machine equally. The new forest learns from changes, short and long averages, age and slopes over observed prefixes. It never sees a terminal record as an input. The comparison uses identical asset assignments on the original test.
+
+1. Use the standard deviation across trees with a lower bound of 1% of median training life. In six training-only folds, reducing the earlier 5% floor particularly helped late in life. Recalibrate after changing that floor. The maximum absolute residual divided by its local scale gives one score per calibration asset.
+2. Choose rank `ceil(0.90 × (n + 1))` from the sorted scores. With just 12 calibration units this is the maximum. Multiply the current scale by this value and form a symmetric band around the tree mean, clipped to nonnegative life.
+3. Convert each band to absolute failure hours by adding elapsed hours. Intersect the intervals seen so far and exclude time already survived. If the actual failure time lies in every original band, this intersection still contains it. Include the point estimate in the returned interval, staying inside the current original band.
+4. If the intersection is empty, withhold the active prediction and flag a conflict. The audit counts affected histories as misses. It keeps the raw point error and unrefined width for these rows so abstaining does not improve the averages.
+
+The final band narrows from 1,004.54 h before the sequential step to 890.06 h on average. In the last fifth of the original trajectories its width averages 182.40 h and point error averages 10.38 h. The large overall widths and high coverage relative to the target indicate conservative intervals. These results rely on comparable, independent complete histories with consistent operating-hour counters and failure definitions. A new motor, a repair or a changed duty cycle can break those assumptions. The 12/12 result is not a field reliability guarantee.

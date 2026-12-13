@@ -114,21 +114,43 @@ def bands(mean, scale, q):
     return np.maximum(0, mean - scale * q), mean + scale * q
 
 
+def refine(t, mean, scale, q):
+    """Consecutive prefixes refer to the same absolute failure hour."""
+    lower, upper = bands(mean, scale, q)
+    # Only use earlier/current readings and the fact that the asset is alive.
+    start = np.maximum(0, np.maximum.accumulate(t + lower) - t)
+    end = np.minimum.accumulate(t + upper) - t
+    conflict = start > end
+    # Preserve the unchanged point predictor. Never expand past its original band.
+    # When the intersection is empty, retain the original width for scoring only.
+    lo = np.where(conflict, lower, np.minimum(mean, np.maximum(lower, start)))
+    hi = np.where(conflict, upper, np.maximum(mean, np.minimum(upper, end)))
+    return lo, hi, conflict
+
+
 def summarize(data, q, median):
     errors = []
     widths = []
+    raw_widths = []
+    final_widths = []
+    conflicts = []
     baseline = []
     covered = []
     snapshots = []
     last = []
     for t, y, mean, scale in data:
-        lo, hi = bands(mean, scale, q)
+        original_lo, original_hi = bands(mean, scale, q)
+        lo, hi, conflict = refine(t, mean, scale, q)
+        raw_widths.append((original_hi - original_lo).mean())
+        final_widths.append((hi - lo)[-max(1, len(y) // 5) :].mean())
+        conflicts.append(bool(conflict.any()))
         error = np.abs(y - mean)
         errors.append(error.mean())
         baseline.append(np.abs(np.maximum(0, median - t) - y).mean())
         widths.append((hi - lo).mean())
-        covered.append(bool(np.max(error / scale) <= q))
-        snapshots.append((error / scale <= q).mean())
+        hit = (lo <= y) & (y <= hi) & ~conflict
+        covered.append(bool(hit.all()))
+        snapshots.append(hit.mean())
         last.append(error[-max(1, len(error) // 5) :].mean())
     return dict(
         test_assets=len(covered),
@@ -137,6 +159,9 @@ def summarize(data, q, median):
         median_lifetime_baseline_mae_h=round(float(np.mean(baseline)), 2),
         final_fifth_mae_h=round(float(np.mean(last)), 2),
         mean_interval_width_h=round(float(np.mean(widths)), 2),
+        mean_width_before_refinement_h=round(float(np.mean(raw_widths)), 2),
+        final_fifth_width_h=round(float(np.mean(final_widths)), 2),
+        assets_with_conflict=sum(conflicts),
         complete_coverage=round(float(np.mean(covered)), 4),
         mean_point_coverage=round(float(np.mean(snapshots)), 4),
     )
@@ -171,7 +196,7 @@ def evaluate(train=None, live=None, *, audit=False):
     y = {k: v[-1, 0] - v[5:-1, 0] for k, v in units.items()}
     model = fit_forest(x, y, fit)
     median = float(np.median([units[k][-1, 0] for k in fit]))
-    floor = 0.05 * median
+    floor = 0.01 * median
 
     def predict_many(items):
         means, scales = forecast(model, np.vstack([row[0] for row in items]), floor)
@@ -190,12 +215,20 @@ def evaluate(train=None, live=None, *, audit=False):
     result = summarize(predict_many([(x[k], y[k]) for k in test]), q, median)
     predictions = {}
     for k, v in current.items():
-        m, s = forecast(model, features(v, False)[-1:], floor)
-        lo, hi = bands(m[0], s[0], q)
-        predictions[k] = {
-            "estimate_h": round(float(m[0]), 2),
-            "interval_h": [round(float(lo), 2), round(float(hi), 2)],
-        }
+        live_x = features(v, False)
+        m, s = forecast(model, live_x, floor)
+        lo, hi, conflict = refine(live_x[:, 0], m, s, q)
+        if conflict[-1]:
+            predictions[k] = dict(
+                estimate_h=None,
+                interval_h=None,
+                warning="No consistent failure hour. Review the history.",
+            )
+        else:
+            predictions[k] = {
+                "estimate_h": round(float(m[-1]), 2),
+                "interval_h": [round(float(lo[-1]), 2), round(float(hi[-1]), 2)],
+            }
     result.update(
         source="CSV histories" if train else "Synthetic wear histories",
         fit_assets=len(fit),
@@ -215,5 +248,12 @@ def evaluate(train=None, live=None, *, audit=False):
         result["independent_audit"] = dict(
             seed=20261213,
             **summarize(predict_many([row(a) for a in extra.values()]), q, median),
+        )
+        confirmation = synthetic(20261214, 1000)
+        result["confirmation"] = dict(
+            seed=20261214,
+            **summarize(
+                predict_many([row(a) for a in confirmation.values()]), q, median
+            ),
         )
     return result

@@ -1,0 +1,29 @@
+{
+  "test_assets": 12,
+  "test_assets_fully_covered": 11,
+  "asset_mean_mae_h": 93.39,
+  "median_lifetime_baseline_mae_h": 287.05,
+  "final_fifth_mae_h": 10.38,
+  "mean_interval_width_h": 936.53,
+  "complete_coverage": 0.9167,
+  "mean_point_coverage": 0.9984,
+  "source": "Synthetic wear histories",
+  "fit_assets": 36,
+  "calibration_assets": 12,
+  "target": 0.9,
+  "scale_multiplier": 5.09377,
+  "scale_floor_h": 48.75,
+  "predictions": {},
+  "scope": "Whole-asset split. Target coverage assumes exchangeable full histories and matched sampling. No stop or service authority.",
+  "independent_audit": {
+    "seed": 20261213,
+    "test_assets": 300,
+    "test_assets_fully_covered": 292,
+    "asset_mean_mae_h": 88.45,
+    "median_lifetime_baseline_mae_h": 225.96,
+    "final_fifth_mae_h": 10.36,
+    "mean_interval_width_h": 927.37,
+    "complete_coverage": 0.9733,
+    "mean_point_coverage": 0.9993
+  }
+}
