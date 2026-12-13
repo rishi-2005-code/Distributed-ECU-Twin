@@ -12,14 +12,22 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: make test
+      - run: make campaign
+      - run: ./build/endurance 8640000 > build/endurance.json
+      - run: python tools/dbc.py && git diff --exit-code hardware/ecu.dbc
       - run: python -m lab evaluate --out build/metrics
       - run: make offline
+      - run: python -m pip install playwright && python -m playwright install chromium --only-shell
+      - run: python tools/check_ui.py
       - uses: actions/upload-artifact@v4
         with:
           name: offline-demo-and-metrics
           path: |
             build/ECU-Demo.html
             build/metrics
+            build/pump.png
+            build/native-campaign.csv
+            build/endurance.json
   boards:
     runs-on: ubuntu-latest
     steps:
@@ -27,8 +35,42 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install platformio
+      - run: python -m pip install platformio cryptography
       - run: pio run -j 3
+      - run: sh tools/check_release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-inventory
+          path: build/inventory/
+          if-no-files-found: error
+  interfaces:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-test.txt
+      - run: ruff check lab tests integration tools deployment
+      - run: make all
+      - run: coverage run --source=lab -m unittest discover -s tests
+      - run: coverage run --append --source=lab -m unittest discover -s integration
+      - run: coverage report --fail-under=70 && coverage xml -o build/coverage.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-coverage
+          path: build/coverage.xml
+  historian:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check simulated data from exporter through Grafana
+        run: |
+          source tools/lab-env.sh
+          trap 'docker compose down -v' EXIT
+          docker compose up --build -d
+          python3 tools/stack_test.py || { docker compose ps; docker compose logs --tail 30 exporter grafana; exit 1; }
   simulink:
     runs-on: ubuntu-22.04
     steps:
