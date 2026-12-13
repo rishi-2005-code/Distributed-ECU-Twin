@@ -16,3 +16,4 @@ slprj/
 *.kicad_prl
 *.kicad_pro
 *.kicad_pcb-bak
+.venv-research/

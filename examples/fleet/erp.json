@@ -1,0 +1,28 @@
+{
+  "maximo": {
+    "url": "https://maximo.example.invalid/work-orders",
+    "header": "Authorization",
+    "fields": {"worktype": "CM"},
+    "assets": {"PU1": {"assetnum": "PUMP-001"}}
+  },
+  "sap": {
+    "url": "https://sap.example.invalid/notifications",
+    "fields": {"NotificationType": "M2"},
+    "assets": {"PU1": {"Equipment": "PUMP-001"}}
+  },
+  "dynamics": {
+    "url": "https://field-service.example.invalid/work-orders",
+    "fields": {},
+    "assets": {}
+  },
+  "oracle": {
+    "url": "https://fusion.example.invalid/maintenanceWorkOrders",
+    "fields": {},
+    "assets": {}
+  },
+  "erpnext": {
+    "url": "https://erpnext.example.invalid/api/resource/Asset%20Repair",
+    "fields": {},
+    "assets": {"PU1": {"asset": "PUMP-001"}}
+  }
+}

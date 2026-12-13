@@ -1,0 +1,18 @@
+[
+  {
+    "op": "register",
+    "params": {
+      "id": "PU1",
+      "name": "Return pump",
+      "site": "Lab",
+      "line": "Bay-1",
+      "family": "P4",
+      "kind": "pump",
+      "serial": "DEMO-ONLY",
+      "expected_seconds": 10,
+      "criticality": 3
+    }
+  },
+  {"op": "schedule", "params": {"site": "Lab", "hour": 2}},
+  {"op": "passport", "params": {"asset": "PU1"}}
+]

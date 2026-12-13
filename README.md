@@ -4,7 +4,7 @@
 
 This laboratory project combines a DC motor–generator simulator, a three-phase induction pump model, ESP32 firmware, CAN hardware-in-the-loop (HIL) tooling, adaptive digital twins, on-device inference and MATLAB/Simulink replay.
 
-[Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/workflows/verify.yml)
+[Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/workflows/verify.yml)
 
 ![Desktop dashboard showing the shaft friction experiment](docs/dashboard.png)
 
@@ -20,7 +20,7 @@ make test
 make demo
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting. The web interface runs locally and has no actuator control endpoint. Stop the server with Control-C. For a self-contained presentation, run `make offline` and open `build/ECU-Demo.html`. It includes 11 DC scenarios at 1,800 rpm, six pump experiments, replay, FFT, spectrograms, local maintenance references and CSV export.
+Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting. The web interface runs locally and has no actuator control endpoint. Stop the server with Control-C. For a self-contained presentation, run `make offline` and open `build/ECU-Demo.html`. It includes 11 DC scenarios at 1,800 rpm, six pump experiments, replay, FFT, spectrograms, local maintenance references, CSV export and a read-only fleet snapshot.
 
 ### A three-minute demonstration
 
@@ -28,6 +28,19 @@ Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting
 2. Switch to **Increasing shaft friction**. At 5 s friction begins to rise. At the end, measured speed is still about 1,800 rpm while the healthy model predicts around 2,074 rpm. The controller has compensated by raising duty.
 3. Choose **Rotor imbalance**, select **FFT**, and scrub to 10 seconds. A peak near 30 Hz corresponds to one revolution per cycle. Watch the estimated time to the example 80 mg inspection limit.
 4. Choose **CAN telemetry timeout**. The drive request falls to zero 50 ms after the last good pair. Even though data resumes, the fault stays latched.
+
+## From a motor alert to a verified repair
+
+Choose **Fleet ↗** in the dashboard or run `python -m lab fleet demo` and open [plant operations](http://127.0.0.1:8780/fleet/). Select **P-001** to inspect a suspected bearing problem. Open **Work orders**, confirm an inspection, schedule the work and check stock. Log a repair, generate three new training observations, then verify recovery. Check **M-005** to see a sensor failure handled separately.
+
+![Training fleet with an interactive schematic, energy totals and a selected pump passport](docs/fleet.png)
+
+- [Operations and site setup](docs/fleet.md) covers multiple sites, the 3D view, machine QR codes, inspections, approvals, stock forecasts, maintenance references, five ERP payload templates, role-based sign-in, backups and the pilot scorecard.
+- [Energy and condition models](docs/fleet-models.md) covers operating-point baselines, cross-site aggregation, failure probabilities, measured power inputs, pump duty planning, carbon estimates and model comparisons.
+- [Recorder interfaces](hardware/industrial/README.md) covers the Wi-Fi ESP32 role, authenticated collection, controlled firmware updates and a portable RS-485 register endpoint.
+- [The scale exercise](reports/fleet-scale.json) checks 1,000 simulated machines over 12,000 observations. Repeat it with `python tools/fleet_trial.py --size 1000`.
+
+The training fleet uses generated data. The site service starts empty and requires separate enrolment. External delivery requires a configured, authorized host action. No ERP account, site measurements or operating equipment are bundled.
 
 ## Motor recording and validation
 
@@ -48,7 +61,7 @@ Open **Maintenance** to explore 9,216 measured vibration recordings from 15 exte
 - **DC drive** shows estimated friction and winding resistance, capture quality and pre-trip readings. Compare the EKF and UKF with the [tracking commands](docs/industry.md#reproduce-an-investigation).
 - **Induction pump** shows operating points and high-rate vibration and phase current analysis. Choose rotor modulation to see sidebands, then valve restriction to compare flow and head.
 - **Maintenance** shows [measured bearing traces, hydraulic results and synthetic remaining life](docs/validation.md). Search the service notes or run `python -m lab ask "Why did telemetry stop?" --case dropout`.
-- **Integration** includes nine ESP32 builds, a [CAN database](hardware/ecu.dbc), a passive PCB and printable carrier, [local industrial interfaces](docs/industry.md#local-integration), a Docker historian, and [signed build verification](docs/assurance.md#release-evidence).
+- **Integration** includes ten ESP32 builds, a [CAN database](hardware/ecu.dbc), a passive PCB and printable carrier, [local industrial interfaces](docs/industry.md#local-integration), a Docker historian, and [signed build verification](docs/assurance.md#release-evidence).
 
 ## How it fits together
 
@@ -88,6 +101,6 @@ Run and capture commands append to `runs/lab.sqlite`. Each CSV export replaces i
 - [Bench guide](docs/hardware.md) specifies the parts, pin assignments, isolated HIL procedure, timing checks and physical commissioning steps.
 - [CAN protocol](docs/protocol.md) defines frame packing, scheduling, fault masks and serial commands.
 
-**Verification boundary.** The software tests exercise the C++ core, three firmware roles with in-memory I/O, data pipeline and synthetic classifiers. All nine PlatformIO targets have been cross-compiled. The [132-case campaign](reports/native-campaign.csv) uses mocked I/O, and the [24-hour endurance run](reports/endurance.json) uses accelerated simulated time. Real wiring, CAN deadlines, plant parameters, protection performance and model accuracy need bench measurements. MATLAB and Simulink have a separate verification job. The AI has no authority to move a motor or clear a fault.
+**Verification boundary.** The software tests exercise the C++ core, three firmware roles with in-memory I/O, data pipeline and synthetic classifiers. All ten PlatformIO targets have been cross-compiled. The [132-case campaign](reports/native-campaign.csv) uses mocked I/O, and the [24-hour endurance run](reports/endurance.json) uses accelerated simulated time. Real wiring, CAN deadlines, plant parameters, protection performance and model accuracy need bench measurements. MATLAB and Simulink have a separate verification job. The AI has no authority to move a motor or clear a fault.
 
 This is a teaching and research prototype for an isolated laboratory rig. Keep it off vehicles and operational machinery. Use independent hardware protection and a supervised test procedure before any powered experiment.

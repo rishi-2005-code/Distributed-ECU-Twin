@@ -15,7 +15,10 @@ The project is intended for isolated educational experiments. Its controller, es
 | MOD-01 | Reset estimation on gaps. Keep learned status separate from protection. | [Adaptive and causal tests](../tests/test_industry.py), edge abstention test |
 | SIG-01 | Reject invalid DAQ timing, identify injected bearing and rotor frequencies. | Fast acquisition and DAQ rejection tests with known synthetic signals |
 | ML-01 | Keep whole machine histories separate and exclude future data from features. | Lifetime tests, [coverage and baseline report](../reports/life.json) |
-| SEC-01 | Reject bad signatures, role mismatch, image changes, SBOM changes and replayed counters. | Release tests, [temporary-key verification for nine roles](../tools/check_release.sh) |
+| OPS-01 | Prevent duplicate alerts and orders, preserve confirmed incidents during rework and require comparable measurements for closure. | [Order and retry checks](../tests/test_fleet.py), [recovery checks](../tests/test_ops.py) |
+| OPS-02 | Check synchronized metering, delivery constraints and C++ register interoperability. | [Power fixtures](../tests/test_meter.py), [RTU frame tests](../tests/test_rtu.py) |
+| SEC-02 | Separate device and browser trust, reject replay and revoke credentials on recovery. | [Local TLS, session, release and restore checks](../tests/test_site.py) |
+| SEC-01 | Reject bad signatures, role mismatch, image changes, SBOM changes and replayed counters. | Release tests, [temporary-key verification for ten roles](../tools/check_release.sh) |
 | INT-01 | Restrict interfaces to observation. Reject unauthorized HTTP, write requests and stale data. | [Loopback tests](../integration/test_bridge.py), [Grafana checks](../tools/stack_test.py) |
 
 ## Preliminary failure mode and effects analysis
@@ -46,6 +49,8 @@ python -m lab.release verify controller .pio/build/controller/firmware.bin build
 ```
 
 An encrypted PEM can use a privately supplied `ECU_SIGN_PASSWORD`. The tool neither stores the counter nor installs firmware. Protect the key, firmware and approved version record from unauthorized changes. The host check is independent of [ESP32 secure boot](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/security/secure-boot-v2.html) and [device update validation](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/system/ota.html). Hardware revision, partition layout, recovery tests, flash protection and provisioning must be reviewed by the responsible engineer. No eFuse settings are changed.
+
+The [wireless role](../hardware/industrial/README.md#controlled-updates) also has a separate device-bound release path. The controller, drive and other roles cannot receive images through that endpoint. Tests exercise an emulated recipient. Record actual board revision, bootloader configuration, physical recovery and brownout behavior before evaluating an update on hardware.
 
 ## Evidence still required for a powered release
 

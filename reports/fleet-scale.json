@@ -1,0 +1,16 @@
+{
+  "source": "Synthetic, single process, in-memory SQLite",
+  "machines": 1000,
+  "observations": 12000,
+  "counts": {
+    "Normal": 721,
+    "Inspect": 112,
+    "Check sensor": 56,
+    "Urgent": 111
+  },
+  "work_orders": 279,
+  "seed_s": 2.7315,
+  "summary_s": 0.3843,
+  "response_bytes": 1406998,
+  "scope": "One cold summary. Excludes transport, browser rendering, disk, concurrent writers and long-term retention."
+}
