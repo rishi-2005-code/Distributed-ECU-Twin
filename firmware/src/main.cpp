@@ -1,3 +1,6 @@
+#if defined(BENCH_RECORDER)
+#include "recorder.hpp"
+#else
 // Classic ESP32-WROOM-32. Compile exactly one role per board.
 #include <Arduino.h>
 #include <driver/twai.h>
@@ -270,3 +273,4 @@ void loop() {
   vTaskDelay(1);
 #endif
 }
+#endif

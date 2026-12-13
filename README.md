@@ -36,7 +36,7 @@ Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting
 - **DC drive** shows estimated friction and winding resistance, capture quality and pre-trip readings. Compare the EKF and UKF with the [tracking commands](docs/industry.md#reproduce-an-investigation).
 - **Induction pump** shows operating points and high-rate vibration and phase current analysis. Choose rotor modulation to see sidebands, then valve restriction to compare flow and head.
 - **Maintenance** shows [measured bearing traces, hydraulic results and synthetic remaining life](docs/validation.md). Search the service notes or run `python -m lab ask "Why did telemetry stop?" --case dropout`.
-- **Integration** includes eight ESP32 builds, a [CAN database](hardware/ecu.dbc), a passive PCB and printable carrier, [local industrial interfaces](docs/industry.md#local-integration), a Docker historian, and [signed build verification](docs/assurance.md#release-evidence).
+- **Integration** includes nine ESP32 builds, a [CAN database](hardware/ecu.dbc), a passive PCB and printable carrier, [local industrial interfaces](docs/industry.md#local-integration), a Docker historian, and [signed build verification](docs/assurance.md#release-evidence).
 
 ## How it fits together
 
@@ -76,6 +76,6 @@ Run and capture commands append to `runs/lab.sqlite`. Each CSV export replaces i
 - [Bench guide](docs/hardware.md) specifies the parts, pin assignments, isolated HIL procedure, timing checks and physical commissioning steps.
 - [CAN protocol](docs/protocol.md) defines frame packing, scheduling, fault masks and serial commands.
 
-**Verification boundary.** The software tests exercise the C++ core, three firmware roles with in-memory I/O, data pipeline and synthetic classifiers. All eight PlatformIO targets have been cross-compiled. The [132-case campaign](reports/native-campaign.csv) uses mocked I/O, and the [24-hour endurance run](reports/endurance.json) uses accelerated simulated time. Real wiring, CAN deadlines, plant parameters, protection performance and model accuracy need bench measurements. MATLAB and Simulink have a separate verification job. The AI has no authority to move a motor or clear a fault.
+**Verification boundary.** The software tests exercise the C++ core, three firmware roles with in-memory I/O, data pipeline and synthetic classifiers. All nine PlatformIO targets have been cross-compiled. The [132-case campaign](reports/native-campaign.csv) uses mocked I/O, and the [24-hour endurance run](reports/endurance.json) uses accelerated simulated time. Real wiring, CAN deadlines, plant parameters, protection performance and model accuracy need bench measurements. MATLAB and Simulink have a separate verification job. The AI has no authority to move a motor or clear a fault.
 
 This is a teaching and research prototype for an isolated laboratory rig. Keep it off vehicles and operational machinery. Use independent hardware protection and a supervised test procedure before any powered experiment.

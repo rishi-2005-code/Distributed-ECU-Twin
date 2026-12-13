@@ -4,11 +4,12 @@ INCLUDE = -Ifirmware/include
 HEADERS = $(wildcard firmware/include/*.hpp)
 PYTHON ?= python3
 .PHONY: all test train demo report firmware clean
-all: build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
+all: build/recorder_test build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
 build/%: firmware/native/%.cpp $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $(INCLUDE) $< -o $@
 test: all
+	./build/recorder_test
 	./build/core_test
 	./build/edge_test
 	./build/meter

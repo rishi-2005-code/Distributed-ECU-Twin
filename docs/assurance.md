@@ -10,12 +10,12 @@ The project is intended for isolated educational experiments. Its controller, es
 | CTL-02 | Missing telemetry trips at 50 ms since last pair. Active service delays of 20 ms or more trip the controller. | [Controller tests](../tests/test_lab.py), [freeze-frame test](../tests/test_industry.py). Verify physical timing with independent acquisition. |
 | CAN-01 | Reject mixed or stale sample pairs. Preserve sequence rollover. Refuse diagnostic writes. | Core tests and [edge checks](../firmware/native/edge_test.cpp) |
 | HW-01 | A missing second meter or implausible load disables the metered measurement. | [I²C stub test](../tests/meter.cpp). Verify actual gain, polarity, sampling skew and identity on the bench. |
-| RT-01 | Bound the receive batch and publisher queue. Report losses, peak execution and stack margin. | [Runtime](../firmware/src/runtime.hpp), eight cross-builds. Record physical CAN counters before accepting deadlines. |
+| RT-01 | Bound the receive batch and publisher queue. Report losses, peak execution and stack margin. | [Runtime](../firmware/src/runtime.hpp), eight CAN cross-builds. Record physical CAN counters before accepting deadlines. |
 | HIL-01 | Verify node identity, scenario selection, tracking, trip time, latch, cadence and sequence continuity. | [Runner](../lab/serialio.py), [simulated node loops](../tests/firmware_loop.cpp). Three-board qualification remains open. |
 | MOD-01 | Reset estimation on gaps. Keep learned status separate from protection. | [Adaptive and causal tests](../tests/test_industry.py), edge abstention test |
 | SIG-01 | Reject invalid DAQ timing, identify injected bearing and rotor frequencies. | Fast acquisition and DAQ rejection tests with known synthetic signals |
 | ML-01 | Keep whole machine histories separate and exclude future data from features. | Lifetime tests, [coverage and baseline report](../reports/life.json) |
-| SEC-01 | Reject bad signatures, role mismatch, image changes, SBOM changes and replayed counters. | Release tests, [temporary-key verification for eight roles](../tools/check_release.sh) |
+| SEC-01 | Reject bad signatures, role mismatch, image changes, SBOM changes and replayed counters. | Release tests, [temporary-key verification for nine roles](../tools/check_release.sh) |
 | INT-01 | Restrict interfaces to observation. Reject unauthorized HTTP, write requests and stale data. | [Loopback tests](../integration/test_bridge.py), [Grafana checks](../tools/stack_test.py) |
 
 ## Preliminary failure mode and effects analysis
