@@ -26,6 +26,9 @@ jobs:
             build/ECU-Demo.html
             build/metrics
             build/pump.png
+            build/operations.png
+            build/operations-mobile.png
+            reports/fleet-models.json
             build/native-campaign.csv
             build/endurance.json
   boards:
@@ -51,7 +54,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r requirements-test.txt
-      - run: ruff check lab tests integration tools deployment
+      - run: ruff check lab tests integration tools deployment research
       - run: make all
       - run: coverage run --source=lab -m unittest discover -s tests
       - run: coverage run --append --source=lab -m unittest discover -s integration
