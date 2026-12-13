@@ -62,6 +62,7 @@ def add_commands(subs):
             p.add_argument("profile", choices=PROFILES)
             p.add_argument("--burst", type=Path)
         if cmd == "life":
+            p.add_argument("--audit", action="store_true")
             p.add_argument("--train", type=Path)
             p.add_argument("--live", type=Path)
         if cmd == "hydraulics":
@@ -123,7 +124,7 @@ def run(a):
     if a.op == "spectrum":
         result = analyze(read_burst(a.csv), a.mains, a.poles)
     if a.op == "life":
-        result = evaluate(a.train, a.live)
+        result = evaluate(a.train, a.live, audit=a.audit)
     if a.op == "hydraulics":
         result = evaluate_uci(a.archive, a.download)
     if a.op == "field":

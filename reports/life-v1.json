@@ -1,0 +1,12 @@
+{
+  "source": "Synthetic wear histories",
+  "fit_assets": 36,
+  "calibration_assets": 12,
+  "test_assets": 12,
+  "asset_mean_mae_h": 114.4,
+  "median_lifetime_baseline_mae_h": 287.05,
+  "radius_h": 521.4,
+  "test_assets_fully_covered": 8,
+  "predictions": {},
+  "scope": "90% target for exchangeable full histories. Results depend on failure definition and asset population. No stop or maintenance authority."
+}

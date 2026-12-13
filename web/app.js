@@ -641,7 +641,7 @@ function initViews() {
       "Median baseline error",
       fmt(l.median_lifetime_baseline_mae_h, 1) + " h",
     ) +
-    line("Interval radius", fmt(l.radius_h, 1) + " h");
+    line("Mean interval width", fmt(l.mean_interval_width_h, 1) + " h");
   $("coverage").textContent =
     l.test_assets_fully_covered +
     " of " +
