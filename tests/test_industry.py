@@ -253,14 +253,47 @@ class Experiments(unittest.TestCase):
         r = retrieve("vibration", payload(simulate("dropout"), "Simulation"))
         self.assertIsNone(r["evidence"]["advisory"])
         self.assertEqual(r["references"][0]["id"], "M05")
-        with patch("http.client.HTTPConnection") as client:
-            resp = client.return_value.getresponse.return_value
-            resp.status = 200
-            resp.read.return_value = b'{"response":"[M05] log"}'
-            self.assertIn("unverified_local_summary", summarize(r, "local"))
-            resp.read.return_value = b'{"response":"uncited"}'
-            with self.assertRaises(ValueError):
-                summarize(r, "local")
+        tags = {"models": [dict(name="local:latest", size=1, digest="testing")]}
+        reply = dict(
+            model="local:latest",
+            done=True,
+            response='{"excerpt":"M05-1"}',
+            eval_count=10,
+            total_duration=9,
+        )
+        with patch("lab.assistant._local", side_effect=[tags, reply]) as api:
+            answer = summarize(r, "local")
+            self.assertIn("[M05]", answer["unverified_local_summary"])
+            self.assertIn("Keep the rig isolated", answer["unverified_local_summary"])
+            self.assertEqual(api.call_args.args[1]["format"]["required"], ["excerpt"])
+        for content in [
+            '{"excerpt":"M05-100"}',
+            '{"excerpt":"M05-1","extra":"bad"}',
+            "bogus",
+        ]:
+            with patch(
+                "lab.assistant._local",
+                side_effect=[tags, dict(reply, response=content)],
+            ):
+                with self.assertRaises(ValueError):
+                    summarize(r, "local")
+        with self.assertRaises(ValueError):
+            summarize(r, "external:cloud")
+
+    def test_life_priority(self):
+        q = "Can vibration predict remaining life?"
+        self.assertEqual(
+            retrieve(q, payload(simulate("healthy"), "Simulation"))["references"][0][
+                "id"
+            ],
+            "M10",
+        )
+        self.assertEqual(
+            retrieve(q, payload(simulate("dropout"), "Simulation"))["references"][0][
+                "id"
+            ],
+            "M05",
+        )
 
     def test_archives(self):
         invalid = self.path / "invalid.zip"

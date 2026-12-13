@@ -13,6 +13,9 @@ from .rotating import PROFILES, analyze, burst, pump, read_burst
 
 
 def add_commands(subs):
+    p = subs.add_parser("llm-check")
+    p.add_argument("--ollama", required=True)
+    p.set_defaults(handler=run)
     for cmd in (
         "track",
         "campaign",
@@ -77,6 +80,10 @@ def add_commands(subs):
 
 
 def run(a):
+    if a.op == "llm-check":
+        from .assistant import benchmark
+
+        result = benchmark(a.ollama)
     if a.op == "campaign":
         result = campaign(a.out, a.trials)
         print(json.dumps(result, indent=2))
