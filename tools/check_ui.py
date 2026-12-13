@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from check_fleet import check
+from check_mobile import visit
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -79,4 +80,5 @@ if __name__ == "__main__":
                 for mobile in [False, True]:
                     test(browser, url, mobile)
             check(browser, served, Path("build/ECU-Demo.html").resolve().as_uri())
+        visit(browser)
         browser.close()

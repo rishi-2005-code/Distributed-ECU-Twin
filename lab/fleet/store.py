@@ -42,6 +42,8 @@ def count(n):
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS evidence(asset TEXT,t INTEGER,kind TEXT,digest TEXT UNIQUE,reference TEXT,result TEXT,PRIMARY KEY(asset,kind,t));
+CREATE TABLE IF NOT EXISTS peers(site TEXT PRIMARY KEY,secret TEXT,last INTEGER,summary TEXT);
+CREATE TABLE IF NOT EXISTS receipts(actor TEXT,tag TEXT,digest TEXT,PRIMARY KEY(actor,tag));
 CREATE TABLE IF NOT EXISTS assets(id TEXT PRIMARY KEY,meta TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS samples(asset TEXT,t INTEGER,source TEXT,point TEXT,result TEXT,uid TEXT UNIQUE, PRIMARY KEY(asset,t));
 CREATE TABLE IF NOT EXISTS models(id INTEGER PRIMARY KEY,asset TEXT,band TEXT,model TEXT,state TEXT,source TEXT);
@@ -62,6 +64,7 @@ CREATE TABLE IF NOT EXISTS releases(device TEXT PRIMARY KEY,version INTEGER,dige
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,role TEXT,salt TEXT,verifier TEXT,seed TEXT,last INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,name TEXT,until INTEGER);
 CREATE TABLE IF NOT EXISTS config(name TEXT PRIMARY KEY,value TEXT);
+INSERT OR IGNORE INTO config(name,value) VALUES('installation',lower(hex(randomblob(16))));
 """
 READ = {
     "fleet",
@@ -76,13 +79,17 @@ READ = {
     "export",
     "devices",
     "queue",
+    "network",
+    "plant",
 }
 ACCESS = {
     "viewer": READ,
-    "technician": READ | {"repair", "verify", "inspect"},
+    "technician": READ | {"repair", "verify", "inspect", "field", "sync"},
     "engineer": READ
     | {
         "inspect",
+        "field",
+        "sync",
         "approve",
         "dismiss",
         "reserve",
@@ -670,6 +677,22 @@ class Store:
 
     def dispatch(self, op, p, actor):
         k = p.get("asset")
+        if op == "network":
+            from .network import alerts
+
+            return alerts(self)
+        if op == "plant":
+            from ..line import simulate
+
+            return simulate(**p)
+        if op in ("field", "sync"):
+            from . import field
+
+            if self.demo:
+                raise PermissionError("Use a registered site")
+            return (
+                field.pack(self, actor) if op == "field" else field.sync(self, p, actor)
+            )
         if op == "register":
             return self.register(p)
         if op == "fleet":

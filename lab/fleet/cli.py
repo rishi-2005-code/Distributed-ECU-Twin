@@ -52,6 +52,13 @@ def add(subs):
     q.add_argument("asset")
     q.add_argument("port")
     q.add_argument("--unit", required=True, type=int)
+    q = cmd.add_parser("peer")
+    q.add_argument("site")
+    q.add_argument("--revoke", action="store_true")
+    q = cmd.add_parser("publish")
+    q.add_argument("site")
+    q.add_argument("url")
+    q.add_argument("--ca")
     q = cmd.add_parser("user")
     q.add_argument("user")
     q.add_argument("role", choices=[*security.ACCESS, "admin"])
@@ -226,6 +233,12 @@ def execute(a):
                     flush=True,
                 )
                 http.serve_forever()
+        if task in ("peer", "publish"):
+            from .network import enroll, publish
+
+            if task == "peer":
+                return enroll(s, a.site, a.revoke)
+            return publish(s, a.site, a.url, get("FLEET_SITE_SECRET"), a.ca)
         if task == "rtu":
             from .rtu import poll
 

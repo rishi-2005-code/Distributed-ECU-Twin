@@ -132,7 +132,11 @@ def restore(source, dest, password):
             raise ValueError("Invalid snapshot")
         src.audit()
         with src.db:
+            from .field import reset_installation
+
             src.sql("DELETE FROM sessions")
+            src.sql("DELETE FROM peers")
+            reset_installation(src)
             src.sql("UPDATE devices SET enabled=0")
             src.sql("UPDATE releases SET state='Suspended'")
             src.sql("UPDATE outgoing SET state='Unconfirmed' WHERE state='Queued'")

@@ -1,0 +1,17 @@
+{
+  "name": "ECU Field Service",
+  "short_name": "ECU Field",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eff4f7",
+  "theme_color": "#072738",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

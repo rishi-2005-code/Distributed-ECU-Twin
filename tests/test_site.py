@@ -185,6 +185,24 @@ class Site(unittest.TestCase):
             self.assertEqual(buffer.send("sensor", self.secret, url, ctx), {"sent": 1})
             self.assertEqual(buffer.send("sensor", self.secret, url, ctx), {"sent": 0})
             self.assertEqual(len(self.s.recent("B1")), 1)
+            from lab.fleet import network
+
+            key = network.enroll(self.s, "A")["secret"]
+            endpoint = f"https://localhost:{port}/sites"
+            for _ in range(3):
+                with self.assertRaises(ValueError):
+                    network.publish(self.s, "A", endpoint, "00" * 32, cert)
+            self.assertEqual(
+                network.publish(self.s, "A", endpoint, key, cert)["accepted"], "A"
+            )
+            report = self.s.call("network")
+            self.assertTrue(
+                any(
+                    e["action"] == "blocked-site" and e["review"]
+                    for e in report["events"]
+                )
+            )
+            self.assertEqual(report["peers"][0]["site"], "A")
 
     def test_operator(self):
         secret = security.enroll(self.s, "jules", "viewer", "operator passphrase")

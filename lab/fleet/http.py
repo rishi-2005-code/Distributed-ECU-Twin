@@ -13,6 +13,7 @@ import qrcode
 from qrcode.image.svg import SvgPathImage
 
 from ..data import ROOT
+from . import network
 from .edge import receive
 from .security import identify, login, logout
 from .store import code, dump
@@ -38,6 +39,16 @@ class Routes:
         port = self.server.server_port
         hosts = (f"127.0.0.1:{port}", f"localhost:{port}")
         host = self.headers.get("Host")
+        origin = os.getenv("FLEET_ORIGIN", "")
+        if origin and not self.store.demo:
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme == "https"
+                and parsed.netloc == host
+                and not parsed.path
+                and self.headers.get("Origin") in (None, origin)
+            ):
+                return True
         return host in hosts and self.headers.get("Origin") in (None, "http://" + host)
 
     def fleet_get(self):
@@ -67,6 +78,19 @@ class Routes:
             "style.css": "text/css",
             "scene.js": "text/javascript",
         }
+        if not self.store.demo:
+            if name == "mobile/":
+                name = "mobile/index.html"
+            mime.update(
+                {
+                    "mobile/index.html": "text/html; charset=utf-8",
+                    "mobile/field.js": "text/javascript",
+                    "mobile/sw.js": "text/javascript",
+                    "mobile/icon.svg": "image/svg+xml",
+                    "mobile/app.css": "text/css",
+                    "mobile/app.webmanifest": "application/manifest+json",
+                }
+            )
         if name not in mime:
             return self.send_error(404)
         return self.fleet_reply(
@@ -83,14 +107,21 @@ class Routes:
             ):
                 return self.send_error(400)
             if self.collector:
-                if self.path != "/edge":
+                if self.path not in ("/edge", "/sites"):
                     return self.send_error(404)
-                data = receive(
-                    self.store,
-                    self.headers.get("X-Device"),
-                    self.headers.get("X-MAC", ""),
-                    self.rfile.read(n),
-                )
+                is_site = self.path == "/sites"
+                try:
+                    data = (network.receive if is_site else receive)(
+                        self.store,
+                        self.headers.get("X-Site" if is_site else "X-Device"),
+                        self.headers.get("X-MAC", ""),
+                        self.rfile.read(n),
+                    )
+                except (PermissionError, ValueError, KeyError, TypeError) as exc:
+                    network.record_rejection(
+                        self.store, "site" if is_site else "device", exc
+                    )
+                    raise
                 return self.fleet_reply(data, mime="application/octet-stream")
             if (
                 self.path != "/fleet/api"

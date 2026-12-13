@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#072738" />
+    <title>ECU Field Service</title>
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header><span>ECU / FIELD SERVICE</span><b id="connection"></b></header>
+    <main>
+      <h1>Technician log</h1>
+      <div id="status" role="status">Opening secure storage…</div>
+      <form id="unlock" hidden>
+        <h2 id="access"></h2>
+        <p>
+          Protect your saved jobs with a private offline passphrase. This device
+          cannot recover it.
+        </p>
+        <label
+          >Offline passphrase<input
+            id="passphrase"
+            type="password"
+            minlength="14"
+            autocomplete="off"
+            required
+        /></label>
+        <button>Unlock workspace</button>
+      </form>
+      <div id="desk" hidden>
+        <section>
+          <div class="row">
+            <b id="owner"></b><button class="muted" id="lock">Lock</button>
+          </div>
+          <p id="stamp"></p>
+          <div class="row">
+            <button id="send" hidden>Sync &amp; refresh</button
+            ><button class="muted" id="erase">Remove pack</button>
+          </div>
+        </section>
+        <form id="login">
+          <h2>Connect to site</h2>
+          <label
+            >Username<input name="user" required autocomplete="username"
+          /></label>
+          <label
+            >Site password<input
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+          /></label>
+          <label
+            >Authenticator code<input
+              name="otp"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              required
+              autocomplete="one-time-code"
+          /></label>
+          <button>Connect &amp; sync</button>
+        </form>
+        <h2 id="pending"></h2>
+        <div id="queue"></div>
+        <h2>Available work</h2>
+        <p>
+          Use the current site procedure. Offline entries are provisional until
+          accepted.
+        </p>
+        <div id="jobs"></div>
+      </div>
+      <p class="foot">
+        Only inspections and completed repair notes can be sent. Approval and
+        verification require the main console.
+      </p>
+    </main>
+    <script src="field.js"></script>
+  </body>
+</html>
