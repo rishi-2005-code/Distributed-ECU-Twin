@@ -28,6 +28,12 @@ jobs:
             build/pump.png
             build/operations.png
             build/operations-mobile.png
+            build/treatment-line.png
+            build/planning.png
+            build/technician.png
+            reports/line-example.json
+            reports/line-injection.json
+            reports/mcsa.json
             reports/fleet-models.json
             build/native-campaign.csv
             build/endurance.json

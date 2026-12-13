@@ -28,7 +28,7 @@ def check(browser, host, offline):
                     "buttons => buttons.every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth)"
                 ), width
             page.screenshot(path="build/operations-mobile.png")
-        for tab in ("overview", "stock", "pilot", "lab", "work"):
+        for tab in ("overview", "stock", "pilot", "line", "plan", "lab", "work"):
             page.click('[data-tab="' + tab + '"]')
             expect(page.locator("#body")).to_contain_text(
                 dict(
@@ -37,13 +37,37 @@ def check(browser, host, offline):
                     stock="Spare parts",
                     pilot="Pilot scorecard",
                     lab="What-if",
+                    line="Fault propagation",
+                    plan="Shift performance",
                 )[tab]
             )
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
                 tab,
                 mobile,
             )
+            if tab == "line":
+                page.click("#sequence button:last-child")
+                expect(page.locator("#clock")).to_contain_text("11:28")
+                if not mobile:
+                    page.screenshot(path="build/treatment-line.png", full_page=True)
+                page.click("#clearFaults")
+                page.click("#faults button.primary")
+                expect(page.locator("#sequence")).to_contain_text(
+                    "No additional process events."
+                )
+            if tab == "plan":
+                page.select_option("#site", "North")
+                page.click("#optPlan button")
+                expect(page.locator("#proposals")).to_contain_text("Deferred jobs")
+                if not mobile:
+                    page.screenshot(path="build/planning.png", full_page=True)
+                    with page.expect_download() as ticket:
+                        page.click("#exportReport")
+                    assert "Engineering review" in ticket.value.path().read_text()
+                page.select_option("#site", "")
+                expect(page.locator("#optPlan")).to_have_count(0)
             if tab == "lab":
+                expect(page.locator("#body")).to_contain_text("Baseline drift")
                 page.click("#scenario button")
                 expect(page.locator("#impact")).to_contain_text("Energy change")
                 page.click("#optimize button")
@@ -76,6 +100,10 @@ def check(browser, host, offline):
     preview = popup.value
     expect(preview.locator("#passport")).to_contain_text("P-001")
     expect(preview.locator("#notice")).to_contain_text("snapshot")
+    preview.click('[data-tab="line"]')
+    expect(preview.locator("#sequence")).to_contain_text("Overflow")
+    preview.click('[data-tab="plan"]')
+    expect(preview.locator("#body")).to_contain_text("Procurement forecast")
     preview.close()
     p.close()
     assert not errors, errors

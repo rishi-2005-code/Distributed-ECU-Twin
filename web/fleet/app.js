@@ -47,6 +47,8 @@ const titles = {
   stock: "Parts & ERP",
   lab: "Twin & copilot",
   pilot: "Pilot & devices",
+  line: "Sewage treatment plant",
+  plan: "Production & planning",
 };
 const badge = (s) => `<span class="pill ${E(s.split(" ")[0])}">${E(s)}</span>`;
 const state = (a) => (a.stale ? "Offline" : a.condition.state);
@@ -89,6 +91,9 @@ function flash(text) {
 }
 async function api(op, params = {}) {
   if (offline) {
+    if (op === "plant") return offline.plant;
+    if (op === "network") return offline.network;
+    if (op === "operations") return offline.plans[params.site || ""];
     if (op === "fleet") return offline.fleet;
     if (op === "passport") return offline.passports[params.asset];
     if (op === "pilot") return offline.pilot;
@@ -234,7 +239,7 @@ function work() {
     );
   let buttons = "";
   if (j && !offline) {
-    if (j.status === "Review") {
+    if (j.status === "Review" && j.source !== "watchdog") {
       if (role !== "viewer") buttons += btn("inspect", "Inspection");
       if (edit())
         buttons +=
@@ -242,6 +247,9 @@ function work() {
             ? btn("approve", "Approve & schedule", "", "primary")
             : "") + btn("dismiss", "Dismiss");
     }
+    if (j.source === "watchdog" && j.status === "Review")
+      buttons +=
+        "<p>Automatic closure follows three timely packets. Check the data source.</p>";
     if (j.status === "Awaiting parts" && edit())
       buttons += btn("reserve", "Reserve stock");
     if (j.status === "Scheduled") {
@@ -251,8 +259,9 @@ function work() {
     }
     if (j.status === "Verify" && role !== "viewer")
       buttons +=
-        (demo ? btn("recover", "Simulate recovery") : "") +
-        btn("verify", "Check recovery", "", "primary");
+        (demo && j.source !== "evidence"
+          ? btn("recover", "Simulate recovery")
+          : "") + btn("verify", "Check recovery", "", "primary");
   }
   $("body").innerHTML =
     `<div class="grid"><section class="box"><div class="row"><h2>Maintenance queue</h2>${edit() ? btn("schedule", "Service window") : ""}</div>
@@ -262,7 +271,7 @@ function work() {
      ? `<section class="box"><div class="row"><small>ORDER #${j.id} · ${E(j.asset)}</small>${badge(j.status)}</div><h2>${E(j.cause)}</h2>
  ${lines({ Created: date(j.created), Reference: j.note, "Proposed part": j.part, Technician: j.tech || "Unassigned", Scheduled: date(j.scheduled), End: date(j.end), "Logged cost": cash(j.cost) })}
  <p>${E(j.inspection)} ${E(j.repair || j.reason)}</p>
- ${j.verification ? `<div class="tip">${j.verification.passed ? "Recovery verified" : "Repeat inspection"} · vibration change ${fmt(j.verification.change.vibration_mg)} mg</div>` : ""}
+ ${j.verification ? `<div class="tip">${j.verification.passed ? "Recovery verified" : "Repeat inspection"} ${j.verification.digest ? "· Repeat inspection" : "· vibration change " + fmt(j.verification.change.vibration_mg) + " mg"}</div>` : ""}
  <div class="actions">${buttons}</div>
  <h3>Timeline</h3>${j.history.map((h) => `<p>${date(h.t)} · ${E(h.by)} · ${E(h.action)}</p>`).join("") || "<p>Awaiting inspection</p>"}</section>`
      : ""
@@ -344,11 +353,11 @@ function lab() {
  <p>Evidence weights rank possible explanations. They are not probabilities.</p>
  <h3>Failure risk by operating time</h3>
  ${table(["24 hours", "7 days", "30 days", "90 days"], [cells([24, 168, 720, 2160].map((h) => pct(asset.risk[h])))])}
- <p>Conditional survival for this family at ${fmt(x.hours)} hours. These are operating days at 24 hours per day. Dashes indicate missing or insufficient evidence.</p>
+ <p>${y.transfer_from ? "Conservative screening using a nearby operating point. " : ""}Risk basis · ${E(asset.risk_basis)} at ${fmt(x.hours)} hours. These are operating days at 24 hours per day. Dashes indicate missing or insufficient evidence.</p>
  ${lines({ "Comparable histories at risk": fmt(asset.risk_population, 0), "Median remaining operating hours": fmt(asset.median_remaining_h), "720-hour cost exposure": cash(asset.exposure), "Observed cost": cash(z.rupees), "Energy per unit": fmt(z.kwh_per_unit, 4) + " kWh", "Pump intensity": fmt(z.kwh_m3, 4) + " kWh/m³", "Wire to water": fmt(z.wire_to_water_pct) + "%", "Above target": cash(z.excess_inr), "Idle energy": fmt(z.idle_kwh, 3) + " kWh", "Interval peak": fmt(z.peak_kw, 4) + " kW", "Reactive power": fmt(x.kvar, 2) + " kVAr", "Power factor": fmt(x.pf, 3), "Mean phase voltage": fmt(x.volts, 2) + " V", "Apparent power": fmt(x.kva, 3) + " kVA", "Voltage THD": fmt(x.voltage_thd_pct, 2) + "%", "Current THD": fmt(x.thd_pct, 2) + "%", "Voltage imbalance": fmt(x.voltage_imbalance_pct, 2) + "%", "Current imbalance": fmt(x.imbalance_pct, 2) + "%" })}
  </section><section class="box"><div class="row"><h2>Baseline history</h2>${edit() ? btn("propose", "Fit candidate") : ""}</div><p>Check the measured operating point and healthy examples before accepting any change.</p>
  ${asset.models.map((m) => `<div class="row details">#${m.id} · ${E(m.source)} · ${JSON.parse(m.model).n} samples ${badge(m.state)} ${m.state !== "active" && edit() ? btn("confirm", m.state === "archived" ? "Restore" : "Activate", m.id) : ""}</div>`).join("")}
- </section></div>
+ </section>${evidenceView(asset)}</div>
  <div class="stack"><section class="box"><h2>What-if study</h2><p>Compare potential operating points with the latest measurement.</p>
  ${
    offline
@@ -456,7 +465,7 @@ function lab() {
     };
   }
 }
-function pilot(v, devices, audit) {
+function pilot(v, devices, audit, network) {
   $("body").innerHTML =
     `<div class="grid two"><section class="box"><h2>Pilot scorecard · all sites</h2>
  <p>Last ${v.window_days} days. Review findings and supply independent missed-event and cost data.</p>
@@ -492,6 +501,7 @@ function pilot(v, devices, audit) {
      .slice(0, 12)
      .map((r) => cells([date(r.t), E(r.actor), E(r.action), E(r.asset)])),
  )}</section></div></div>`;
+  $("body").insertAdjacentHTML("beforeend", securityView(network));
   if (!offline)
     $("roi").onsubmit = async (e) => {
       e.preventDefault();
@@ -505,6 +515,7 @@ function pilot(v, devices, audit) {
           ),
           devices,
           audit,
+          network,
         );
       } catch (err) {
         flash(err.message);
@@ -529,18 +540,30 @@ async function render(refresh = false) {
     const sites = [...new Set(data.assets.map((a) => a.site))];
     $("site").innerHTML =
       '<option value="">All sites</option>' + opts(sites, site);
-    $("site").hidden = tab === "pilot";
+    $("site").hidden = ["pilot", "line"].includes(tab);
     $("title").textContent = titles[tab];
     $("headline").textContent = demo
       ? "SYNTHETIC DATA   /   TRAINING"
       : "SITE RECORDS   /   " + role.toUpperCase();
-    $("add").hidden = !edit();
+    $("add").hidden = !edit() || tab === "line";
     document
       .querySelectorAll("nav button")
       .forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
     assets = data.assets.filter((a) => !site || a.site === site);
     if (!assets.some((a) => a.id === selected))
       selected = (assets.find((a) => state(a) === "Urgent") || assets[0])?.id;
+    if (tab === "line") {
+      $("headline").textContent = "SHADOW SIMULATION   /   NO CONTROL OUTPUTS";
+      $("body").innerHTML = "<p>Computing three dispatch strategies…</p>";
+      const r = await api("plant");
+      if (id === epoch) treatment(r);
+      return;
+    }
+    if (tab === "plan") {
+      const v = await api("operations", { site });
+      if (id === epoch) planner(v);
+      return;
+    }
     if (!assets.length && tab !== "pilot") {
       $("body").innerHTML =
         '<section class="box"><h2>No assets registered</h2><p>Register a machine to begin, then import audited measurements on the host.</p></section>';
@@ -561,6 +584,7 @@ async function render(refresh = false) {
         api("pilot"),
         api("devices"),
         offline ? offline.audit : api("audit"),
+        api("network"),
       ]);
       if (id === epoch) pilot(...v);
     }
@@ -689,7 +713,11 @@ function action(op, id) {
         "Approve maintenance",
         field("tech", "Technician username") +
           field("part", "Spare part", "text", j.part) +
-          select("needs", "Reserve one unit", ["Yes", "No"]) +
+          select(
+            "needs",
+            "Reserve one unit",
+            j.source === "evidence" ? ["No", "Yes"] : ["Yes", "No"],
+          ) +
           "<p>The next available site service window will be assigned.</p>",
         "Approve",
         (p) =>
@@ -718,7 +746,9 @@ function action(op, id) {
         op === "reserve"
           ? "Reserve part"
           : op === "verify"
-            ? "Verify against three new intervals"
+            ? j.source === "evidence"
+              ? "Verify repeat inspection"
+              : "Verify against three new intervals"
             : "Generate three healthy demo samples",
         "",
         "Confirm",

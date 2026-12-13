@@ -26,6 +26,12 @@ def fleet_document():
             for k in ids
         }
         obj = dict(
+            plant=store.call("plant"),
+            network=store.call("network"),
+            plans={
+                k: store.call("operations", dict(site=k))
+                for k in ("", "North", "South")
+            },
             fleet=fleet,
             passports={k: store.call("passport", dict(asset=k)) for k in ids},
             tags=tags,
@@ -49,6 +55,11 @@ def fleet_document():
             + (web / "scene.js").read_text()
             + "</script>",
         )
+        for name in ("line", "planning"):
+            html = html.replace(
+                f'<script src="{name}.js"></script>',
+                "<script>" + (web / f"{name}.js").read_text() + "</script>",
+            )
         return html.replace(
             '<script src="app.js"></script>',
             "<script>" + (web / "app.js").read_text() + "</script>",
