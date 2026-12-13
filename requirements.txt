@@ -4,3 +4,6 @@ pyserial>=3.5,<4
 scipy>=1.11,<2
 cryptography>=43,<51
 cantools>=40,<46
+
+qrcode>=8,<9
+pyotp>=2.9,<3
