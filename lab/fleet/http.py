@@ -1,0 +1,152 @@
+"""Loopback operator UI and a separate TLS-only device receiver."""
+
+import json
+import os
+import ssl
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
+
+import qrcode
+from qrcode.image.svg import SvgPathImage
+
+from ..data import ROOT
+from .edge import receive
+from .security import identify, login, logout
+from .store import code, dump
+
+
+class Routes:
+    def fleet_reply(self, data, status=200, mime="application/json"):
+        if not isinstance(data, bytes):
+            data = dump(data).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'",
+        )
+        self.end_headers()
+        self.wfile.write(data)
+
+    def permitted(self):
+        port = self.server.server_port
+        hosts = (f"127.0.0.1:{port}", f"localhost:{port}")
+        host = self.headers.get("Host")
+        return host in hosts and self.headers.get("Origin") in (None, "http://" + host)
+
+    def fleet_get(self):
+        if not self.permitted():
+            return self.send_error(403)
+        q = urlsplit(self.path)
+        name = q.path.removeprefix("/fleet/")
+        if name == "info":
+            return self.fleet_reply({"demo": self.store.demo})
+        if name == "tag":
+            try:
+                k = code(parse_qs(q.query)["id"][0])
+            except (KeyError, ValueError):
+                return self.send_error(400)
+            base = os.getenv(
+                "FLEET_PASSPORT_URL", "http://" + self.headers["Host"] + "/fleet/"
+            )
+            if not base.startswith(
+                ("https://", "http://127.0.0.1:", "http://localhost:")
+            ):
+                return self.send_error(400)
+            img = qrcode.make(base + "#" + k, image_factory=SvgPathImage)
+            return self.fleet_reply(img.to_string(), mime="image/svg+xml")
+        mime = {
+            "": "text/html; charset=utf-8",
+            "app.js": "text/javascript",
+            "style.css": "text/css",
+            "scene.js": "text/javascript",
+        }
+        if name not in mime:
+            return self.send_error(404)
+        return self.fleet_reply(
+            (ROOT / "web" / "fleet" / (name or "index.html")).read_bytes(),
+            mime=mime[name],
+        )
+
+    def do_POST(self):
+        try:
+            n = int(self.headers.get("Content-Length", "0"))
+            if (
+                not 0 < n <= (8192 if self.collector else 512000)
+                or self.headers.get_content_type() != "application/json"
+            ):
+                return self.send_error(400)
+            if self.collector:
+                if self.path != "/edge":
+                    return self.send_error(404)
+                data = receive(
+                    self.store,
+                    self.headers.get("X-Device"),
+                    self.headers.get("X-MAC", ""),
+                    self.rfile.read(n),
+                )
+                return self.fleet_reply(data, mime="application/octet-stream")
+            if (
+                self.path != "/fleet/api"
+                or not self.permitted()
+                or self.headers.get("X-Fleet") != "1"
+            ):
+                return self.send_error(403)
+            body = json.loads(self.rfile.read(n))
+            op = code(body["op"])
+            p = body.get("params", {})
+            if not isinstance(p, dict):
+                raise ValueError("Use object parameters")
+            if op == "login" and not self.store.demo:
+                return self.fleet_reply(
+                    login(self.store, p["user"], p["password"], p["otp"])
+                )
+            token = self.headers.get("Authorization", "").removeprefix("Bearer ")
+            user, role = identify(self.store, token)
+            if op == "logout":
+                logout(self.store, token)
+                return self.fleet_reply({})
+            return self.fleet_reply(self.store.call(op, p, user, role))
+        except PermissionError as err:
+            return self.fleet_reply({"error": str(err)}, 403)
+        except (
+            KeyError,
+            IndexError,
+            TypeError,
+            ArithmeticError,
+            json.JSONDecodeError,
+            UnicodeError,
+            AttributeError,
+            RecursionError,
+        ):
+            return self.fleet_reply({"error": "Invalid request"}, 400)
+        except ValueError as err:
+            return self.fleet_reply({"error": str(err)}, 400)
+
+
+def server(store, port, listen="127.0.0.1", cert=None, key=None):
+    if (not cert or not key) and (listen != "127.0.0.1" or cert or key):
+        raise ValueError("Use loopback or a separate TLS collector")
+
+    class Handler(Routes, BaseHTTPRequestHandler):
+        collector = bool(cert)
+
+        def do_GET(self):
+            if self.collector or not self.path.startswith("/fleet/"):
+                return self.send_error(404)
+            return self.fleet_get()
+
+        def log_message(self, *args):
+            pass
+
+    Handler.store = store
+    http = ThreadingHTTPServer((listen, port), Handler)
+    if cert:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+        ctx.load_cert_chain(cert, key)
+        http.socket = ctx.wrap_socket(http.socket, server_side=True)
+    return http
