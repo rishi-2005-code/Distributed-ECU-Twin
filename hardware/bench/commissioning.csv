@@ -1,0 +1,13 @@
+check,status,asset,hardware_revision,operator,date_utc,reference_instrument,reference_value,observed_value,unit,approved_tolerance,session_or_evidence,reviewer
+guard and fastener inspection,OPEN,,,,,,,,,,,
+independent disconnect and restart inhibit,OPEN,,,,,,,,,,,
+signal rail and pull-ups,OPEN,,,,,,,,V,,,
+meter shunt resistance,OPEN,,,,,,,,ohm,,,
+stationary gravity norm,OPEN,,,,,,,,mg,,,
+zero motor current,OPEN,,,,,,,,A,,,
+case temperature reference,OPEN,,,,,,,,degC,,,
+steady bus voltage,OPEN,,,,,,,,V,,,
+steady motor current,OPEN,,,,,,,,A,,,
+output speed,OPEN,,,,,,,,rpm,,,
+acquisition timing,OPEN,,,,,,,,ms,,,
+repeatability across days,OPEN,,,,,,,,,,,

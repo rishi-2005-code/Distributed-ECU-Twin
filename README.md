@@ -29,6 +29,18 @@ Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting
 3. Choose **Rotor imbalance**, select **FFT**, and scrub to 10 seconds. A peak near 30 Hz corresponds to one revolution per cycle. Watch the estimated time to the example 80 mg inspection limit.
 4. Choose **CAN telemetry timeout**. The drive request falls to zero 50 ms after the last good pair. Even though data resumes, the fault stays latched.
 
+## Motor recording and validation
+
+The [6 V bench design](hardware/bench/README.md) includes a sensor PCB, motor mount, guard concept, ESP32 firmware and supervised commissioning checklist. Physical validation is open. After `make test`, try the synthetic recorder in an unused folder.
+
+```bash
+python -m lab bench demo --out runs/example
+python -m lab bench audit runs/example
+python -m lab life --audit
+```
+
+Open **Maintenance** to explore 9,216 measured vibration recordings from 15 external bearings. The [validation guide](docs/validation.md) shows where the model loses to a simple baseline and how two locally installed language models performed. The [recording path](lab/bench.py) keeps synthetic examples out of serial history exports.
+
 ## Explore the industrial extensions
 
 ![Three-phase pump model and simulated bearing vibration](docs/pump.png)

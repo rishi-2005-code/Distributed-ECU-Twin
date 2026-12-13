@@ -50,3 +50,13 @@ pcb:
 build/meter: tests/meter.cpp tests/stubs/Arduino.h tests/stubs/Wire.h firmware/src/sensors.hpp $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $(INCLUDE) -Itests/stubs $< -o $@
+
+.PHONY: bench-cad
+bench-cad:
+	mkdir -p build/bench/pcb
+	kicad-cli pcb drc --exit-code-violations -o build/bench/pcb/drc.rpt hardware/bench/sensor-link.kicad_pcb
+	kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts -o build/bench/pcb/ hardware/bench/sensor-link.kicad_pcb
+	kicad-cli pcb export drill -o build/bench/pcb/ hardware/bench/sensor-link.kicad_pcb
+	openscad -o build/bench/base.dxf -D 'part="drill"' hardware/bench/bench.scad
+	for part in base riser cover; do openscad --export-format binstl -o build/bench/$$part.stl -D "part=\"$$part\"" hardware/bench/bench.scad || exit 1; done
+	$(PYTHON) tools/check_bench_cad.py
