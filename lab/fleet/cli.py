@@ -36,6 +36,10 @@ def add(subs):
     q = cmd.add_parser("benchmark")
     q.add_argument("--csv", type=Path)
     q.add_argument("--epochs", type=int, default=55)
+    q = cmd.add_parser("rtu")
+    q.add_argument("asset")
+    q.add_argument("port")
+    q.add_argument("--unit", required=True, type=int)
     q = cmd.add_parser("user")
     q.add_argument("user")
     q.add_argument("role", choices=[*security.ACCESS, "admin"])
@@ -206,6 +210,10 @@ def execute(a):
                     flush=True,
                 )
                 http.serve_forever()
+        if task == "rtu":
+            from .rtu import poll
+
+            return poll(s, a.asset, a.port, a.unit)
         if task == "user":
             return dict(
                 totp_seed=security.enroll(s, a.user, a.role, get("FLEET_PASSWORD"))
