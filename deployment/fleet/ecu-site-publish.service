@@ -1,0 +1,21 @@
+[Unit]
+Description=Submit one authenticated plant aggregate
+After=network-online.target
+
+[Service]
+User=ecu
+Group=ecu
+Type=oneshot
+WorkingDirectory=/opt/ecu
+StateDirectory=ecu
+StateDirectoryMode=0700
+EnvironmentFile=/etc/ecu/site.conf
+LoadCredential=peer.key:/etc/ecu/peer.key
+ExecStart=/usr/bin/env /opt/ecu/.venv/bin/python -m lab fleet --db /var/lib/ecu/fleet.sqlite publish ${SITE} ${COLLECTOR} --ca /etc/ecu/trust.pem --secret-file %d/peer.key
+UMask=0077
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+TimeoutStartSec=75

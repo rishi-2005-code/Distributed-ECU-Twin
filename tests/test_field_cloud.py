@@ -1,9 +1,12 @@
+import argparse
 import json
+import tempfile
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from lab.fleet import network
+from lab.fleet import cli, network
 from lab.fleet.edge import mac
 from lab.fleet.store import Store, dump
 
@@ -82,3 +85,33 @@ class Sites(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 call("sync", {**p, **kw})
+
+    def test_timer_credential(self):
+        p = argparse.ArgumentParser()
+        cli.add(p.add_subparsers())
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch(
+                "lab.fleet.network.publish", return_value={"accepted": "West"}
+            ) as send,
+        ):
+            key = Path(tmp) / "peer.key"
+            args = p.parse_args(
+                [
+                    "fleet",
+                    "--db",
+                    str(Path(tmp) / "fleet.sqlite"),
+                    "publish",
+                    "West",
+                    "https://hub.invalid/sites",
+                    "--secret-file",
+                    str(key),
+                ]
+            )
+            key.write_text("wrong")
+            with self.assertRaisesRegex(ValueError, "Invalid peer key"):
+                cli.execute(args)
+            send.assert_not_called()
+            key.write_text("0a" * 32 + "\n")
+            self.assertEqual(cli.execute(args), {"accepted": "West"})
+            self.assertEqual(send.call_args.args[3], "0a" * 32)

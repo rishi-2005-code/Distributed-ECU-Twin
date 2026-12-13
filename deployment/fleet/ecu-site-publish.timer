@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh the remote ECU aggregate every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+RandomizedDelaySec=15s
+
+[Install]
+WantedBy=timers.target

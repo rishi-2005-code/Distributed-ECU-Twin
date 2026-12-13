@@ -61,6 +61,11 @@ def add(subs):
     q.add_argument("site")
     q.add_argument("url")
     q.add_argument("--ca")
+    q.add_argument(
+        "--secret-file",
+        type=Path,
+        help="Read the site-specific key from a protected credential file",
+    )
     q = cmd.add_parser("report")
     q.add_argument("out", type=Path)
     q.add_argument("--site", default="")
@@ -248,7 +253,13 @@ def execute(a):
 
             if task == "peer":
                 return enroll(s, a.site, a.revoke)
-            return publish(s, a.site, a.url, get("FLEET_SITE_SECRET"), a.ca)
+            if a.secret_file:
+                key = a.secret_file.read_text(encoding="ascii").strip()
+                if len(key) != 64 or any(c not in "0123456789abcdef" for c in key):
+                    raise ValueError("Invalid peer key file")
+            else:
+                key = get("FLEET_SITE_SECRET")
+            return publish(s, a.site, a.url, key, a.ca)
         if task == "rtu":
             from .rtu import poll
 

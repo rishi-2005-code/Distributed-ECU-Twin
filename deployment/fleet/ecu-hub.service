@@ -1,0 +1,24 @@
+[Unit]
+Description=Receive signed ECU aggregates on a private TLS listener
+After=network-online.target
+
+[Service]
+User=ecu
+Group=ecu
+WorkingDirectory=/opt/ecu
+StateDirectory=ecu
+StateDirectoryMode=0700
+LoadCredential=tls.key:/etc/ecu/tls.key
+EnvironmentFile=/etc/ecu/hub.conf
+ExecStart=/usr/bin/env /opt/ecu/.venv/bin/python -m lab fleet --db /var/lib/ecu/hub.sqlite collector --listen ${LISTEN} --cert /etc/ecu/hub.pem --key %d/tls.key
+UMask=0077
+Restart=on-failure
+RestartSec=20
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
