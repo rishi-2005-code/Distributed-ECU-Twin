@@ -1,0 +1,47 @@
+{
+  "source": "synthetic",
+  "epochs": 55,
+  "counts": {
+    "train": 36,
+    "validation": 12,
+    "test": 12,
+    "test_failures": 12
+  },
+  "existing_forest_matched_mae_h": 88.184,
+  "macro_mae_h": {
+    "GRU": 147.013,
+    "LSTM": 124.61,
+    "fusion": 113.434,
+    "ensemble": 121.867
+  },
+  "mean_member_spread_h": 54.805,
+  "eighth_observation_attribution": {
+    "reference_h": 489.4076,
+    "prediction_h": 823.4338,
+    "contributions_h": {
+      "hours": -173.2999,
+      "vibration_mg": 478.2027,
+      "temp_c": 31.8391,
+      "bus_a": -2.7157
+    }
+  },
+  "survival_forest_at_eighth_observation": {
+    "24": {
+      "evaluable": 12,
+      "failures": 0,
+      "observed_brier": 0.00089
+    },
+    "168": {
+      "evaluable": 12,
+      "failures": 0,
+      "observed_brier": 0.00089
+    },
+    "720": {
+      "evaluable": 12,
+      "failures": 4,
+      "observed_brier": 0.23438
+    },
+    "2160": null
+  },
+  "warning": "Research only. Spread is disagreement, not a confidence interval. Brier scores exclude unknown outcomes."
+}

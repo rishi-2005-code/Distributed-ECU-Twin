@@ -61,6 +61,7 @@ READ = {
     "fleet",
     "passport",
     "scenario",
+    "optimize",
     "ask",
     "inventory",
     "audit",
@@ -639,6 +640,10 @@ class Store:
             return dict(added=len(p["histories"]))
         if op == "audit":
             return self.audit()
+        if op == "optimize":
+            from .power import optimize
+
+            return optimize(self.summary(k), **p["inputs"])
         if op == "scenario":
             r = self.summary(k)
             if r["stale"]:

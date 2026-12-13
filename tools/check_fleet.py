@@ -41,6 +41,8 @@ def check(browser, host, offline):
             if tab == "lab":
                 page.click("#scenario button")
                 expect(page.locator("#impact")).to_contain_text("Energy change")
+                page.click("#optimize button")
+                expect(page.locator("#optimal")).to_contain_text("Speed scenario")
                 page.click("#ask button")
                 expect(page.locator("#answer")).to_contain_text("Review queue")
         if not mobile:

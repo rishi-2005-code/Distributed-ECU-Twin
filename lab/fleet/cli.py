@@ -33,6 +33,9 @@ def add(subs):
             q.add_argument("--listen", default="127.0.0.1")
             for k in ("cert", "key"):
                 q.add_argument("--" + k, required=True)
+    q = cmd.add_parser("benchmark")
+    q.add_argument("--csv", type=Path)
+    q.add_argument("--epochs", type=int, default=55)
     q = cmd.add_parser("user")
     q.add_argument("user")
     q.add_argument("role", choices=[*security.ACCESS, "admin"])
@@ -43,12 +46,18 @@ def add(subs):
     q = cmd.add_parser("apply")
     q.add_argument("file", type=Path, help="JSON list of local operations")
     q = cmd.add_parser("import")
-    q.add_argument("kind", choices=["bench", "waveform", "gateway"])
+    q.add_argument("kind", choices=["bench", "waveform", "gateway", "power"])
     q.add_argument("path", type=Path)
     q.add_argument("--asset")
     q.add_argument("--end", type=int)
     q.add_argument("--temp-c", type=float)
     q.add_argument("--kw", type=float)
+    q.add_argument("--rpm", type=float)
+    q.add_argument("--vibration-mg", type=float)
+    q.add_argument("--mains", type=float, default=50)
+    q = cmd.add_parser("meter")
+    q.add_argument("path", type=Path)
+    q.add_argument("--mains", type=float, default=50)
     q = cmd.add_parser("dispatch")
     q.add_argument("id", type=int)
     q.add_argument("config", type=Path)
@@ -111,8 +120,13 @@ def load_record(a, s):
         import hashlib
 
         uid = hashlib.sha256(a.path.read_bytes()).hexdigest()
-        if a.kind == "waveform":
-            x = waveform(a.path)
+        if a.kind == "power":
+            from .power import meter
+
+            x = meter(a.path, a.mains)
+            x.update(temp_c=a.temp_c, rpm=a.rpm, vibration_mg=a.vibration_mg)
+        elif a.kind == "waveform":
+            x = waveform(a.path, a.mains)
             x.update(temp_c=a.temp_c, kw=a.kw)
         else:
             g = parse(a.path.read_text())
@@ -143,6 +157,18 @@ def execute(a):
     from .http import server
 
     task = a.task
+    if task == "benchmark":
+        try:
+            from research.lifetime import run as compare
+        except ImportError as e:
+            raise ValueError(
+                "Install requirements-research.txt in your research environment"
+            ) from e
+        return compare(a.csv, a.epochs)
+    if task == "meter":
+        from .power import meter
+
+        return meter(a.path, a.mains)
     if task == "restore":
         return security.restore(a.archive, a.db, get("FLEET_BACKUP_PASSWORD"))
     if task in ("spool", "forward"):

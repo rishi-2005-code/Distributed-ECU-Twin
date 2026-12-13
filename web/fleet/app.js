@@ -170,7 +170,14 @@ function list() {
   const rows = shown.slice(page * 18, page * 18 + 18);
   $("list").innerHTML =
     table(
-      ["Machine", "Location", "Condition", "Index", "Input", "30-day exposure"],
+      [
+        "Machine",
+        "Location",
+        "Condition",
+        "Index",
+        "Input",
+        "720-hour exposure",
+      ],
       rows.map((a) =>
         cells(
           [
@@ -333,7 +340,7 @@ function lab() {
  <h3>Failure risk by operating time</h3>
  ${table(["24 hours", "7 days", "30 days", "90 days"], [cells([24, 168, 720, 2160].map((h) => pct(asset.risk[h])))])}
  <p>Conditional survival for this family at ${fmt(x.hours)} hours. Dashes indicate insufficient observations.</p>
- ${lines({ "30-day cost exposure": cash(asset.exposure), "Observed cost": cash(z.rupees), "Energy per unit": fmt(z.kwh_per_unit, 4) + " kWh", "Pump intensity": fmt(z.kwh_m3, 4) + " kWh/m³", "Wire to water": fmt(z.wire_to_water_pct) + "%", "Above target": cash(z.excess_inr), "Idle energy": fmt(z.idle_kwh, 3) + " kWh", "Interval peak": fmt(z.peak_kw, 4) + " kW", "Reactive power": fmt(x.kvar, 2) + " kVAr", "Power factor": fmt(x.pf, 3), "Current THD": fmt(x.thd_pct, 2) + "%", "Voltage imbalance": fmt(x.voltage_imbalance_pct, 2) + "%", "Current imbalance": fmt(x.imbalance_pct, 2) + "%" })}
+ ${lines({ "720-hour cost exposure": cash(asset.exposure), "Observed cost": cash(z.rupees), "Energy per unit": fmt(z.kwh_per_unit, 4) + " kWh", "Pump intensity": fmt(z.kwh_m3, 4) + " kWh/m³", "Wire to water": fmt(z.wire_to_water_pct) + "%", "Above target": cash(z.excess_inr), "Idle energy": fmt(z.idle_kwh, 3) + " kWh", "Interval peak": fmt(z.peak_kw, 4) + " kW", "Reactive power": fmt(x.kvar, 2) + " kVAr", "Power factor": fmt(x.pf, 3), "Mean phase voltage": fmt(x.volts, 2) + " V", "Apparent power": fmt(x.kva, 3) + " kVA", "Voltage THD": fmt(x.voltage_thd_pct, 2) + "%", "Current THD": fmt(x.thd_pct, 2) + "%", "Voltage imbalance": fmt(x.voltage_imbalance_pct, 2) + "%", "Current imbalance": fmt(x.imbalance_pct, 2) + "%" })}
  </section><section class="box"><div class="row"><h2>Baseline history</h2>${edit() ? btn("propose", "Fit candidate") : ""}</div><p>Check the measured operating point and healthy examples before accepting any change.</p>
  ${asset.models.map((m) => `<div class="row details">#${m.id} · ${E(m.source)} · ${JSON.parse(m.model).n} samples ${badge(m.state)} ${m.state !== "active" && edit() ? btn("confirm", m.state === "archived" ? "Restore" : "Activate", m.id) : ""}</div>`).join("")}
  </section></div>
@@ -355,6 +362,19 @@ function lab() {
            "",
          )}<button class="primary">Calculate impact</button></form><div id="impact" aria-live="polite"></div>`
  }</section>
+ ${
+   !offline && asset.kind === "pump" && x.flow_m3h && x.head_m
+     ? `<section class="box"><h2>Pump duty planner</h2>
+ <p>Screen fixed speeds from 80 to 100% for the same delivery volume. Uses affinity laws, negligible static head and constant efficiency. Check the pump curve, process limits and condition before relying on a scenario.</p>
+ <form id="optimize">
+ ${field("volume_m3", "Required volume (m³)", "number", Math.floor(x.flow_m3h * 6))}
+ ${field("head_m", "Minimum head (m)", "number", Number((x.head_m * 0.8).toFixed(2)))}
+ ${field("hours", "Available hours", "number", 8)}
+ ${field("limit_kw", "Peak limit (kW)", "number", Math.ceil(x.kw))}
+ <label>Hourly rates (₹/kWh) · optional<input name="tariffs" placeholder="Comma separated or use asset tariff"></label>
+ <button>Find lowest cost</button></form><div id="optimal" aria-live="polite"></div></section>`
+     : ""
+ }
  <section class="box"><div class="row"><h2>Maintenance copilot</h2>${edit() ? btn("manual", "Add reference") : ""}</div>
  ${offline ? "<p>Use the local server to query equipment history.</p>" : `<form id="ask"><label>Ask about ${E(asset.id)} or the fleet<input name="question" required maxlength="500" value="Which five assets need inspection?"></label><button class="primary">Ask copilot</button></form><div id="answer" aria-live="polite"></div>`}</section></div></div>`;
   if (!offline) {
@@ -385,6 +405,36 @@ function lab() {
         flash(err.message);
       }
     };
+    if ($("optimize"))
+      $("optimize").onsubmit = async (e) => {
+        e.preventDefault();
+        const out = $("optimal");
+        out.textContent = "";
+        const inputs = Object.fromEntries(new FormData(e.target));
+        for (const k in inputs) {
+          if (k !== "tariffs") inputs[k] = +inputs[k];
+          else if (inputs[k].trim())
+            inputs[k] = inputs[k].split(",").map((x) => (x.trim() ? +x : NaN));
+          else delete inputs[k];
+        }
+        try {
+          const v = await api("optimize", { asset: selected, inputs });
+          out.innerHTML =
+            lines({
+              "Speed scenario": fmt(v.speed_pct) + "%",
+              "Input power": fmt(v.kw, 3) + " kW",
+              Cost: cash(v.cost_inr),
+              "Energy vs. same volume at current speed":
+                fmt(v.delta_kwh, 3) + " kWh",
+              "CO₂e change": fmt(v.delta_kg, 3) + " kg",
+            }) +
+            "<p>Run minutes in each hour · " +
+            v.duty_hours.map((h) => fmt(h * 60)).join(" / ") +
+            "</p>";
+        } catch (err) {
+          out.textContent = err.message;
+        }
+      };
     $("ask").onsubmit = async (e) => {
       e.preventDefault();
       const out = $("answer");
@@ -408,6 +458,14 @@ function pilot(v, devices, audit) {
  ${lines({ "Assets with expected cadence": v.assets_with_cadence, "Valid interval coverage": fmt(v.valid_coverage_pct, 2) + "%", "Reviewed findings": v.reviewed, "Unreviewed findings": v.unreviewed, "False reports / asset-month": fmt(v.false_per_asset_month, 2), "Detection recall": pct(v.recall), "Verified return": fmt(v.roi_pct) + "%" })}
  ${offline ? "" : `<form id="roi">${field("days", "Evaluation days", "number", 30)}${field("missed", "Confirmed missed events", "number")}${field("verified_benefit_inr", "Verified benefit (₹)", "number")}${field("total_cost_inr", "Total cost (₹)", "number")}<button>Evaluate</button></form>`}
  <p>Inputs are temporary. ROI excludes unverified avoided losses.</p></section>
+ ${
+   v.model_study
+     ? `<section class="box"><h2>Remaining life · research</h2>
+ <p>Mean absolute error on ${v.model_study.counts.test} held-out synthetic assets at the same forecast times. Lower is better.</p>
+ ${lines(Object.fromEntries(Object.entries({ "Existing forest": v.model_study.existing_forest_matched_mae_h, ...v.model_study.macro_mae_h }).map(([name, val]) => [name, fmt(val, 2) + " h"])))}
+ <p>Sequence models use the latest eight readings. The forest uses trends from the available history. This comparison has no effect on site forecasts.</p></section>`
+     : ""
+ }
  <div class="stack"><section class="box"><h2>Registered devices</h2>
  ${table(
    ["Device", "Asset", "Last seen", "Version", "Update"],

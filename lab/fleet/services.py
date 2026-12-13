@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from sklearn.feature_extraction.text import TfidfVectorizer
 
 from ..assistant import cards, summarize
+from ..data import ROOT
 from .analysis import number
 from .store import code, dump, note
 
@@ -52,7 +53,9 @@ def mapping(provider, asset, job):
             asset=key,
             description=title,
             repair_status="Pending",
-            failure_date=start[:10],
+            failure_date=datetime.fromtimestamp(job["created"], timezone.utc)
+            .date()
+            .isoformat(),
         ),
     }[provider]
 
@@ -275,6 +278,9 @@ def pilot(s, p):
         if cost is not None and benefit is not None
         else None,
         synthetic=s.demo,
+        model_study=json.loads((ROOT / "reports/fleet-models.json").read_text())
+        if s.demo
+        else None,
     )
 
 
