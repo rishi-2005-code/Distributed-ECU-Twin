@@ -16,9 +16,10 @@ def add_commands(subs):
     from .fleet.cli import add
 
     add(subs)
-    from . import bench, line
+    from . import bench, line, plant_review
 
     line.add(subs)
+    plant_review.add(subs)
 
     bench.add(subs)
     p = subs.add_parser("bearings")

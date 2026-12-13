@@ -1,8 +1,16 @@
+import io
 import json
 import subprocess
+import tempfile
 import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
 
-from lab.line import BINARY, compare, oee, rows, simulate
+from lab.__main__ import main
+from lab.current_net import infer, study
+from lab.line import BINARY, compare, exchanges, oee, rows, simulate
+from lab.plant_review import review
 
 
 class Loopback:
@@ -47,3 +55,55 @@ class Line(unittest.TestCase):
         self.assertIsNone(oee(60, 0, 100, 0, 0)["performance"])
         with self.assertRaises(ValueError):
             oee(60, 45, 100, 85, 65)
+
+    def test_receipt_requires_serial_and_matches_model(self):
+        with tempfile.TemporaryDirectory() as td, redirect_stdout(io.StringIO()):
+            path = Path(td) / "hil.json"
+            cmd = ["lab", "plant", "--mask", "0", "--receipt", str(path)]
+            with patch("sys.argv", cmd), self.assertRaises(ValueError):
+                main()
+            self.assertFalse(path.exists())
+            with (
+                patch("sys.argv", cmd + ["--devices", "virtual"]),
+                patch("serial.Serial") as serial,
+                patch("lab.line.time.sleep"),
+            ):
+                port = serial.return_value.__enter__.return_value
+                # For this run reply using the actual policy selected by the comparator.
+                policy = simulate(mask=0)["best"]["policy"]
+                port.readline.side_effect = [b"ID process-hil-v1\n"] + [
+                    (" ".join(e) + "\n").encode()
+                    for _, _, e in exchanges(rows(policy=policy), 1)
+                ]
+                main()
+            inventory = review([], path)
+            self.assertIn("Four-board distributed replay", inventory["missing"])
+            self.assertEqual(inventory["serial_replay"]["replies"], 1440)
+            r = json.loads(path.read_text())
+            r["scenario"]["mask"] = 256
+            path.write_text(json.dumps(r))
+            with self.assertRaisesRegex(ValueError, "differs"):
+                review([], path)
+            self.assertEqual(len(review([])["missing"]), 4)
+
+    def test_firmware_addressing_and_current_replay(self):
+        # Actual ESP32 setup and loop with Serial replaced by a host stream.
+        packets = ["ID", "Q 9 0 0 0 0 0 0 0 0", "M -1 0 0 0 0 0 0 0"]
+        expected = ["ID process-hil-v1"] * 2
+        for width, mask in [(1, 16), (4, 5)]:
+            for _, frame, reply in exchanges(rows(mask=mask), width):
+                packets.append(frame)
+                expected.append(" ".join(reply))
+        for i in range(240):
+            x = infer(study(i + 7460, i % 4))
+            packets.append("M " + " ".join(map(str, x["features"])))
+            expected.append("N " + " ".join(map(str, [x["index"], *x["logits"]])))
+        result = subprocess.run(
+            [BINARY.with_name("line_loop")],
+            input="\n".join(packets) + "\n",
+            text=True,
+            check=True,
+            capture_output=True,
+            timeout=15,
+        )
+        self.assertEqual(result.stdout.splitlines(), expected)

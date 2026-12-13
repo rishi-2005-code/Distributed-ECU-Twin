@@ -1,6 +1,7 @@
 """Two pump and two cutter line. All decisions stay inside simulation or serial HIL."""
 
 import csv
+import hashlib
 import json
 import subprocess
 import time
@@ -168,15 +169,13 @@ def simulate(mask=16, start=480, duration=300, inflow=9.4, seed=0):
     )
 
 
-def compare(data, ports):
-    if len(ports) not in (1, 4):
+def exchanges(data, width):
+    if type(width) is not int or width not in (1, 4):
         raise ValueError("Use one combined board or four addressed boards")
-    nodes = [0] if len(ports) == 1 else [1, 2, 3, 4]
+    nodes = [0] if width == 1 else [1, 2, 3, 4]
     for r in data:
-        for node, port in zip(nodes, ports):
+        for index, node in enumerate(nodes):
             frame = "Q " + str(node) + " " + " ".join(str(int(r[k])) for k in COLUMNS)
-            port.write((frame + "\n").encode("ascii"))
-            resp = port.readline(100).decode("ascii").split()
             mask = (1 << (node - 1)) if node else 15
             expected = [
                 "R",
@@ -185,11 +184,32 @@ def compare(data, ports):
                 str(int(r["demand"]) & mask),
                 str(int(r["alarm"])),
             ]
+            yield index, frame, expected
+
+
+def transcript(data, width, ports=None):
+    """Hash the normalized query and reply stream. A mismatch cannot produce a receipt."""
+    digest = hashlib.sha256()
+    count = 0
+    for index, frame, expected in exchanges(data, width):
+        sent = (frame + "\n").encode("ascii")
+        resp = expected
+        if ports is not None:
+            port = ports[index]
+            port.write(sent)
+            resp = port.readline(100).decode("ascii").split()
             if resp != expected:
                 raise ValueError(
-                    f"HIL disagreement or timeout at minute {int(r['minute'])}, node {node}"
+                    f"HIL disagreement or timeout at minute {expected[2]}, node {expected[1]}"
                 )
-    return len(data) * len(nodes)
+        digest.update(sent)
+        digest.update((" ".join(resp) + "\n").encode("ascii"))
+        count += 1
+    return dict(replies=count, sha256=digest.hexdigest())
+
+
+def compare(data, ports):
+    return transcript(data, len(ports), ports)["replies"]
 
 
 def replay(data, names):
@@ -212,7 +232,12 @@ def replay(data, names):
                 raise ValueError("Expected the isolated line_hil firmware")
             time.sleep(0.15)
             port.reset_input_buffer()
-        return dict(source="serial HIL", nodes=len(ports), replies=compare(data, ports))
+        return dict(
+            source="serial HIL",
+            firmware="process-hil-v1",
+            nodes=len(ports),
+            **transcript(data, len(ports), ports),
+        )
 
 
 def add(subs):
@@ -228,12 +253,17 @@ def add(subs):
     p.add_argument("--duration", type=int, default=300)
     p.add_argument("--inflow", type=float, default=9.4)
     p.add_argument("--trace", type=Path)
+    p.add_argument(
+        "--receipt", type=Path, help="Save a successful serial replay for plant-review"
+    )
     group = p.add_mutually_exclusive_group()
     group.add_argument("--devices", nargs="+")
     group.add_argument("--campaign", action="store_true")
 
 
 def run(a):
+    if a.receipt and not a.devices:
+        raise ValueError("Serial replay receipts require --devices")
     if a.campaign:
         print(subprocess.check_output([str(BINARY), "4096"], text=True).strip())
         return
@@ -247,5 +277,20 @@ def run(a):
             w.writeheader()
             w.writerows(data)
     if a.devices:
-        result["replay"] = replay(data, a.devices)
+        receipt = replay(data, a.devices)
+        receipt.update(
+            completed_utc=int(time.time()),
+            scenario=dict(
+                mask=a.mask,
+                start=a.start,
+                duration=a.duration,
+                inflow=a.inflow,
+                policy=result["best"]["policy"],
+            ),
+        )
+        if a.receipt:
+            a.receipt.parent.mkdir(exist_ok=True, parents=True)
+            with a.receipt.open("x") as f:
+                f.write(json.dumps(receipt, indent=2, allow_nan=False) + "\n")
+        result["replay"] = receipt
     print(json.dumps(result, indent=2))

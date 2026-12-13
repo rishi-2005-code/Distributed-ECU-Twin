@@ -4,7 +4,7 @@ INCLUDE = -Ifirmware/include
 HEADERS = $(wildcard firmware/include/*.hpp)
 PYTHON ?= python3
 .PHONY: all test train demo report firmware clean
-all: build/current_net build/line build/rtu_test build/recorder_test build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
+all: build/line_loop build/current_net build/line build/rtu_test build/recorder_test build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
 build/%: firmware/native/%.cpp $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $(INCLUDE) $< -o $@
@@ -61,3 +61,7 @@ bench-cad:
 	openscad -o build/bench/base.dxf -D 'part="drill"' hardware/bench/bench.scad
 	for part in base riser cover; do openscad --export-format binstl -o build/bench/$$part.stl -D "part=\"$$part\"" hardware/bench/bench.scad || exit 1; done
 	$(PYTHON) tools/check_bench_cad.py
+
+build/line_loop: tests/line_loop.cpp tests/stubs/Arduino.h firmware/src/main.cpp firmware/src/line_node.hpp $(HEADERS)
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) $(INCLUDE) -Itests/stubs $< -o $@

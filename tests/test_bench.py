@@ -66,6 +66,30 @@ class Recorder(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit(folder)
 
+    def test_plant_review(self):
+        from lab.plant_review import CHANNELS, review
+
+        p = self.path / "synthetic"
+        self.cli("demo", "--out", p)
+        with self.assertRaisesRegex(ValueError, "Synthetic"):
+            review([p])
+        fake = self.path / "mock"
+        report = record(fake, dict(self.meta, origin="serial"), self.rows)
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            review([fake, fake])
+        csv = self.path / "reference.csv"
+        header = "raw_sha256," + ",".join(CHANNELS) + "\n"
+        csv.write_text(header + report["raw_sha256"] + ",1800,27,6,0.04,10\n")
+        result = review([fake], reference=csv)
+        self.assertIn("Bench idle capture", result["missing"])
+        self.assertNotIn("Independent instrument comparison", result["missing"])
+        self.assertAlmostEqual(
+            result["bench"][0]["measured_minus_reference"]["bus_v"], 0, delta=0.1
+        )
+        csv.write_text(header + "other,1,2,3,4,5\n")
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            review([fake], reference=csv)
+
     def test_bad_frames(self):
         with self.assertRaises(ValueError):
             decode(self.rows[0][1:])

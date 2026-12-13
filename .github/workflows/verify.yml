@@ -33,6 +33,7 @@ jobs:
             build/technician.png
             reports/line-example.json
             reports/line-injection.json
+            reports/plant-readiness.json
             reports/mcsa.json
             reports/fleet-models.json
             build/native-campaign.csv

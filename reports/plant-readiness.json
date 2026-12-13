@@ -1,0 +1,13 @@
+{
+  "scope": "Evidence inventory only. Review provenance, instrument uncertainty and deviations independently.",
+  "asset": null,
+  "serial_replay": null,
+  "bench": [],
+  "missing": [
+    "Line ECU serial replay",
+    "Bench idle capture",
+    "Bench rotation capture",
+    "Independent instrument comparison"
+  ],
+  "commissioning": "Requires separate site assessment"
+}

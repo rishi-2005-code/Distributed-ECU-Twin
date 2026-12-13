@@ -19,8 +19,22 @@ struct StreamFake {
     return c;
   }
   void println(const char* line) { lines.emplace_back(line); }
+  void setTimeout(unsigned) {}
+  size_t readBytesUntil(char terminator, char* out, size_t length) {
+    size_t n=0;
+    while (available() && n<length) {
+      char c=char(read());
+      if (c==terminator) break;
+      out[n++]=c;
+    }
+    return n;
+  }
   template <typename... Args>
+#ifdef LINE_HIL
+  void printf(const char* format, Args... args) { std::printf(format, args...); }
+#else
   void printf(const char*, Args...) {}
+#endif
 };
 static StreamFake Serial;
 constexpr int INPUT_PULLUP = 2, LOW = 0;
