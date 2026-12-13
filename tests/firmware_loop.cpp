@@ -4,6 +4,7 @@
 #include "driver/twai.h"
 #include "control.hpp"
 #include "plant.hpp"
+#include "condition.hpp"
 #define ROLE 1
 namespace control_node {
 #include "../firmware/src/main.cpp"
@@ -21,14 +22,23 @@ namespace gateway_node {
 #undef ROLE
 
 int main(int argc, char** argv) {
-  assert(argc == 2);
+  assert(argc >= 2 && argc <= 4);
+  if (argc >= 3 && argc < 4) plant_node::seed = strtoul(argv[2], nullptr, 10);
   int index = ecu::scenario(argv[1]);
   assert(index >= 0);
   control_node::setup();
   plant_node::setup();
   gateway_node::setup();
   for (clockMs = 0; clockMs < 24010; clockMs++) {
-    if (clockMs == 0) Serial.input.push_back("0123456789b"[index]);
+    if (clockMs == 0) {
+      if (argc == 4) {
+        Serial.input.push_back(argv[2][0]);
+        plant_node::loop();
+        assert(plant_node::seed == 42U + uint32_t(argv[2][0] - 'A') * 345678901U);
+        assert(argv[3][0] == "0123456789b"[index]);
+      }
+      Serial.input.push_back(argc == 4 ? argv[3][0] : "0123456789b"[index]);
+    }
     plant_node::loop();
     auto bus = txQueue;
     txQueue.clear();

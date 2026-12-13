@@ -4,12 +4,14 @@ INCLUDE = -Ifirmware/include
 HEADERS = $(wildcard firmware/include/*.hpp)
 PYTHON ?= python3
 .PHONY: all test train demo report firmware clean
-all: build/sim build/core_test build/firmware_loop
+all: build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
 build/%: firmware/native/%.cpp $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $(INCLUDE) $< -o $@
 test: all
 	./build/core_test
+	./build/edge_test
+	./build/meter
 	$(PYTHON) -m unittest discover -s tests -v
 train: build/sim
 	$(PYTHON) -m lab train
@@ -26,6 +28,24 @@ clean:
 offline: build/sim
 	$(PYTHON) -m lab.offline
 
-build/firmware_loop: tests/firmware_loop.cpp tests/stubs/Arduino.h tests/stubs/driver/twai.h firmware/src/main.cpp $(HEADERS)
+build/firmware_loop: tests/firmware_loop.cpp tests/stubs/Arduino.h tests/stubs/driver/twai.h firmware/src/main.cpp $(wildcard firmware/src/*.hpp) $(HEADERS)
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) $(INCLUDE) -Itests/stubs $< -o $@
+
+.PHONY: campaign endurance
+campaign: build/firmware_loop
+	$(PYTHON) -m lab campaign
+endurance: build/endurance
+	$(PYTHON) -m lab endurance --hours 24
+
+.PHONY: pcb
+pcb:
+	mkdir -p build/fab
+	kicad-cli pcb drc --exit-code-violations -o build/hub.rpt hardware/hub/hub.kicad_pcb
+	kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts -o build/fab/ hardware/hub/hub.kicad_pcb
+	kicad-cli pcb export drill -o build/fab/ hardware/hub/hub.kicad_pcb
+	openscad -o build/fab/tray.stl hardware/hub/tray.scad
+
+build/meter: tests/meter.cpp tests/stubs/Arduino.h tests/stubs/Wire.h firmware/src/sensors.hpp $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $(INCLUDE) -Itests/stubs $< -o $@

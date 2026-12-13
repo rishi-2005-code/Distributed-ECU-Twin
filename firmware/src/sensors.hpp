@@ -80,6 +80,21 @@ ecu::Sample measure(uint8_t seq) {
   s.voltage = bus * .00125f;
   s.current = int16_t(shunt) * .0000025f / SHUNT_OHMS;
   s.load = LOAD_OHMS;
+#ifdef VARIABLE_LOAD
+  // Second INA226 measures voltage across a resistive load and its branch current.
+  uint16_t outputV = 0, outputShunt = 0, outputId = 0;
+  bool seen = readWord(0x41, 0xfe, outputId) && outputId == 0x5449 &&
+              readWord(0x41, 2, outputV) && readWord(0x41, 1, outputShunt);
+  float generatorV = outputV * .00125f;
+  float generatorA = int16_t(outputShunt) * .0000025f / SHUNT_OHMS;
+  // At standstill there is no identifiable resistance. Retain the configured
+  // startup value below 0.25 V and reject inconsistent readings under load.
+  if (generatorV >= .25f) {
+    s.ok = s.ok && generatorA > .005f;
+    if (generatorA > .005f) s.load = generatorV / generatorA;
+  }
+  s.ok = s.ok && seen && s.load >= 2.f && s.load <= 25.f;
+#endif
   s.fanRpm = tach.rpm(2);
   return s;
 }

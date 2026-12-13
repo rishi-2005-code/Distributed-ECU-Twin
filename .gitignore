@@ -9,3 +9,10 @@ runs/
 .DS_Store
 *.slxc
 slprj/
+*.key
+*.pem
+.env
+.coverage*
+*.kicad_prl
+*.kicad_pro
+*.kicad_pcb-bak

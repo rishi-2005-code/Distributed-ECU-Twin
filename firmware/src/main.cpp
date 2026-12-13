@@ -3,6 +3,7 @@
 #include <driver/twai.h>
 #include "control.hpp"
 #include "plant.hpp"
+#include "condition.hpp"
 #if ROLE == 2 || ROLE == 5
 #include "sensors.hpp"
 #endif
@@ -12,6 +13,10 @@ constexpr uint16_t OFFSET = 0x20;  // separate bench signals from virtual plant 
 #else
 constexpr uint16_t OFFSET = 0;
 #endif
+#if defined(ARDUINO_ARCH_ESP32)
+#include "runtime.hpp"
+#endif
+void runCycle();
 namespace {
 #if ROLE != 3
 uint32_t failures = 0;
@@ -22,6 +27,9 @@ bool sendFrame(const Frame& f) {
   memcpy(msg.data, f.d, 8);
   if (twai_transmit(&msg, 0) == ESP_OK) return true;
   ++failures;
+#ifdef ARDUINO_ARCH_ESP32
+  ++runtime::drops;
+#endif
   return false;
 }
 #endif
@@ -49,6 +57,11 @@ void output(uint16_t id) {
 }
 void receive(const Frame& f, uint32_t now) {
   Sample s;
+  Frame reply;
+  if (diagnostic(f, unit.value(), reply)) {
+    sendFrame(reply);
+    return;
+  }
   if (pairs.accept(f, now, s)) {
     if (unit.value().state == RUN && !enabled()) unit.trip(STOP);
     unit.step(now, s);
@@ -112,13 +125,19 @@ void receive(const Frame& f, uint32_t now) {
   Output o;
   if (!unpack(f, o)) return;
   bool match = f.id == COMMAND && have && o.seq == pending.seq && now - arrived < PERIOD;
-  char line[180];
+
   if (lastLine == now) return;
   lastLine = now;
   Sample missing;
   missing.seq = o.seq;
+#ifdef ARDUINO_ARCH_ESP32
+  runtime::Record record{now, match ? pending : missing, o, match};
+  if (xQueueSend(runtime::records, &record, 0) != pdTRUE) runtime::drops++;
+#else
+  char line[180];
   csv(line, sizeof(line), now, match ? pending : missing, o, match);
   Serial.println(line);
+#endif
   if (match) have = false;
 }
 void service(uint32_t) {
@@ -127,6 +146,7 @@ void service(uint32_t) {
 }
 #elif ROLE == 4
 Plant plant;
+uint32_t seed = 42;
 uint8_t busSeq = 0;  // survives scenario resets to preserve receiver ordering
 uint32_t epoch = 0, tick = 0, late = 0, miss = 0;
 Output nextDrive;
@@ -147,12 +167,13 @@ void service(uint32_t now) {
   if (Serial.available()) {
     const char ch = Serial.read();
     if (ch == '?') Serial.println("ID plant");
+    if (ch >= 'A' && ch <= 'L') seed = 42U + uint32_t(ch - 'A') * 345678901U;
     if (ch == '!')
       Serial.printf("TIMING %lu %lu %lu %lu\n", (unsigned long)tick, (unsigned long)late,
                     (unsigned long)miss, (unsigned long)failures);
     const int n = (ch == 'b' ? 10 : ch - '0');
     if ((ch >= '0' && ch <= '9') || ch == 'b') {
-      plant = Plant(42, Scenario(n));
+      plant = Plant(seed, Scenario(n));
       epoch = now;
       tick = late = miss = failures = 0;
       nextDrive = Output();
@@ -215,10 +236,13 @@ void setup() {
 #elif ROLE == 4
   epoch = millis();
 #endif
+#ifdef ARDUINO_ARCH_ESP32
+  runtime::start(runCycle);
+#endif
 }
 
-void loop() {
-  // Arduino-ESP32 runs loopTask under FreeRTOS. Bound the receive batch so
+void runCycle() {
+  // Bound the receive batch so
   // a busy CAN bus cannot indefinitely postpone the software timeout check.
 #if ROLE == 1
   static uint32_t last = millis();
@@ -237,5 +261,12 @@ void loop() {
     memcpy(f.d, msg.data, 8);
     receive(f, millis());
   }
+}
+void loop() {
+#ifdef ARDUINO_ARCH_ESP32
+  delay(1000);
+#else
+  runCycle();
   vTaskDelay(1);
+#endif
 }

@@ -80,3 +80,18 @@ Live view keeps the most recent 6,000 samples in memory. Capture and live view m
 - [Analog Devices TMP36](https://www.analog.com/en/products/tmp36.html)
 - [TDK MPU6050 register map](https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Register-Map.pdf)
 - [OSHA rotating machinery hazards](https://www.osha.gov/etools/machine-guarding/introduction/hazardous-motions-actions)
+
+## Metered load variant and bench evidence
+
+Select exactly one of `electrical` and `electrical_metered`. The latter reads a second INA226 at 0x41 for voltage across the resistive load and load branch current. It assumes the same shunt resistance as the supply meter at 0x40. A missing meter invalidates the sample. Below 0.25 V the ratio is unobservable and the code uses the configured startup load. Above this threshold it requires positive current above 5 mA and a 2–25 Ω result. These are software plausibility limits. Verify the actual shunts and conversion alignment against independent instruments. Separate I²C reads do not provide simultaneous acquisition. Load transitions are excluded from parameter updates.
+
+Each classic dual-core ESP32 runs a FreeRTOS cycle task on core 1 and a publisher on core 0. The cycle task wakes every RTOS tick. Paired readings and control still target 10 ms intervals. The gateway queues at most 32 records for USB and edge inference. A full queue increments the loss counter. The cycle task subscribes to the 3 s task watchdog. The controller separately monitors stale data and active service intervals. Measure the actual tick rate, bus latency, queue drops and independent output disable time under load. Neither cross-compilation nor the watchdog guarantees deadlines.
+
+For an expanded test, follow the isolated HIL setup above and run the following with a new output directory. This takes about 55 minutes plus port and setup overhead. No physical drive or motor is permitted on this simulated plant network.
+
+```bash
+python -m lab hil --plant /dev/cu.PLANT --controller /dev/cu.CONTROL --gateway /dev/cu.GATEWAY --trials 12 --out runs/hil-01
+python -m lab audit --csv runs/hil-01/dropout-00.csv
+```
+
+Store a wiring revision, firmware inventory and hashes, calibration certificates or reference readings, room conditions, independent trace and signed test notes with each run. Include all failed runs. If commissioning a separate guarded motor bench, use the bench gateway in capture mode and keep its data separate. For a passive interface see the [CAN hub](../hardware/hub/README.md).

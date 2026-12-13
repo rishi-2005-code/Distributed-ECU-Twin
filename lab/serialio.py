@@ -7,7 +7,16 @@ from contextlib import ExitStack
 import numpy as np
 import serial
 
-from .data import HEADER, SCENARIOS, parse, write_csv
+from .data import HEADER, parse, write_csv
+
+# Firmware Scenario enum order is independent of the dashboard menu order.
+COMMANDS = dict(
+    zip(
+        "healthy drag imbalance winding heat fan sensor dropout jam brownout bias".split(),
+        (bytes([key]) for key in b"0123456789b"),
+        strict=True,
+    )
+)
 
 
 def open_port(name):
@@ -97,8 +106,10 @@ def query(port, prefix, ch):
     raise RuntimeError(f"No {prefix} response on {port.port}")
 
 
-def run_hil(plant, controller, gateway, cases, out):
+def run_hil(plant, controller, gateway, cases, out, trials=1):
     """Require positive identity checks. No physical drive role is supported."""
+    if not 1 <= trials <= 12:
+        raise ValueError("Select 1 to 12 trial seeds")
     if len({plant, controller, gateway}) != 3:
         raise ValueError("Three distinct ports required")
     out.mkdir(parents=True, exist_ok=False)
@@ -113,11 +124,13 @@ def run_hil(plant, controller, gateway, cases, out):
             if query(node, "ID ", b"?") != "ID " + role:
                 raise RuntimeError("Unexpected role, aborting HIL")
         try:
-            for name in cases:
+            for n, name in ((n, case) for n in range(trials) for case in cases):
+                key = name if trials == 1 else f"{name}-{n:02d}"
+                p.write(bytes([65 + n]))
                 c.write(b"x")
                 time.sleep(0.15)
                 g.reset_input_buffer()
-                p.write(bytes([b"0123456789b"[list(SCENARIOS).index(name)]]))
+                p.write(COMMANDS[name])
                 start = time.monotonic()
                 log = []
                 cleared = armed = False
@@ -134,12 +147,13 @@ def run_hil(plant, controller, gateway, cases, out):
                 counters = query(p, "TIMING ", b"!").split()
                 ticks, late, miss, errors = map(int, counters[1:])
                 d = recording(log)
-                write_csv(d, out / (name + ".csv"))
+                write_csv(d, out / (key + ".csv"))
                 checks = verify(d, name, hardware=True)
                 checks["no_missed_deadlines"] = (
                     late == miss == errors == 0 and ticks >= 2300
                 )
-                summary[name] = {
+                summary[key] = {
+                    "seed": 42 + n * 345678901,
                     "checks": checks,
                     "ticks": ticks,
                     "overruns": late,

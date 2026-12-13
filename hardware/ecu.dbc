@@ -1,0 +1,174 @@
+VERSION "2.0"
+NS_ :
+BS_:
+BU_: Controller Plant Monitor Meter Gateway
+
+BO_ 257 HilMotion: 8 Plant
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Speed : 8|16@1+ (1,0) [0|65535] "rpm" Vector__XXX
+ SG_ CaseTemp : 24|16@1- (0.01,0) [-327.68|327.67] "degC" Vector__XXX
+ SG_ AccelX : 40|16@1- (1,0) [-32768|32767] "mg" Vector__XXX
+ SG_ Valid : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 258 HilPower: 8 Plant
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ BusV : 8|16@1+ (0.001,0) [0|65.535] "V" Vector__XXX
+ SG_ BusA : 24|16@1- (0.001,0) [-32.768|32.767] "A" Vector__XXX
+ SG_ Load : 40|8@1+ (0.1,0) [0|25.5] "Ohm" Vector__XXX
+ SG_ Fan : 48|16@1+ (1,0) [0|65535] "rpm" Vector__XXX
+
+BO_ 272 HilCommand: 8 Controller
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ State : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Duty : 16|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
+ SG_ Cooling : 32|8@1+ (0.01,0) [0|2.55] "" Vector__XXX
+ SG_ Trip : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ Request : 56|8@1+ (10,0) [0|2550] "rpm" Vector__XXX
+
+BO_ 273 HilStop: 8 Controller
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ State : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Duty : 16|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
+ SG_ Cooling : 32|8@1+ (0.01,0) [0|2.55] "" Vector__XXX
+ SG_ Trip : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ Request : 56|8@1+ (10,0) [0|2550] "rpm" Vector__XXX
+
+BO_ 280 HilCondition: 8 Gateway
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Class : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ R : 16|8@1- (1,0) [-128|127] "" Vector__XXX
+ SG_ B : 24|8@1- (1,0) [-128|127] "" Vector__XXX
+ SG_ Vibration : 32|8@1- (1,0) [-128|127] "" Vector__XXX
+ SG_ Rms : 40|16@1+ (1,0) [0|65535] "mg" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 385 HilControllerHeartbeat: 8 Controller
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Version : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Peak : 16|16@1+ (1,0) [0|65535] "us" Vector__XXX
+ SG_ StackFree : 32|16@1+ (1,0) [0|65535] "bytes" Vector__XXX
+ SG_ Loss : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 387 HilGatewayHeartbeat: 8 Gateway
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Version : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Peak : 16|16@1+ (1,0) [0|65535] "us" Vector__XXX
+ SG_ StackFree : 32|16@1+ (1,0) [0|65535] "bytes" Vector__XXX
+ SG_ Loss : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 388 HilPlantHeartbeat: 8 Plant
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Version : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Peak : 16|16@1+ (1,0) [0|65535] "us" Vector__XXX
+ SG_ StackFree : 32|16@1+ (1,0) [0|65535] "bytes" Vector__XXX
+ SG_ Loss : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 1792 HilDiagnosticRequest: 8 Gateway
+ SG_ Length : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Service : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Group : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DID : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ High : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Low : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Reserved : 48|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 1800 HilDiagnosticReply: 8 Controller
+ SG_ Length : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Service : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Group : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DID : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ High : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Low : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Reserved : 48|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 289 BenchMotion: 8 Monitor
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Speed : 8|16@1+ (1,0) [0|65535] "rpm" Vector__XXX
+ SG_ CaseTemp : 24|16@1- (0.01,0) [-327.68|327.67] "degC" Vector__XXX
+ SG_ AccelX : 40|16@1- (1,0) [-32768|32767] "mg" Vector__XXX
+ SG_ Valid : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 290 BenchPower: 8 Meter
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ BusV : 8|16@1+ (0.001,0) [0|65.535] "V" Vector__XXX
+ SG_ BusA : 24|16@1- (0.001,0) [-32.768|32.767] "A" Vector__XXX
+ SG_ Load : 40|8@1+ (0.1,0) [0|25.5] "Ohm" Vector__XXX
+ SG_ Fan : 48|16@1+ (1,0) [0|65535] "rpm" Vector__XXX
+
+BO_ 304 BenchCommand: 8 Controller
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ State : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Duty : 16|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
+ SG_ Cooling : 32|8@1+ (0.01,0) [0|2.55] "" Vector__XXX
+ SG_ Trip : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ Request : 56|8@1+ (10,0) [0|2550] "rpm" Vector__XXX
+
+BO_ 305 BenchStop: 8 Controller
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ State : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Duty : 16|16@1+ (0.001,0) [0|65.535] "" Vector__XXX
+ SG_ Cooling : 32|8@1+ (0.01,0) [0|2.55] "" Vector__XXX
+ SG_ Trip : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ Request : 56|8@1+ (10,0) [0|2550] "rpm" Vector__XXX
+
+BO_ 312 BenchCondition: 8 Gateway
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Class : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ R : 16|8@1- (1,0) [-128|127] "" Vector__XXX
+ SG_ B : 24|8@1- (1,0) [-128|127] "" Vector__XXX
+ SG_ Vibration : 32|8@1- (1,0) [-128|127] "" Vector__XXX
+ SG_ Rms : 40|16@1+ (1,0) [0|65535] "mg" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 417 BenchControllerHeartbeat: 8 Controller
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Version : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Peak : 16|16@1+ (1,0) [0|65535] "us" Vector__XXX
+ SG_ StackFree : 32|16@1+ (1,0) [0|65535] "bytes" Vector__XXX
+ SG_ Loss : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 418 BenchMonitorHeartbeat: 8 Monitor
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Version : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Peak : 16|16@1+ (1,0) [0|65535] "us" Vector__XXX
+ SG_ StackFree : 32|16@1+ (1,0) [0|65535] "bytes" Vector__XXX
+ SG_ Loss : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 419 BenchGatewayHeartbeat: 8 Gateway
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Version : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Peak : 16|16@1+ (1,0) [0|65535] "us" Vector__XXX
+ SG_ StackFree : 32|16@1+ (1,0) [0|65535] "bytes" Vector__XXX
+ SG_ Loss : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 421 BenchMeterHeartbeat: 8 Meter
+ SG_ Seq : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Version : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Peak : 16|16@1+ (1,0) [0|65535] "us" Vector__XXX
+ SG_ StackFree : 32|16@1+ (1,0) [0|65535] "bytes" Vector__XXX
+ SG_ Loss : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ CRC8 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 1824 BenchDiagnosticRequest: 8 Gateway
+ SG_ Length : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Service : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Group : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DID : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ High : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Low : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Reserved : 48|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 1832 BenchDiagnosticReply: 8 Controller
+ SG_ Length : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Service : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Group : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ DID : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ High : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Low : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Reserved : 48|16@1+ (1,0) [0|65535] "" Vector__XXX
