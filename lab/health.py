@@ -21,7 +21,7 @@ TRAIN = tuple(
     int(i) for i in np.random.default_rng(712).choice(2**30, 16, replace=False)
 )
 TEST = tuple(int(i) for i in np.random.default_rng(816).choice(2**30, 8, replace=False))
-O = len(RAW)
+RAW_COUNT = len(RAW)
 
 
 def records(seeds, stress=False):
@@ -77,7 +77,7 @@ def fit():
     iso = IsolationForest(n_estimators=80, contamination=0.015, random_state=7).fit(
         normal
     )
-    return forest(x[:, :O]), forest(x), iso
+    return forest(x[:, :RAW_COUNT]), forest(x), iso
 
 
 def predict(x):
@@ -123,9 +123,11 @@ def evaluate(stress=False):
         # Binary alarms, evaluated against any degradation.
         preds["threshold"].extend((y[:, 1] > 1.5) | (y[:, 2] > 41) | (y[:, 6] > 45))
         preds["observer"].extend(
-            (y[:, O + 3] > 55) | (y[:, O + 4] > 0.09) | (y[:, O + 5] > 1.2)
+            (y[:, RAW_COUNT + 3] > 55)
+            | (y[:, RAW_COUNT + 4] > 0.09)
+            | (y[:, RAW_COUNT + 5] > 1.2)
         )
-        preds["raw_forest"].extend(raw.predict(y[:, :O]) != "healthy")
+        preds["raw_forest"].extend(raw.predict(y[:, :RAW_COUNT]) != "healthy")
         p = hybrid.predict(x)
         preds["hybrid_forest"].extend(p[keep])
         if label != "healthy":

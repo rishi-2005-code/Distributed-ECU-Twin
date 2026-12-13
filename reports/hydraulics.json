@@ -1,0 +1,55 @@
+{
+  "dataset": "UCI 447, measured hydraulic rig",
+  "source": "https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems",
+  "sha256": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+  "target": "Internal pump leakage",
+  "classes": [
+    "none",
+    "weak",
+    "severe"
+  ],
+  "channels": [
+    "EPS1",
+    "FS1",
+    "PS1",
+    "TS1",
+    "VS1"
+  ],
+  "cycles": 2205,
+  "folds": [
+    {
+      "unseen_cooler_pct": 3,
+      "cycles": 732,
+      "macro_f1": 0.54049
+    },
+    {
+      "unseen_cooler_pct": 20,
+      "cycles": 732,
+      "macro_f1": 0.99593
+    },
+    {
+      "unseen_cooler_pct": 100,
+      "cycles": 741,
+      "macro_f1": 0.58034
+    }
+  ],
+  "macro_f1": 0.73817,
+  "confusion": [
+    [
+      1203,
+      3,
+      15
+    ],
+    [
+      163,
+      163,
+      166
+    ],
+    [
+      0,
+      32,
+      460
+    ]
+  ],
+  "limits": "Each test uses a held-out cooler condition on one rig. No transfer to DC motors, other pumps or remaining-life estimates has been established."
+}
