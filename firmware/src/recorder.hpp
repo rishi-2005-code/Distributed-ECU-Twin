@@ -2,6 +2,9 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include "recorder_data.hpp"
+#ifdef FLEET_WIRELESS
+#include "wireless.hpp"
+#endif
 
 namespace rig {
 constexpr uint8_t ACCEL = 0x68, INA = 0x40, TACH_PIN = 27, TMP_PIN = 34;
@@ -73,6 +76,9 @@ void sample(uint32_t now, bool late) {
   if (!inaOK || !reg16(2, r.bus) || !reg16(1, shunt)) r.flags |= METER;
   r.shunt = int16_t(shunt);
   r.mv = analogReadMilliVolts(TMP_PIN);
+#ifdef FLEET_WIRELESS
+  radio::ingest(r);
+#endif
   char line[160];
   if (encode(line, sizeof(line), r)) Serial.println(line);
 }
@@ -81,6 +87,9 @@ void sample(uint32_t now, bool late) {
 void setup() {
   using namespace rig;
   Serial.begin(230400);
+#ifdef FLEET_WIRELESS
+  radio::start();
+#endif
   pinMode(TACH_PIN, INPUT);
   attachInterrupt(digitalPinToInterrupt(TACH_PIN), tick, FALLING);
   pinMode(TMP_PIN, INPUT);

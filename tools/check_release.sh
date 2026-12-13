@@ -6,7 +6,7 @@ trap 'rm -rf "$temp"' EXIT
 openssl genpkey -algorithm Ed25519 -out "$temp/test.pem"
 openssl pkey -in "$temp/test.pem" -pubout -out "$temp/public.pem"
 mkdir -p build/inventory
-for role in controller plant gateway drive bench_gateway monitor electrical electrical_metered recorder
+for role in controller plant gateway drive bench_gateway monitor electrical electrical_metered recorder wireless
 do
   image=".pio/build/$role/firmware.bin"
   inventory="build/inventory/$role.cdx.json"
