@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="490" viewBox="0 0 1100 490" role="img" aria-labelledby="t d">
+  <title id="t">Recorder power path, fixed polarity</title>
+  <desc id="d">Isolated positive source through fuse to the INA226 shunt, then independent power disconnect and manual enable, then motor. Diode cathode is on the positive motor side. The signal reference and motor return meet at the source negative terminal.</desc>
+  <style>
+  text{font-family:"DejaVu Sans",Arial,sans-serif;font-size:16px;fill:#16334b}
+  .title{font-size:27px;font-weight:bold}.label{font-size:15px;font-weight:bold}.sub{font-size:14px;fill:#436177}
+  .power{stroke:#ae5429;stroke-width:3;fill:none}.ground{stroke:#16334b;stroke-width:3;fill:none}.signal{stroke:#097d71;stroke-width:2.4;fill:none}
+  </style>
+  <rect width="1100" height="490" fill="white"/>
+  <text x="40" y="46" class="title">Motor power path</text>
+  <text x="1060" y="46" class="sub" text-anchor="end">Fixed polarity  ·  Functional diagram  ·  Design review only</text>
+  <rect x="40" y="130" width="135" height="210" rx="8" fill="#edf3f8" stroke="#638299"/>
+  <text x="108" y="210" text-anchor="middle" class="label">Isolated DC</text>
+  <text x="108" y="237" text-anchor="middle">6 V max</text>
+  <text x="108" y="264" text-anchor="middle" class="sub">Current limited</text>
+  <text x="148" y="162" style="font-size:23px">+</text>
+  <text x="148" y="322" style="font-size:23px">−</text>
+  <path class="power" d="M175 155 H400 M490 155 H566 M654 155 H694 M762 155 H1000 V202"/>
+  <rect x="205" y="144" width="48" height="22" fill="#fff0dc" stroke="#ae5429" stroke-width="2"/>
+  <text x="229" y="125" class="label" text-anchor="middle">Fuse</text>
+  <path class="ground" d="M175 315 H1000 V268"/>
+  <path class="ground" d="M283 155 V212 M283 258 V315"/>
+  <rect x="274" y="212" width="18" height="46" stroke="#16334b" fill="white" stroke-width="2"/>
+  <text x="262" y="241" text-anchor="end">10 kΩ</text>
+  <rect x="345" y="83" width="195" height="177" rx="9" fill="#edf9f6" stroke="#097d71"/>
+  <text x="442" y="110" class="label" text-anchor="middle">INA226</text>
+  <text x="372" y="137" class="sub" text-anchor="middle">IN+</text>
+  <text x="516" y="137" class="sub" text-anchor="middle">IN−</text>
+  <path class="power" d="M345 155 H400 M490 155 H540"/>
+  <rect x="400" y="145" width="90" height="20" stroke="#ae5429" stroke-width="2" fill="white"/>
+  <text x="445" y="190" text-anchor="middle">0.100 Ω</text>
+  <path class="signal" d="M519 155 V213 H485 M419 258 V373 H182 V315"/>
+  <text x="478" y="218" text-anchor="end" class="sub">VBUS</text>
+  <text x="442" y="247" text-anchor="middle" class="sub">3V3 · GND · SDA · SCL</text>
+  <text x="179" y="398" class="sub">One signal reference to supply negative via the sensor harness</text>
+  <path class="power" d="M566 155 L640 122 M694 155 L752 122"/>
+  <g stroke="#ae5429" fill="white" stroke-width="2">
+    <circle cx="566" cy="155" r="5"/><circle cx="654" cy="155" r="5"/>
+    <circle cx="694" cy="155" r="5"/><circle cx="762" cy="155" r="5"/>
+  </g>
+  <text x="609" y="103" text-anchor="middle" class="label">Disconnect</text>
+  <text x="730" y="103" text-anchor="middle" class="label">Enable</text>
+  <text x="664" y="191" class="sub" text-anchor="middle">Independent DC contacts</text>
+  <text x="664" y="213" class="sub" text-anchor="middle">Manual restart required</text>
+  <path class="ground" d="M830 155 V315 M811 216 H849 M910 155 V224 M910 244 V315 M891 224 H929 M891 244 H929"/>
+  <path d="M830 218 L812 254 H848 Z" fill="#16334b"/>
+  <text x="817" y="207" text-anchor="end" class="sub">K</text>
+  <text x="830" y="346" text-anchor="middle" class="sub">Flyback</text>
+  <text x="910" y="346" text-anchor="middle" class="sub">100 nF</text>
+  <circle cx="1000" cy="235" r="33" fill="#f1f5f9" stroke="#16334b" stroke-width="3"/>
+  <text x="1000" y="244" text-anchor="middle" class="title">M</text>
+  <text x="1011" y="185" class="label">M1</text><text x="1011" y="293" class="label">M2</text>
+  <g fill="#ae5429"><circle cx="283" cy="155" r="5"/><circle cx="519" cy="155" r="5"/><circle cx="830" cy="155" r="5"/><circle cx="910" cy="155" r="5"/></g>
+  <g fill="#16334b"><circle cx="182" cy="315" r="5"/><circle cx="283" cy="315" r="5"/><circle cx="830" cy="315" r="5"/><circle cx="910" cy="315" r="5"/></g>
+  <text x="1060" y="382" class="sub" text-anchor="end">Fit suppression close to the motor.</text>
+  <rect x="40" y="426" width="1020" height="44" rx="6" fill="#fff3dc"/>
+  <text x="550" y="454" text-anchor="middle" class="label">VBUS can remain live with contacts open. Isolate both supplies and verify before touching wiring.</text>
+</svg>
