@@ -11,6 +11,7 @@ from math import ceil as math_ceil
 from pathlib import Path
 
 from . import analysis as ai
+from . import reliability
 
 
 def dump(data):
@@ -47,7 +48,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS active ON models(asset,band) WHERE state='acti
 CREATE TABLE IF NOT EXISTS histories(id TEXT PRIMARY KEY,family TEXT,hours REAL,failed INTEGER);
 CREATE TABLE IF NOT EXISTS parts(site TEXT,sku TEXT,qty INTEGER,lead INTEGER,reserve INTEGER, PRIMARY KEY(site,sku));
 CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY,asset TEXT,state TEXT,body TEXT);
-CREATE UNIQUE INDEX IF NOT EXISTS pending ON jobs(asset) WHERE state NOT IN ('Closed','Dismissed');
+CREATE UNIQUE INDEX IF NOT EXISTS pending_cause ON jobs(asset,json_extract(body,'$.cause')) WHERE state NOT IN ('Closed','Dismissed');
+DROP INDEX IF EXISTS pending;
+CREATE TABLE IF NOT EXISTS landmarks(id TEXT PRIMARY KEY,at_hours REAL,condition TEXT);
+CREATE INDEX IF NOT EXISTS risk_strata ON landmarks(condition,at_hours);
+CREATE INDEX IF NOT EXISTS risk_peers ON histories(family,hours);
 CREATE TABLE IF NOT EXISTS manuals(id TEXT PRIMARY KEY,asset TEXT,title TEXT,body TEXT);
 CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY,t INTEGER,actor TEXT,action TEXT,asset TEXT,detail TEXT,prev TEXT,digest TEXT);
 CREATE TABLE IF NOT EXISTS outgoing(id INTEGER PRIMARY KEY,job INTEGER,provider TEXT,payload TEXT,state TEXT,reference TEXT, UNIQUE(job,provider));
@@ -167,6 +172,7 @@ class Store:
     def register(self, p):
         info = {k: code(p[k]) for k in ("id", "site", "family")}
         info.update(
+            registered=int(time.time()),
             name=note(p["name"]),
             kind=code(p.get("kind", "motor")),
             line=code(p.get("line", "Line-1")),
@@ -278,6 +284,8 @@ class Store:
         result = ai.diagnosis(x, baseline, reason)
         result["version"] = baseline["version"] if baseline else None
         result["mode"] = band
+        if result["state"] == "Learning":
+            result = reliability.transfer(self, key, x, band) or result
         self.sql(
             "INSERT INTO samples VALUES(?,?,?,?,?,?)",
             (key, t, source, dump(x), dump(result), uid),
@@ -307,11 +315,13 @@ class Store:
                     key,
                     {"id": candidate["id"], "count": size},
                 )
+        reliability.restore_link(self, key, t, a.get("expected_seconds"))
         # A single bad channel pauses inference immediately. Require two consistent anomaly windows.
         sustained = (
             prev
             and prev[-1]["result"]["state"] in ("Urgent", "Inspect")
-            and prev[-1]["result"]["mode"] == band
+            and result["causes"]
+            and prev[-1]["result"]["causes"][0]["part"] == result["causes"][0]["part"]
             and t - prev[-1]["t"]
             <= max(3 * a.get("expected_seconds", 3600), 2 * x["seconds"])
         )
@@ -327,11 +337,14 @@ class Store:
                 note=cause["note"],
                 history=[],
             )
-            self.sql(
-                "INSERT OR IGNORE INTO jobs(asset,state,body) VALUES(?,'Review',?)",
-                (key, dump(body)),
-            )
+            self.open_job(key, body)
         return result
+
+    def open_job(self, key, body):
+        return self.sql(
+            "INSERT OR IGNORE INTO jobs(asset,state,body) VALUES(?,'Review',?)",
+            (key, dump(body)),
+        ).rowcount
 
     def job(self, key, job):
         r = self.one("SELECT * FROM jobs WHERE id=? AND asset=?", (job, key))
@@ -383,6 +396,10 @@ class Store:
 
     def transition(self, key, p, actor, op):
         job = self.job(key, p["job"])
+        if job.get("source") == "watchdog":
+            raise ValueError(
+                "The watchdog closes this event after three timely packets"
+            )
         status = job.pop("status")
         jid = job.pop("id")
         a = self.asset(key)
@@ -487,6 +504,8 @@ class Store:
         result = []
         parts = {(p["site"], p["sku"]): p for p in self.many("SELECT * FROM parts")}
         for job in jobs:
+            if job["part"] == "LINK":
+                continue
             site = sites[job["asset"]]
             parts.setdefault(
                 (site, job["part"]),
@@ -529,11 +548,10 @@ class Store:
             and bool(ts)
             and time.time() - ts > 3 * a.get("expected_seconds", 3600)
         )
-        cohort = self.sql(
-            "SELECT hours,failed FROM histories WHERE family=?", (a["family"],)
-        )
-        histories = list(cohort)
         age = None if stale or x.get("flags") else x.get("hours")
+        histories, method = reliability.prognosis(
+            self, a["family"], age, result["state"]
+        )
         risk = ai.survival(histories, age)
         loss = (
             a["downtime_inr_h"] * a["outage_h"] + a["repair_inr"]
@@ -554,6 +572,7 @@ class Store:
             last=ts,
             stale=stale,
             risk=risk,
+            risk_basis=method,
             risk_population=sum(h > age for h, _ in histories)
             if age is not None
             else None,
@@ -566,6 +585,11 @@ class Store:
         )
         if detail:
             report.update(
+                drift=reliability.drift(
+                    self.recent(key, 120), self.model(key, result["mode"])
+                )
+                if latest
+                else None,
                 jobs=self.jobs(key),
                 observations=self.recent(key, 120),
                 models=self.many(
@@ -597,6 +621,8 @@ class Store:
     def call(self, op, p=None, actor="operator", role="admin"):
         if role != "admin" and op not in ACCESS.get(role, set()):
             raise PermissionError("Insufficient role")
+        if op == "fleet" and not self.demo:
+            self.tick()
         with self.lock, self.db:
             self.sql("BEGIN" if op in READ else "BEGIN IMMEDIATE")
             try:
@@ -611,6 +637,11 @@ class Store:
                 return v
             except (KeyError, TypeError, sqlite3.IntegrityError, IndexError) as e:
                 raise ValueError("Invalid, duplicate or incomplete record") from e
+
+    def tick(self):
+        with self.lock, self.db:
+            self.sql("BEGIN IMMEDIATE")
+            return reliability.watch(self)
 
     def dispatch(self, op, p, actor):
         k = p.get("asset")
@@ -687,6 +718,7 @@ class Store:
                         h["failed"],
                     ),
                 )
+                reliability.landmark(self, h)
             return dict(added=len(p["histories"]))
         if op == "audit":
             return self.audit()

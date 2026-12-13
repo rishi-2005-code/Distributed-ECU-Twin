@@ -194,12 +194,15 @@ def ask(s, p):
             or "none"
         )
     elif re.search("which|priorit|top|five|inspect", q, re.I):
+        missing = [a["id"] for a in assets if a["stale"]]
         answer = "Review queue — " + (
             ", ".join(
                 t["id"] + " (" + t["condition"]["state"] + ")" for t in critical[:5]
             )
             or "no active flags"
         )
+        if missing:
+            answer += ". Offline — " + ", ".join(missing[:10])
     elif a["stale"] or not a["reading"]:
         answer = "No current telemetry. Check the measurement source."
     else:
@@ -236,7 +239,7 @@ def ask(s, p):
 def pilot(s, p):
     # Explicit site adjudication. No inference about unseen failures from an empty log.
     a = s.fleet()
-    jobs = a["jobs"]
+    jobs = [j for j in a["jobs"] if j["source"] != "watchdog"]
     n = len(a["assets"])
     span = number(p.get("days", 30), 1, 366)
     end = int(time.time())

@@ -1,8 +1,11 @@
 """Loopback operator UI and a separate TLS-only device receiver."""
 
 import json
+import logging
 import os
+import sqlite3
 import ssl
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
@@ -143,7 +146,19 @@ def server(store, port, listen="127.0.0.1", cert=None, key=None):
             pass
 
     Handler.store = store
-    http = ThreadingHTTPServer((listen, port), Handler)
+
+    class SiteServer(ThreadingHTTPServer):
+        due = 0.0
+
+        def service_actions(self):
+            if not store.demo and time.monotonic() >= self.due:
+                self.due = time.monotonic() + 2
+                try:
+                    store.tick()
+                except sqlite3.Error:
+                    logging.exception("Communication watchdog scan failed")
+
+    http = SiteServer((listen, port), Handler)
     if cert:
         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.minimum_version = ssl.TLSVersion.TLSv1_2

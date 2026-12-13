@@ -40,6 +40,15 @@ def demo(n=18):
                     for i in range(100)
                 ],
             )
+            # Fixed landmark condition captured before each synthetic exit.
+            for condition, step in [("Normal", 55), ("Inspect", 30), ("Urgent", 18)]:
+                for j in range(160):
+                    uid = f"study-{family}-{condition}-{j}"
+                    s.sql(
+                        "INSERT INTO histories VALUES(?,?,?,?)",
+                        (uid, family, 1010 + step * j, j % 5 != 0),
+                    )
+                    s.sql("INSERT INTO landmarks VALUES(?,?,?)", (uid, 1000, condition))
         for i in range(n):
             kind = ["pump", "motor", "fan"][i % 3]
             family = kind[0].upper() + "4"
