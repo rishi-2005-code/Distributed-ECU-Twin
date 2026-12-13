@@ -6,6 +6,7 @@ import sys
 from contextlib import contextmanager
 from pathlib import Path
 
+from check_fleet import check
 from playwright.sync_api import expect, sync_playwright
 
 
@@ -77,4 +78,5 @@ if __name__ == "__main__":
             for url in [served, Path("build/ECU-Demo.html").resolve().as_uri()]:
                 for mobile in [False, True]:
                     test(browser, url, mobile)
+            check(browser, served, Path("build/ECU-Demo.html").resolve().as_uri())
         browser.close()

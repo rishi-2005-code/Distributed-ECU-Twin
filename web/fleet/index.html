@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Plant operations · Distributed ECU Twin</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap head">
+        <svg
+          width="34"
+          height="34"
+          viewBox="0 0 36 36"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M1 18h7l5-13 9 26 5-13h8"
+            stroke="#54e9c1"
+            stroke-width="3"
+          />
+          <circle cx="32" cy="18" r="3" fill="#54e9c1" />
+        </svg>
+        <strong>Distributed ECU Twin</strong
+        ><span class="sub">Plant operations</span><span class="grow"></span
+        ><span id="origin">Connecting</span
+        ><button id="signout" hidden>Sign out</button>
+      </div>
+    </header>
+    <form id="login" class="box" hidden>
+      <small>PRIVATE WORKSPACE</small>
+      <h1>Operator sign in</h1>
+      <label
+        >Username<input name="user" autocomplete="username" required
+      /></label>
+      <label
+        >Password<input
+          type="password"
+          name="password"
+          autocomplete="current-password"
+          required
+      /></label>
+      <label
+        >Authenticator code<input
+          name="otp"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          autocomplete="one-time-code"
+          required
+      /></label>
+      <button class="primary">Sign in</button>
+    </form>
+    <div class="wrap" id="workspace" hidden>
+      <nav aria-label="Fleet workspace">
+        <button data-tab="overview">Overview</button
+        ><button data-tab="work">Work orders</button
+        ><button data-tab="stock">Parts &amp; ERP</button
+        ><button data-tab="lab">Twin &amp; copilot</button
+        ><button data-tab="pilot">Pilot &amp; devices</button>
+      </nav>
+      <div class="headline">
+        <div>
+          <small id="headline">ASSET INTELLIGENCE</small>
+          <h1 id="title">Fleet overview</h1>
+        </div>
+        <div class="tools">
+          <select aria-label="Site" id="site"></select
+          ><button id="refresh">Refresh</button
+          ><button class="primary" id="add">Register asset</button>
+        </div>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <main id="body"></main>
+      <footer>
+        Advisory workspace · No control outputs · Exposure and scenario
+        estimates are for review.
+      </footer>
+    </div>
+    <dialog id="dialog">
+      <form id="edit">
+        <div class="row">
+          <h2 id="formTitle"></h2>
+          <button type="button" id="cancel">Close</button>
+        </div>
+        <div id="formFields"></div>
+        <p id="formError"></p>
+        <button id="submit" class="primary">Save</button>
+      </form>
+    </dialog>
+    <div id="flash" role="alert" hidden></div>
+    <script src="scene.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

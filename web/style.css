@@ -528,3 +528,6 @@ footer {
 .trace-key span + span {
   color: #965327;
 }
+
+#operations{margin-left:auto;align-self:center;font-size:14px;font-weight:600;text-decoration:none;color:var(--teal);white-space:nowrap}
+@media(max-width:460px){#views{gap:7px;overflow:auto}#views button,#operations{font-size:11px;white-space:nowrap}}

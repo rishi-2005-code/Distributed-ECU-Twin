@@ -750,3 +750,7 @@ function initViews() {
     else draw();
   };
 }
+
+if(window.offlineData?.fleetDocument){
+  $("operations").href=URL.createObjectURL(new Blob([window.offlineData.fleetDocument],{type:"text/html;charset=utf-8"}));
+}

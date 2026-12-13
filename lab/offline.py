@@ -6,6 +6,57 @@ from .data import FAULTS, ROOT, SCENARIOS, simulate
 from .server import extensions, payload
 
 
+def fleet_document():
+    import base64
+
+    import qrcode
+    from qrcode.image.svg import SvgPathImage
+
+    from .fleet.demo import demo
+
+    store = demo()
+    try:
+        fleet = store.call("fleet")
+        ids = [a["id"] for a in fleet["assets"]]
+        tags = {
+            k: "data:image/svg+xml;base64,"
+            + base64.b64encode(
+                qrcode.make("urn:ecu:" + k, image_factory=SvgPathImage).to_string()
+            ).decode()
+            for k in ids
+        }
+        obj = dict(
+            fleet=fleet,
+            passports={k: store.call("passport", dict(asset=k)) for k in ids},
+            tags=tags,
+            audit=store.call("audit"),
+            pilot=store.call("pilot"),
+        )
+        web = ROOT / "web/fleet"
+        html = (
+            (web / "index.html")
+            .read_text()
+            .replace(
+                '<link rel="stylesheet" href="style.css" />',
+                "<style>" + (web / "style.css").read_text() + "</style>",
+            )
+        )
+        html = html.replace(
+            '<script src="scene.js"></script>',
+            "<script>window.snapshot="
+            + json.dumps(obj, allow_nan=False).replace("<", r"\u003c")
+            + ";"
+            + (web / "scene.js").read_text()
+            + "</script>",
+        )
+        return html.replace(
+            '<script src="app.js"></script>',
+            "<script>" + (web / "app.js").read_text() + "</script>",
+        )
+    finally:
+        store.db.close()
+
+
 def build(path):
     web = ROOT / "web"
     html = (web / "index.html").read_text()
@@ -14,6 +65,7 @@ def build(path):
         "<style>" + (web / "style.css").read_text() + "</style>",
     )
     pack = {
+        "fleetDocument": fleet_document(),
         "config": {
             "cases": SCENARIOS,
             **extensions(),

@@ -1,0 +1,75 @@
+"""Exercise the interactive fleet, offline snapshot and operator approval path."""
+
+from playwright.sync_api import expect
+
+
+def check(browser, host, offline):
+    errors = []
+    for mobile in (False, True):
+        page = browser.new_page(
+            viewport=dict(width=390 if mobile else 1440, height=1024)
+        )
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(host + "fleet/")
+        expect(page.locator("#passport")).to_contain_text(
+            "P-013" if mobile else "P-001"
+        )
+        if not mobile:
+            page.screenshot(path="build/operations.png")
+            page.click('[data-do="zoom"][data-id="1.25"]')
+            page.click('[data-do="zoom"][data-id="0"]')
+            page.fill("#search", "M-002")
+            expect(page.locator("#list tbody tr")).to_have_count(1)
+            page.fill("#search", "")
+        else:
+            page.screenshot(path="build/operations-mobile.png")
+        for tab in ("overview", "stock", "pilot", "lab", "work"):
+            page.click('[data-tab="' + tab + '"]')
+            expect(page.locator("#body")).to_contain_text(
+                dict(
+                    overview="Plant layout",
+                    work="Maintenance queue",
+                    stock="Spare parts",
+                    pilot="Pilot scorecard",
+                    lab="What-if",
+                )[tab]
+            )
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
+                tab,
+                mobile,
+            )
+            if tab == "lab":
+                page.click("#scenario button")
+                expect(page.locator("#impact")).to_contain_text("Energy change")
+                page.click("#ask button")
+                expect(page.locator("#answer")).to_contain_text("Review queue")
+        if not mobile:
+            page.click('[data-do="job"][data-id="1"]')
+
+            def action(name, page=page, **values):
+                page.click('[data-do="' + name + '"]')
+                for k, v in values.items():
+                    page.fill('#edit [name="' + k + '"]', v)
+                page.click("#submit")
+                expect(page.locator("#dialog")).not_to_be_visible()
+                expect(page.locator("#body")).to_contain_text("Maintenance queue")
+
+            action("inspect", text="Test inspection")
+            action("approve", tech="operator")
+            action("enqueue")
+            action("repair", text="Test intervention", cost="125")
+            action("recover")
+            action("verify")
+            expect(page.locator("#body")).to_contain_text("Recovery verified")
+        page.close()
+    p = browser.new_page()
+    p.goto(offline)
+    with p.expect_popup() as popup:
+        p.click("#operations")
+    preview = popup.value
+    expect(preview.locator("#passport")).to_contain_text("P-001")
+    expect(preview.locator("#notice")).to_contain_text("snapshot")
+    preview.close()
+    p.close()
+    assert not errors, errors
+    print("Fleet UI and offline snapshot passed", flush=True)

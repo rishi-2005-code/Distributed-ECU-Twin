@@ -114,7 +114,15 @@ def serve(port, record=None, device=None, motor=DEFAULT_MOTOR):
 
     saved = payload(record, "Recording", motor) if record is not None else None
 
-    class Handler(BaseHTTPRequestHandler):
+    from .fleet.demo import demo
+    from .fleet.http import Routes
+
+    training = demo()
+
+    class Handler(Routes, BaseHTTPRequestHandler):
+        store = training
+        collector = False
+
         def reply(self, body, content="application/json", status=200):
             if isinstance(body, dict):
                 body = json.dumps(body, allow_nan=False, separators=(",", ":")).encode()
@@ -137,6 +145,8 @@ def serve(port, record=None, device=None, motor=DEFAULT_MOTOR):
             ):
                 self.send_error(403)
                 return
+            if self.path.startswith("/fleet/"):
+                return self.fleet_get()
             path = urlsplit(self.path)
             options = parse_qs(path.query)
             try:
