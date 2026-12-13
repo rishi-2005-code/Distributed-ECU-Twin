@@ -31,3 +31,28 @@ python -m lab ask "Why did telemetry stop?" --case dropout --ollama qwen2.5:0.5b
 ```
 
 Model tags can change. Compare digests before comparing results. Ordinary CI uses doubles for error paths so the dashboard and tests work offline.
+
+## External bearing experiment
+
+The [XJTU-SY dataset authors](https://github.com/WangBiaoXJTU/xjtu-sy-bearing-datasets) provide 15 accelerated run-to-failure bearing histories. Credit goes to Xi’an Jiaotong University and Changxing Sumyoung Technology. See Biao Wang, Yaguo Lei, Naipeng Li and Ningbo Li, [A Hybrid Prognostics Approach for Estimating Remaining Useful Life of Rolling Element Bearings](https://doi.org/10.1109/TR.2018.2882682), IEEE Transactions on Reliability 69(1), 401–412, 2020.
+
+The [machine-readable results](../reports/bearings.json) contain per-bearing errors and decimated AC RMS traces. The Maintenance tab shows both acceleration axes. The archive and weights are external to this repository. Reproduce with Python 3.12 and scikit-learn 1.8.0 using the [CSV mirror](https://www.kaggle.com/datasets/mohitshrama/xjtu-sy-bearing-dataset-22). The ZIP requires about 5.5 GB. If the mirror requires sign-in, download its archive manually to the same path.
+
+```bash
+mkdir -p build
+curl -fL https://www.kaggle.com/api/v1/datasets/download/mohitshrama/xjtu-sy-bearing-dataset-22 -o build/xjtu.zip
+python -m lab bearings build/xjtu.zip > build/bearings.json
+```
+
+The loader verifies SHA-256 before opening any member. It processes 9,216 recordings, each with 32,768 pairs of acceleration values. Each file represents a 1.28 s snapshot every minute. Subtract the mean per channel and compute RMS, crest factor and Pearson kurtosis. Use the same causal trend and asset-weighted forest code as the synthetic experiment, fitted separately with operating frequency. Include only information up to the current snapshot. Use the sixth snapshot through the penultimate one for predictions. The final record defines the time target. It is visible in the trace for context.
+
+Train on 14 whole bearings per fold. For the held-out bearing compare errors against the median lifetime of the other four bearings under the same condition, less elapsed minutes and clipped at zero. Each bearing contributes equally to the overall mean.
+
+| Statistic | Result |
+|---|---:|
+| Mean absolute error, ensemble | 386.59 min |
+| Mean absolute error, matched baseline | 465.67 min |
+| Bearings with lower error than baseline | 7 of 15 |
+| Largest ensemble error, Bearing3_3 | 1,687.87 min |
+
+The mean improvement depends heavily on long runs and Bearing3_5. The model loses on all five bearings at 35 Hz. For Bearing3_4 the baseline wins by over 760 min. This is a small cross-validation study with correlated folds and no separately calibrated uncertainty interval. These external bearings cannot validate the synthetic lifetime bands or a new 6 V motor. The 100 Hz recorder cannot reproduce this dataset's high-frequency measurements.

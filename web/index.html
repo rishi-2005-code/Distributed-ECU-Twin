@@ -211,18 +211,40 @@
           </div>
         </div>
         <div class="layout">
-          <section class="card">
-            <h2>Service notes</h2>
-            <p id="context"></p>
-            <label
-              >Search local references<input
-                id="search"
-                type="search"
-                maxlength="100"
-                placeholder="Try vibration, current or timeout"
-            /></label>
-            <div id="answers" aria-live="polite"></div>
-          </section>
+          <div class="column">
+            <section class="card">
+              <div class="kicker">MEASURED &nbsp; / &nbsp; XJTU-SY</div>
+              <h2>Bearing vibration over time</h2>
+              <label
+                >Held-out bearing
+                <select id="bearing"></select
+              ></label>
+              <div class="trace-key">
+                <span>Horizontal</span><span>Vertical</span> · RMS (source
+                units)
+              </div>
+              <svg
+                id="bearingPlot"
+                role="img"
+                aria-label="Horizontal and vertical AC vibration RMS over elapsed minutes"
+                viewBox="0 0 490 162"
+              ></svg>
+              <dl id="bearingStats"></dl>
+              <p id="bearingSummary"></p>
+            </section>
+            <section class="card">
+              <h2>Service notes</h2>
+              <p id="context"></p>
+              <label
+                >Search local references<input
+                  id="search"
+                  type="search"
+                  maxlength="100"
+                  placeholder="Try vibration, current or timeout"
+              /></label>
+              <div id="answers" aria-live="polite"></div>
+            </section>
+          </div>
           <div class="column">
             <section class="card">
               <div class="kicker">MEASURED &nbsp; / &nbsp; UCI 447</div>

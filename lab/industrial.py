@@ -13,6 +13,9 @@ from .rotating import PROFILES, analyze, burst, pump, read_burst
 
 
 def add_commands(subs):
+    p = subs.add_parser("bearings")
+    p.add_argument("archive", type=Path)
+    p.set_defaults(handler=run)
     p = subs.add_parser("llm-check")
     p.add_argument("--ollama", required=True)
     p.set_defaults(handler=run)
@@ -80,6 +83,12 @@ def add_commands(subs):
 
 
 def run(a):
+    if a.op == "bearings":
+        from .bearings import compare, extract
+
+        result = compare(extract(a.archive))
+        print(json.dumps(result, allow_nan=False, separators=(",", ":")))
+        return
     if a.op == "llm-check":
         from .assistant import benchmark
 

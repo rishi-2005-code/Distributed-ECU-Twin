@@ -35,7 +35,7 @@ Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting
 
 - **DC drive** shows estimated friction and winding resistance, capture quality and pre-trip readings. Compare the EKF and UKF with the [tracking commands](docs/industry.md#reproduce-an-investigation).
 - **Induction pump** shows operating points and high-rate vibration and phase current analysis. Choose rotor modulation to see sidebands, then valve restriction to compare flow and head.
-- **Maintenance** separates measured hydraulic results from synthetic remaining life. Search the service notes or run `python -m lab ask "Why did telemetry stop?" --case dropout`.
+- **Maintenance** shows [measured bearing traces, hydraulic results and synthetic remaining life](docs/validation.md). Search the service notes or run `python -m lab ask "Why did telemetry stop?" --case dropout`.
 - **Integration** includes eight ESP32 builds, a [CAN database](hardware/ecu.dbc), a passive PCB and printable carrier, [local industrial interfaces](docs/industry.md#local-integration), a Docker historian, and [signed build verification](docs/assurance.md#release-evidence).
 
 ## How it fits together

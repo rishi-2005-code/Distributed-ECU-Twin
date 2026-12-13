@@ -50,6 +50,13 @@ def test(browser, url, mobile):
             if not mobile:
                 page.screenshot(path="build/pump.png", full_page=True)
         if name == "service":
+            expect(page.locator("#bearing option")).to_have_count(15)
+            page.select_option("#bearing", "Bearing3_4")
+            expect(page.locator("#bearingStats")).to_contain_text("843.5 min")
+            expect(page.locator("#bearingPlot polyline")).to_have_count(2)
+            page.select_option("#bearing", "Bearing2_1")
+            if not mobile:
+                page.screenshot(path="build/maintenance.png", full_page=True)
             page.fill("#search", "vibration")
             expect(page.locator("#answers")).to_contain_text("M03")
             expect(page.locator("#coverage")).to_contain_text("test histories")

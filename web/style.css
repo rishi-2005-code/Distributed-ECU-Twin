@@ -502,3 +502,29 @@ footer {
     font-size: 10px;
   }
 }
+#bearingPlot {
+  display: block;
+  width: 100%;
+  margin: 12px 0 16px;
+  font: 13px monospace;
+  fill: var(--quiet);
+}
+#service .column {
+  align-content: start;
+}
+#service #bearing {
+  margin-left: 8px;
+  width: auto;
+}
+.trace-key {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.trace-key span {
+  font-weight: 600;
+  color: #007c71;
+  margin-right: 12px;
+}
+.trace-key span + span {
+  color: #965327;
+}

@@ -29,7 +29,7 @@ def extensions():
         notes=cards(),
         reports={
             k: json.loads((ROOT / "reports" / f"{k}.json").read_text())
-            for k in ("hydraulics", "life")
+            for k in ("hydraulics", "life", "bearings")
         },
     )
 

@@ -624,7 +624,78 @@ function showPump() {
   plotPump("flow", null, p.flow_lps);
   plotPump("heatmap", s);
 }
+function plotBearing() {
+  const b = config.reports.bearings,
+    row = b.folds[$("bearing").selectedIndex],
+    points = row.rms_trace;
+  const xmax = points.at(-1)[0],
+    ymax = Math.max(...points.flatMap((p) => p.slice(1))) || 1;
+  const plot = $("bearingPlot");
+  plot.replaceChildren();
+  function add(tag, attrs, txt = "") {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, v] of Object.entries(attrs)) e.setAttribute(key, v);
+    e.textContent = txt;
+    plot.append(e);
+  }
+  for (let i = 0; i <= 4; i++) {
+    const y = 132 - 29 * i;
+    add("line", { x1: 54, x2: 476, y1: y, y2: y, stroke: "#dbe5ee" });
+    add(
+      "text",
+      { x: 47, y: y + 4, "text-anchor": "end" },
+      fmt((ymax * i) / 4, 2),
+    );
+  }
+  for (const [x, anchor, t] of [
+    [54, "start", 0],
+    [265, "middle", Math.round(xmax / 2)],
+    [476, "end", xmax],
+  ])
+    add("text", { x, y: 154, "text-anchor": anchor }, t + " min");
+  for (const [k, color] of [
+    [1, "#007c71"],
+    [2, "#965327"],
+  ])
+    add("polyline", {
+      fill: "none",
+      stroke: color,
+      "stroke-width": 2.2,
+      points: points
+        .map((p) =>
+          [54 + (422 * p[0]) / xmax, 132 - (116 * p[k]) / ymax].join(","),
+        )
+        .join(" "),
+    });
+  $("bearingStats").innerHTML =
+    line(
+      "Operating condition",
+      row.condition.replace("Hz", " Hz · ").replace("kN", " kN"),
+    ) +
+    line("Snapshots scored", fmt(row.snapshots - 6)) +
+    line("Model error", fmt(row.mae_minutes, 1) + " min") +
+    line("Matched baseline error", fmt(row.baseline_minutes, 1) + " min");
+  const wins = b.folds.filter((x) => x.mae_minutes < x.baseline_minutes).length;
+  $("bearingSummary").textContent =
+    "Across " +
+    b.assets +
+    " bearings and " +
+    fmt(b.snapshots) +
+    " recordings, mean error was " +
+    fmt(b.asset_mean_mae_minutes, 1) +
+    " min versus " +
+    fmt(b.matched_median_mae_minutes, 1) +
+    " min for the baseline. The model won " +
+    wins +
+    " of " +
+    b.assets +
+    " comparisons. Traces show up to 100 snapshots per bearing from an external rig.";
+}
 function initViews() {
+  for (const row of config.reports.bearings.folds)
+    $("bearing").add(new Option(row.bearing, row.bearing));
+  $("bearing").onchange = plotBearing;
+  plotBearing();
   const { hydraulics: h, life: l } = config.reports;
   $("hydraulic").innerHTML =
     line("Cycles", fmt(h.cycles)) +
@@ -646,7 +717,11 @@ function initViews() {
     l.test_assets_fully_covered +
     " of " +
     l.test_assets +
-    " test histories were fully covered by the target 90% band. This experiment cannot estimate life for the connected motor.";
+    " test histories were fully covered by the target 90% band. The second simulation covered " +
+    l.independent_audit.test_assets_fully_covered +
+    " of " +
+    l.independent_audit.test_assets +
+    ". This experiment cannot estimate life for the connected motor.";
   const buttons = document.querySelectorAll("#views button");
   buttons.forEach(
     (b) =>
