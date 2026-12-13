@@ -1,0 +1,147 @@
+{
+  "source": "simulation",
+  "faults": [
+    "Screen conveyor jam"
+  ],
+  "mask": 16,
+  "policy_names": [
+    "Fixed rotation",
+    "Shift pumping off peak",
+    "Shift pumps and cutters off peak"
+  ],
+  "start": 480,
+  "duration": 300,
+  "options": [
+    {
+      "policy": 0,
+      "energy_kwh": 100.778,
+      "cost_inr": 767.68,
+      "starts": 32,
+      "runtime_min": [
+        592,
+        320,
+        549,
+        250
+      ],
+      "available_min": [
+        1440,
+        1440,
+        1440,
+        1440
+      ],
+      "intake_m3": 227.26,
+      "overflow_m3": 17.123,
+      "processed_m3": 214.067,
+      "good_m3": 212.996,
+      "backup_minutes": 0,
+      "availability": 0.5465277777777777,
+      "performance": 0.960011959040287,
+      "quality": 0.995,
+      "oee": 0.5220498366013071
+    },
+    {
+      "policy": 1,
+      "energy_kwh": 98.776,
+      "cost_inr": 724.18,
+      "starts": 27,
+      "runtime_min": [
+        560,
+        332,
+        523,
+        262
+      ],
+      "available_min": [
+        1440,
+        1440,
+        1440,
+        1440
+      ],
+      "intake_m3": 227.26,
+      "overflow_m3": 21.323,
+      "processed_m3": 210.333,
+      "good_m3": 209.282,
+      "backup_minutes": 0,
+      "availability": 0.5368055555555555,
+      "performance": 0.9603530933718895,
+      "quality": 0.995,
+      "oee": 0.5129452614379085
+    },
+    {
+      "policy": 2,
+      "energy_kwh": 98.776,
+      "cost_inr": 724.18,
+      "starts": 25,
+      "runtime_min": [
+        560,
+        332,
+        523,
+        262
+      ],
+      "available_min": [
+        1440,
+        1440,
+        1440,
+        1440
+      ],
+      "intake_m3": 227.26,
+      "overflow_m3": 21.323,
+      "processed_m3": 210.333,
+      "good_m3": 209.282,
+      "backup_minutes": 0,
+      "availability": 0.5368055555555555,
+      "performance": 0.9603530933718895,
+      "quality": 0.995,
+      "oee": 0.5129452614379085
+    }
+  ],
+  "best": {
+    "policy": 0,
+    "energy_kwh": 100.778,
+    "cost_inr": 767.68,
+    "starts": 32,
+    "runtime_min": [
+      592,
+      320,
+      549,
+      250
+    ],
+    "available_min": [
+      1440,
+      1440,
+      1440,
+      1440
+    ],
+    "intake_m3": 227.26,
+    "overflow_m3": 17.123,
+    "processed_m3": 214.067,
+    "good_m3": 212.996,
+    "backup_minutes": 0,
+    "availability": 0.5465277777777777,
+    "performance": 0.960011959040287,
+    "quality": 0.995,
+    "oee": 0.5220498366013071
+  },
+  "delta_inr": 0.0,
+  "cascade": [
+    {
+      "minute": 480,
+      "label": "Downstream output stops"
+    },
+    {
+      "minute": 494,
+      "label": "Screen backs up"
+    },
+    {
+      "minute": 557,
+      "label": "Buffer blocks pumps"
+    },
+    {
+      "minute": 675,
+      "label": "Wet well reaches upper switch"
+    },
+    {
+      "minute": 688,
+      "label": "Overflow"
+    }
+  ]
+}

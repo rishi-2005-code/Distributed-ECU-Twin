@@ -14,6 +14,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 ROLES = (
+    "line_hil",
     "wireless",
     "recorder",
     "controller",

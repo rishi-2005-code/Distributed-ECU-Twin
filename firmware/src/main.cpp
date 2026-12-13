@@ -1,4 +1,6 @@
-#if defined(BENCH_RECORDER)
+#if defined(LINE_HIL)
+#include "line_node.hpp"
+#elif defined(BENCH_RECORDER)
 #include "recorder.hpp"
 #else
 // Classic ESP32-WROOM-32. Compile exactly one role per board.
