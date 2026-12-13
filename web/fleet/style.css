@@ -122,6 +122,9 @@ nav button,
   border-radius: 0;
   border-bottom: 3px solid transparent;
 }
+nav button {
+  flex: 0 0 auto;
+}
 nav button[aria-selected="true"] {
   border-color: var(--teal);
   color: var(--teal);
@@ -512,19 +515,42 @@ footer {
   .key {
     gap: 9px;
   }
-  nav {
-    gap: 18px;
-  }
+
   .headline {
     margin: 16px 0;
   }
   canvas {
     height: 300px;
   }
-  nav button {
-    font-size: 13px;
-  }
+
   #search {
     max-width: 100%;
+  }
+}
+@media (max-width: 740px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    padding: 10px 0;
+    overflow: visible;
+  }
+  nav button {
+    grid-column: span 2;
+    white-space: normal;
+    padding: 5px 3px;
+    font-size: 13px;
+    min-height: 44px;
+    height: 100%;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+  }
+  nav button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
+  nav button[aria-selected="true"] {
+    color: white;
+    background: var(--teal);
   }
 }

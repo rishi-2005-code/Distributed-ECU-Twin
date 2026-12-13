@@ -22,6 +22,11 @@ def check(browser, host, offline):
             expect(page.locator("#list tbody tr")).to_have_count(1)
             page.fill("#search", "")
         else:
+            for width in (320, 390, 720, 390):
+                page.set_viewport_size(dict(width=width, height=1024))
+                assert page.locator("nav button").evaluate_all(
+                    "buttons => buttons.every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth)"
+                ), width
             page.screenshot(path="build/operations-mobile.png")
         for tab in ("overview", "stock", "pilot", "lab", "work"):
             page.click('[data-tab="' + tab + '"]')
