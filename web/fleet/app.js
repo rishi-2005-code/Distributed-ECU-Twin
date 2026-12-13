@@ -112,7 +112,13 @@ async function api(op, params = {}) {
   return v;
 }
 function showLogin() {
+  ++epoch;
   token = "";
+  data = asset = null;
+  role = "viewer";
+  $("body").innerHTML = "";
+  $("dialog").close();
+  scene?.close();
   $("workspace").hidden = true;
   $("login").hidden = false;
   $("signout").hidden = true;
@@ -146,7 +152,7 @@ function passport(a) {
  <h2>${E(a.id)} · ${E(a.name)}</h2><p>${E(a.site)} / ${E(a.line)} · ${date(a.last)}</p>
  ${a.stale ? '<div class="tip">Data expired. Last readings shown for history.</div>' : c ? `<div class="tip"><strong>${E(y.fault || "Possible " + c.label)}</strong><br>${E(c.note)} · ${E(y.fault ? "Verify sensor before diagnosis" : "Ranked evidence, requires inspection")}</div>` : ""}
  ${chart(a.observations)}${lines({ Speed: fmt(x.rpm) + " rpm", "Case temperature": fmt(x.temp_c) + " °C", "Input power": fmt(x.kw, 5) + " kW", "Operating age": fmt(x.hours) + " h", "Potential loss per outage": cash(a.loss) })}
- <div class="actions">${btn("twin", "Investigate", a.id, "primary")}${btn("work", "Work orders", a.id)}${btn("history", "History & QR")}</div>
+ <div class="actions">${btn("twin", "Investigate", a.id, "primary")}${btn("work", "Work orders", a.id)}${btn("history", "History & QR")}${edit() && !demo ? btn("ingest", "Log reading") : ""}</div>
  <details id="history" class="details"><summary>Asset history &amp; QR code</summary>
  <img class="qr" alt="Asset passport QR" src="${offline ? offline.tags[a.id] : "tag?id=" + encodeURIComponent(a.id)}">
  <p>${E(a.serial)} · Installed ${E(a.installed)}</p><p>${E(a.family)} · ${E(a.kind)}</p>
@@ -263,6 +269,9 @@ function work() {
  }</div>`;
 }
 function stock(queue) {
+  queue = queue.filter(
+    (r) => !site || assets.some((a) => a.id === JSON.parse(r.payload).asset),
+  );
   const stock = data.inventory.filter((z) => !site || z.site === site);
   $("body").innerHTML =
     `<section class="box"><div class="row"><h2>Spare parts</h2>${edit() ? btn("restock", "Receive stock") : ""}</div><p>Demand forecast uses 90-day usage, supplier lead time, reserve quantity and open shortages.</p>
@@ -295,19 +304,15 @@ function stock(queue) {
  <section class="box"><h2>Enterprise outbox</h2><p>Prepare an order from Scheduled jobs. Delivery requires a separate authorised host action. Ambiguous responses stay unconfirmed.</p>
  ${table(
    ["Delivery", "Job", "Provider", "State", "External reference"],
-   queue
-     .filter(
-       (r) => !site || assets.some((a) => a.id === JSON.parse(r.payload).asset),
-     )
-     .map((r) =>
-       cells([
-         r.id,
-         btn("job", "#" + r.job, r.job, "text"),
-         E(r.provider),
-         badge(r.state),
-         E(r.reference),
-       ]),
-     ),
+   queue.map((r) =>
+     cells([
+       r.id,
+       btn("job", "#" + r.job, r.job, "text"),
+       E(r.provider),
+       badge(r.state),
+       E(r.reference),
+     ]),
+   ),
  )}
  ${queue
    .slice(0, 5)
@@ -339,8 +344,8 @@ function lab() {
  <p>Evidence weights rank possible explanations. They are not probabilities.</p>
  <h3>Failure risk by operating time</h3>
  ${table(["24 hours", "7 days", "30 days", "90 days"], [cells([24, 168, 720, 2160].map((h) => pct(asset.risk[h])))])}
- <p>Conditional survival for this family at ${fmt(x.hours)} hours. Dashes indicate insufficient observations.</p>
- ${lines({ "720-hour cost exposure": cash(asset.exposure), "Observed cost": cash(z.rupees), "Energy per unit": fmt(z.kwh_per_unit, 4) + " kWh", "Pump intensity": fmt(z.kwh_m3, 4) + " kWh/m³", "Wire to water": fmt(z.wire_to_water_pct) + "%", "Above target": cash(z.excess_inr), "Idle energy": fmt(z.idle_kwh, 3) + " kWh", "Interval peak": fmt(z.peak_kw, 4) + " kW", "Reactive power": fmt(x.kvar, 2) + " kVAr", "Power factor": fmt(x.pf, 3), "Mean phase voltage": fmt(x.volts, 2) + " V", "Apparent power": fmt(x.kva, 3) + " kVA", "Voltage THD": fmt(x.voltage_thd_pct, 2) + "%", "Current THD": fmt(x.thd_pct, 2) + "%", "Voltage imbalance": fmt(x.voltage_imbalance_pct, 2) + "%", "Current imbalance": fmt(x.imbalance_pct, 2) + "%" })}
+ <p>Conditional survival for this family at ${fmt(x.hours)} hours. These are operating days at 24 hours per day. Dashes indicate missing or insufficient evidence.</p>
+ ${lines({ "Comparable histories at risk": fmt(asset.risk_population, 0), "Median remaining operating hours": fmt(asset.median_remaining_h), "720-hour cost exposure": cash(asset.exposure), "Observed cost": cash(z.rupees), "Energy per unit": fmt(z.kwh_per_unit, 4) + " kWh", "Pump intensity": fmt(z.kwh_m3, 4) + " kWh/m³", "Wire to water": fmt(z.wire_to_water_pct) + "%", "Above target": cash(z.excess_inr), "Idle energy": fmt(z.idle_kwh, 3) + " kWh", "Interval peak": fmt(z.peak_kw, 4) + " kW", "Reactive power": fmt(x.kvar, 2) + " kVAr", "Power factor": fmt(x.pf, 3), "Mean phase voltage": fmt(x.volts, 2) + " V", "Apparent power": fmt(x.kva, 3) + " kVA", "Voltage THD": fmt(x.voltage_thd_pct, 2) + "%", "Current THD": fmt(x.thd_pct, 2) + "%", "Voltage imbalance": fmt(x.voltage_imbalance_pct, 2) + "%", "Current imbalance": fmt(x.imbalance_pct, 2) + "%" })}
  </section><section class="box"><div class="row"><h2>Baseline history</h2>${edit() ? btn("propose", "Fit candidate") : ""}</div><p>Check the measured operating point and healthy examples before accepting any change.</p>
  ${asset.models.map((m) => `<div class="row details">#${m.id} · ${E(m.source)} · ${JSON.parse(m.model).n} samples ${badge(m.state)} ${m.state !== "active" && edit() ? btn("confirm", m.state === "archived" ? "Restore" : "Activate", m.id) : ""}</div>`).join("")}
  </section></div>
@@ -455,7 +460,7 @@ function pilot(v, devices, audit) {
   $("body").innerHTML =
     `<div class="grid two"><section class="box"><h2>Pilot scorecard · all sites</h2>
  <p>Last ${v.window_days} days. Review findings and supply independent missed-event and cost data.</p>
- ${lines({ "Assets with expected cadence": v.assets_with_cadence, "Valid interval coverage": fmt(v.valid_coverage_pct, 2) + "%", "Reviewed findings": v.reviewed, "Unreviewed findings": v.unreviewed, "False reports / asset-month": fmt(v.false_per_asset_month, 2), "Detection recall": pct(v.recall), "Verified return": fmt(v.roi_pct) + "%" })}
+ ${lines({ "Assets with expected cadence": v.assets_with_cadence, "Valid interval coverage": fmt(v.valid_coverage_pct, 2) + "%", "Reviewed findings": v.reviewed, "Unreviewed findings": v.unreviewed, "Verified recoveries": v.recovered, "Failed recovery checks": v.repeat_checks, "False reports / asset-month": fmt(v.false_per_asset_month, 2), "Detection recall": pct(v.recall), "Verified return": fmt(v.roi_pct) + "%" })}
  ${offline ? "" : `<form id="roi">${field("days", "Evaluation days", "number", 30)}${field("missed", "Confirmed missed events", "number")}${field("verified_benefit_inr", "Verified benefit (₹)", "number")}${field("total_cost_inr", "Total cost (₹)", "number")}<button>Evaluate</button></form>`}
  <p>Inputs are temporary. ROI excludes unverified avoided losses.</p></section>
  ${
@@ -637,6 +642,40 @@ function action(op, id) {
         (p) => api("schedule", p),
       );
       break;
+    case "ingest":
+      form(
+        "Record measured interval",
+        field(
+          "t",
+          "Interval end (UTC epoch seconds)",
+          "number",
+          Math.floor(Date.now() / 1000),
+        ) +
+          '<div class="fields">' +
+          [
+            ["seconds", "Duration (s)"],
+            ["rpm", "Speed (rpm)"],
+            ["temp_c", "Case (°C)"],
+            ["vibration_mg", "Vibration RMS (mg)"],
+            ["amps", "Current (A)"],
+            ["kw", "Input (kW)"],
+            ["flags", "Fault mask"],
+            ["hours", "Total running hours"],
+            ["ambient_c", "Ambient (°C)"],
+            ["load_pct", "Load (%)"],
+            ["flow_m3h", "Flow (m³/h)"],
+            ["head_m", "Head (m)"],
+          ]
+            .map(([k, l], i) => {
+              const entry = field(k, l, "number", k === "flags" ? 0 : "");
+              return i < 7 ? entry : entry.replace("required", "");
+            })
+            .join("") +
+          "</div><p>Use a non-overlapping interval. Leave unknown optional fields blank.</p>",
+        "Record",
+        ({ t, ...reading }) => api("ingest", { asset: selected, t, reading }),
+      );
+      break;
     case "inspect":
       form(
         "Inspection outcome",
@@ -764,6 +803,8 @@ $("add").onclick = () =>
       '<div class="fields">' +
       [
         ["tariff", "₹ per kWh"],
+        ["target_kwh_m3", "Target kWh/m³"],
+        ["criticality", "Criticality (1–5)"],
         ["carbon", "kg CO₂e per kWh"],
         ["expected_seconds", "Cadence (s)"],
         ["repair_inr", "Repair cost (₹)"],

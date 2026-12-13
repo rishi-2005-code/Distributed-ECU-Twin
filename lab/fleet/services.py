@@ -142,7 +142,11 @@ def ask(s, p):
             if not a["stale"]
             and a["condition"]["state"] in ("Inspect", "Urgent", "Check sensor")
         ],
-        key=lambda a: a["condition"]["score"] or 0,
+        key=lambda a: (
+            a["condition"]["score"] or 0,
+            -a.get("criticality", 1),
+            -(a["exposure"] or 0),
+        ),
     )
     jobs = [j for j in data["jobs"] if not key or j["asset"] == key]
     a = selected[0] if key else (critical or assets)[0]
@@ -240,8 +244,9 @@ def pilot(s, p):
     missed = p.get("missed")
     if missed is not None and (type(missed) is not int or missed < 0):
         raise ValueError("Supply verified missed episodes")
-    reviewed = [j for j in jobs if start <= j["created"] <= end and "confirmed" in j]
-    hits = sum(j["confirmed"] for j in reviewed)
+    episodes = [j for j in jobs if start <= j["created"] <= end]
+    reviewed = [j for j in episodes if "confirmed" in j or j.get("fault_confirmed")]
+    hits = sum(j.get("fault_confirmed") or j["confirmed"] for j in reviewed)
     total = 0
     tracked = 0
     for asset in a["assets"]:
@@ -265,8 +270,12 @@ def pilot(s, p):
         valid_coverage_pct=round(100 * total / tracked, 3) if tracked else None,
         assets_with_cadence=tracked,
         reviewed=len(reviewed),
-        unreviewed=sum(
-            start <= j["created"] <= end and "confirmed" not in j for j in jobs
+        unreviewed=len(episodes) - len(reviewed),
+        recovered=sum(j["status"] == "Closed" for j in episodes),
+        repeat_checks=sum(
+            h["action"] == "verify" and h["status"] == "Review"
+            for j in episodes
+            for h in j["history"]
         ),
         false_per_asset_month=round((len(reviewed) - hits) * 30 / n / span, 4)
         if n and reviewed
@@ -342,9 +351,12 @@ def service(s, op, p, actor):
         first = s.recent(key, 120)[0]["x"].copy()
         first.pop("rise_c")
         first["seconds"] = 1
-        first["hours"] = job["before"]["hours"] + 1
+        first["hours"] = s.recent(key, 1)[0]["x"].get(
+            "hours", job["before"].get("hours", 0)
+        )
         t = max(int(time.time()), s.recent(key, 1)[0]["t"])
         for i in range(3):
+            first["hours"] += 1 / 3600
             s.add(key, t + i + 1, first, "synthetic recovery")
         return {"samples": 3}
     raise ValueError("Unknown operation")

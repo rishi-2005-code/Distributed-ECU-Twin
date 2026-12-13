@@ -75,3 +75,73 @@ def check(browser, host, offline):
     p.close()
     assert not errors, errors
     print("Fleet UI and offline snapshot passed", flush=True)
+    site_check(browser)
+
+
+def site_check(browser):
+    """Open a fresh operator database. Credentials exist only during this test."""
+    import json
+    import os
+    import secrets
+    import subprocess
+    import sys
+    import tempfile
+    import time
+
+    import pyotp
+
+    with tempfile.TemporaryDirectory() as folder:
+        cli = [sys.executable, "-m", "lab", "fleet", "--db", folder + "/ui.db"]
+        password = secrets.token_hex(15)
+        seed = json.loads(
+            subprocess.check_output(
+                [*cli, "user", "alex", "engineer"],
+                env={**os.environ, "FLEET_PASSWORD": password},
+            )
+        )["totp_seed"]
+        server = subprocess.Popen(
+            [*cli, "serve", "--port", "18780"], stdout=subprocess.PIPE, text=True
+        )
+        page = browser.new_page()
+        try:
+            assert "Fleet ready" in server.stdout.readline()
+            page.goto("http://127.0.0.1:18780/fleet/")
+            page.fill('#login [name="user"]', "alex")
+            page.fill('#login [name="password"]', password)
+            if time.time() % 30 > 26:
+                time.sleep(4)
+            page.fill('#login [name="otp"]', pyotp.TOTP(seed).now())
+            page.click("#login button")
+            expect(page.locator("#body")).to_contain_text("No assets registered")
+
+            def submit(**fields):
+                for k, v in fields.items():
+                    page.fill('#edit [name="' + k + '"]', str(v))
+                page.click("#submit")
+                expect(page.locator("#dialog")).not_to_be_visible()
+
+            page.click("#add")
+            submit(
+                id="PU1",
+                name="Cooling pump",
+                site="West",
+                family="R",
+                line="West-1",
+                serial="A001",
+                installed="2025-04-01",
+            )
+            expect(page.locator("#passport")).to_contain_text("Offline")
+            page.click('[data-do="ingest"]')
+            submit(seconds=30, temp_c=46, rpm=1460, amps=3.6, kw=1.9, vibration_mg=9.2)
+            expect(page.locator("#passport")).to_contain_text("Learning")
+            page.click("#signout")
+            expect(page.locator("#login")).to_be_visible()
+            expect(page.locator("#body")).to_be_empty()
+            print(
+                "Operator login, fresh site and measured interval form passed",
+                flush=True,
+            )
+        finally:
+            page.close()
+            server.terminate()
+            server.wait(timeout=10)

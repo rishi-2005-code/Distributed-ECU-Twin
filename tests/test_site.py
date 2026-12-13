@@ -123,8 +123,9 @@ class Site(unittest.TestCase):
     def test_credentials(self):
         password = "local testing only"
         seed = security.enroll(self.s, "tester", "viewer", password)
-        code = pyotp.TOTP(seed).now()
-        res = security.login(self.s, "tester", password, code)
+        code = pyotp.TOTP(seed).at(self.t)
+        with patch("lab.fleet.security.time.time", return_value=self.t):
+            res = security.login(self.s, "tester", password, code)
         self.assertEqual(security.identify(self.s, res["token"]), ("tester", "viewer"))
         with self.assertRaises(PermissionError):
             security.login(self.s, "tester", password, code)

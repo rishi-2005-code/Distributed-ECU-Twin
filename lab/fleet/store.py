@@ -184,7 +184,14 @@ class Store:
             "expected_seconds",
         ):
             if p.get(key) is not None:
-                info[key] = ai.number(p[key])
+                if key == "expected_seconds":
+                    info[key] = ai.number(p[key], 1, 86400)
+                elif key == "outage_h":
+                    info[key] = ai.number(p[key], 0, 8760)
+                elif key == "criticality":
+                    info[key] = ai.number(p[key], 1, 5)
+                else:
+                    info[key] = ai.number(p[key])
         self.sql("INSERT INTO assets VALUES(?,?)", (info["id"], dump(info)))
         return info
 
@@ -210,7 +217,7 @@ class Store:
             (key, band),
             False,
         )
-        return json.loads(m["model"]) if m else None
+        return dict(**json.loads(m["model"]), version=m["id"]) if m else None
 
     def propose(self, key, source="local", model=None):
         a = self.asset(key)
@@ -267,12 +274,39 @@ class Store:
         if reason:
             x["flags"] = x["flags"] or 256
         band = ai.mode(x)
-        result = ai.diagnosis(x, self.model(key, band), reason)
+        baseline = self.model(key, band)
+        result = ai.diagnosis(x, baseline, reason)
+        result["version"] = baseline["version"] if baseline else None
         result["mode"] = band
         self.sql(
             "INSERT INTO samples VALUES(?,?,?,?,?,?)",
             (key, t, source, dump(x), dump(result), uid),
         )
+        if (
+            not self.demo
+            and result["state"] in ("Learning", "Normal")
+            and not self.one(
+                "SELECT 1 FROM models WHERE asset=? AND band=? AND state='candidate'",
+                (key, band),
+                False,
+            )
+        ):
+            # Only prepare a candidate. An engineer must review and activate it.
+            size = 6 if result["state"] == "Learning" else 30
+            group = self.recent(key, size)
+            if len(group) == size and all(
+                r["result"]["mode"] == band
+                and r["result"]["state"] == result["state"]
+                and r["result"].get("version") == result["version"]
+                for r in group
+            ):
+                candidate = self.propose(key, model=ai.fit([r["x"] for r in group]))
+                self.log(
+                    "analytics",
+                    "candidate",
+                    key,
+                    {"id": candidate["id"], "count": size},
+                )
         # A single bad channel pauses inference immediately. Require two consistent anomaly windows.
         sustained = (
             prev
@@ -363,8 +397,19 @@ class Store:
             tech = code(p["tech"])
             if not job.get("confirmed"):
                 raise ValueError("Confirm findings before approval")
+            if not self.demo and not self.one(
+                "SELECT name FROM users WHERE name=? AND role IN ('technician','engineer','admin')",
+                (tech,),
+                False,
+            ):
+                raise ValueError(
+                    "Choose an enrolled technician, engineer or administrator"
+                )
             job.update(
-                approved_by=actor, tech=tech, **self.plan(key, p.get("start"), tech)
+                approved_by=actor,
+                fault_confirmed=True,
+                tech=tech,
+                **self.plan(key, p.get("start"), tech),
             )
             job["part"] = code(p.get("part", job["part"]))
             job["needs_part"] = p.get("needs_part", True)
@@ -401,7 +446,7 @@ class Store:
             )
             status = "Closed" if good else "Review"
             if not good:
-                job["confirmed"] = False
+                job.pop("confirmed", None)
         else:
             raise ValueError("Invalid maintenance transition")
         if status == "Awaiting parts":
@@ -411,7 +456,10 @@ class Store:
             ).rowcount
             if changed:
                 status = "Scheduled"
-            if status == "Scheduled" and job["scheduled"] < time.time():
+            if status == "Scheduled" and (
+                op == "reserve" or job["scheduled"] < time.time()
+            ):
+                # An unreserved slot may have been filled while waiting for stock.
                 job.update(self.plan(key, tech=job["tech"]))
         job["history"].append(
             dict(
@@ -484,11 +532,9 @@ class Store:
         cohort = self.sql(
             "SELECT hours,failed FROM histories WHERE family=?", (a["family"],)
         )
-        risk = (
-            ai.survival(list(cohort), x.get("hours"))
-            if not (x.get("flags") or stale)
-            else ai.survival([], None)
-        )
+        histories = list(cohort)
+        age = None if stale or x.get("flags") else x.get("hours")
+        risk = ai.survival(histories, age)
         loss = (
             a["downtime_inr_h"] * a["outage_h"] + a["repair_inr"]
             if {"downtime_inr_h", "outage_h", "repair_inr"} <= a.keys()
@@ -508,6 +554,10 @@ class Store:
             last=ts,
             stale=stale,
             risk=risk,
+            risk_population=sum(h > age for h, _ in histories)
+            if age is not None
+            else None,
+            median_remaining_h=ai.median_remaining(histories, age),
             loss=loss,
             exposure=round(loss * risk["720"], 2)
             if loss is not None and risk["720"] is not None

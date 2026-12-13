@@ -102,6 +102,12 @@ def mode(x):
 def quality(x, previous):
     if x["flags"]:
         return "Device fault mask " + str(x["flags"])
+    if (
+        "kva" in x
+        and "pf" in x
+        and abs(x["kw"] - x["kva"] * x["pf"]) > max(0.001, 0.03 * x["kva"])
+    ):
+        return "Check power factor and channel timing"
     if x["kw"] > 0 and x["amps"] == 0:
         return "Power without current"
     if x["rpm"] > 30 and x["vibration_mg"] == 0:
@@ -236,6 +242,26 @@ def survival(cohort, age):
         if at_risk >= 5 or s == 0:
             result[str(h)] = round(1 - s, 5)
     return result
+
+
+def median_remaining(cohort, age):
+    """Median time to a recorded failure, conditional on surviving to this age."""
+    if age is None:
+        return None
+    exits = Counter(t for t, _ in cohort if t > age)
+    events = Counter(t for t, b in cohort if b and t > age)
+    n = sum(exits.values())
+    if n < 10:
+        return None
+    prob = 1.0
+    for t in sorted(exits):
+        if n < 5:
+            break
+        prob *= 1 - events[t] / n
+        if prob <= 0.5 + 1e-12:
+            return round(t - age, 2)
+        n -= exits[t]
+    return None
 
 
 def energy(rows, asset):
