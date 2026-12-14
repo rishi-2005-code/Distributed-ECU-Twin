@@ -4,7 +4,7 @@ INCLUDE = -Ifirmware/include
 HEADERS = $(wildcard firmware/include/*.hpp)
 PYTHON ?= python3
 .PHONY: all test train demo report firmware clean
-all: build/line_loop build/current_net build/line build/rtu_test build/recorder_test build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
+all: build/neuro build/line_loop build/current_net build/line build/rtu_test build/recorder_test build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
 build/%: firmware/native/%.cpp $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $(INCLUDE) $< -o $@
@@ -65,3 +65,5 @@ bench-cad:
 build/line_loop: tests/line_loop.cpp tests/stubs/Arduino.h firmware/src/main.cpp firmware/src/line_node.hpp $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $(INCLUDE) -Itests/stubs $< -o $@
+
+build/line build/neuro: firmware/native/line_model.hpp
