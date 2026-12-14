@@ -169,6 +169,45 @@ def ask(s, p):
                     text=j["inspection"] + " " + j.get("repair", ""),
                 )
             )
+    passport = s.summary(a["id"], True)
+    recent = passport["observations"][-6:]
+    if recent and not a["stale"]:
+        first = recent[0]["x"]
+        last = recent[-1]["x"]
+        evidence_text = (
+            f"Vibration moved from {first['vibration_mg']:.2f} to {last['vibration_mg']:.2f} mg. "
+            f"Case temperature moved from {first['temp_c']:.1f} to {last['temp_c']:.1f} °C. "
+            f"Input power moved from {first['kw']:.3f} to {last['kw']:.3f} kW."
+        )
+        snippets.append(
+            dict(id="T1", title="Sensor trend · " + a["id"], text=evidence_text)
+        )
+    for r in passport["evidence"][:4]:
+        m = r["metrics"]
+        snippets.append(
+            dict(
+                id="E" + str(r["t"]) + r["kind"],
+                title=r["kind"] + " inspection",
+                text=m["label"]
+                + (". Review indicated." if m["review"] else ". No change flagged."),
+            )
+        )
+    verified = [
+        j
+        for j in data["jobs"]
+        if j.get("verification", {}).get("passed")
+        and j.get("repair")
+        and j["asset"] != a["id"]
+        and any(b["id"] == j["asset"] and b["family"] == a["family"] for b in assets)
+    ]
+    for j in verified[:20]:
+        snippets.append(
+            dict(
+                id="P" + str(j["id"]),
+                title="Verified peer repair · " + j["asset"],
+                text=j["cause"] + ". " + j["repair"][:350],
+            )
+        )
     causes = a["condition"]["causes"]
     current = causes[0]["note"] if causes and not a["stale"] else None
     vec = TfidfVectorizer(stop_words="english")
@@ -228,6 +267,31 @@ def ask(s, p):
             stale=a["stale"],
         ),
     )
+    if (
+        re.search(r"why|evidence|explain|trend|similar", q, re.I)
+        and recent
+        and not a["stale"]
+    ):
+        top = causes[0]["label"] if causes else "No ranked cause"
+        matched = [j for j in verified if j["cause"] == top]
+        extra = [
+            c
+            for c in snippets
+            if c["id"] == "T1"
+            or c["id"].startswith("E")
+            or (matched and c["id"] == "P" + str(matched[0]["id"]))
+        ]
+        result["references"] = list({c["id"]: c for c in [*refs[:2], *extra]}.values())
+        result["answer"] = (
+            f"{a['id']} · {top}. "
+            + evidence_text
+            + f" {len(matched)} matching verified peer repairs. Compare loads and check the inspection evidence."
+        )
+        result["evidence"].update(
+            reading=a["reading"],
+            basis=a["risk_basis"],
+            recent_job_ids=[j["id"] for j in jobs if j["asset"] == a["id"]][:5],
+        )
     if os.getenv("FLEET_OLLAMA") and not a["stale"] and a["reading"]:
         try:
             result = summarize(result, os.environ["FLEET_OLLAMA"])

@@ -1,0 +1,224 @@
+{
+  "source": "Synthetic, advisory only",
+  "config": {
+    "mask": 16,
+    "start": 480,
+    "duration": 300,
+    "inflow": 9.4,
+    "policy": 0,
+    "spread": 0.1,
+    "pv": 8,
+    "capacity": 16,
+    "dc": "drag",
+    "repair": 15000,
+    "replacement": 82000,
+    "loss_hour": 7200,
+    "seed": 0
+  },
+  "risk": {
+    "asof": 488,
+    "previous": null,
+    "volumes": [
+      2.20924609392,
+      1.16666666667,
+      2.13333333333
+    ],
+    "nominal": 688,
+    "low": 674,
+    "median": 688,
+    "high": 703,
+    "spill_count": 41,
+    "trials": 41,
+    "last_clear": 685,
+    "first_failed": 686,
+    "windows": 1,
+    "minutes_left": 200
+  },
+  "diagnosis": {
+    "hypotheses": [
+      {
+        "cause": "Conveyor jam",
+        "score": 1.0
+      },
+      {
+        "cause": "Normal flow",
+        "score": 0.0
+      },
+      {
+        "cause": "Pumping loss",
+        "score": 0.0
+      }
+    ],
+    "stage_scores": {
+      "Wet well": 6e-05,
+      "Buffer": 0.25759,
+      "Screen": 0.96205,
+      "Outlet": 0.8776
+    },
+    "ambiguous": false,
+    "minute_count": 16,
+    "outside_training": false
+  },
+  "strategies": [
+    {
+      "name": "Fixed rotation",
+      "energy": 100.778,
+      "cost": 767.68,
+      "starts": 32,
+      "spill": 17.1226,
+      "accepted": 212.9963,
+      "peak_blocks": [
+        32,
+        0,
+        0
+      ],
+      "eligible": true
+    },
+    {
+      "name": "Shift pumping off peak",
+      "energy": 98.776,
+      "cost": 724.18,
+      "starts": 27,
+      "spill": 21.3226,
+      "accepted": 209.2817,
+      "peak_blocks": [
+        0,
+        32,
+        0
+      ],
+      "eligible": false
+    },
+    {
+      "name": "Shift pumps and cutters off peak",
+      "energy": 98.776,
+      "cost": 724.18,
+      "starts": 25,
+      "spill": 21.3226,
+      "accepted": 209.2817,
+      "peak_blocks": [
+        0,
+        0,
+        32
+      ],
+      "eligible": false
+    },
+    {
+      "name": "Q-learning",
+      "energy": 100.483,
+      "cost": 746.76,
+      "starts": 24,
+      "spill": 21.3226,
+      "accepted": 212.4657,
+      "peak_blocks": [
+        8,
+        9,
+        15
+      ],
+      "eligible": false
+    },
+    {
+      "name": "Predictive control",
+      "energy": 102.845,
+      "cost": 772.32,
+      "starts": 31,
+      "spill": 15.7226,
+      "accepted": 218.0377,
+      "peak_blocks": [
+        24,
+        8,
+        0
+      ],
+      "eligible": true
+    }
+  ],
+  "energy": {
+    "load": 100.7777,
+    "solar": 61.1154,
+    "grid": 61.1272,
+    "curtailed": 22.5059,
+    "loss": 5.3591,
+    "charge": 8.5571,
+    "discharge": 13.8028,
+    "cost": 417.3733,
+    "baseline": 767.676,
+    "initial_kwh": 8.0,
+    "final_kwh": 1.6,
+    "capacity_kwh": 16,
+    "adjusted_cost": 457.79,
+    "balance_error": 1.0231815394945443e-12
+  },
+  "economics": [
+    {
+      "option": "Replace",
+      "capital": 82000,
+      "planned_outage": 43200,
+      "event_rate": 0.04,
+      "energy_factor": 0.81,
+      "energy": 951702.87,
+      "unplanned": 5845.33,
+      "present_cost": 1082748.19
+    },
+    {
+      "option": "Repair",
+      "capital": 15000,
+      "planned_outage": 21600,
+      "event_rate": 0.19,
+      "energy_factor": 0.94,
+      "energy": 1104445.3,
+      "unplanned": 27765.31,
+      "present_cost": 1168810.61
+    },
+    {
+      "option": "Defer",
+      "capital": 0,
+      "planned_outage": 0,
+      "event_rate": 0.65,
+      "energy_factor": 1,
+      "energy": 1174941.81,
+      "unplanned": 94986.57,
+      "present_cost": 1269928.38
+    }
+  ],
+  "motor": {
+    "excluded": 33,
+    "latest": {
+      "s": 23.99,
+      "ohm": 1.35521,
+      "friction": 0.000313556,
+      "network_ohm": 1.36214,
+      "network_friction": 0.000313583,
+      "half_width_95": [
+        0.0350658760737459,
+        5.586693004965297e-06
+      ]
+    },
+    "assumption": "Approximate posterior under fixed noise assumptions. Shadow estimates only."
+  },
+  "outcome": {
+    "policy": 0,
+    "energy_kwh": 100.778,
+    "cost_inr": 767.68,
+    "starts": 32,
+    "runtime_min": [
+      592,
+      320,
+      549,
+      250
+    ],
+    "available_min": [
+      1440,
+      1440,
+      1440,
+      1440
+    ],
+    "intake_m3": 227.26,
+    "overflow_m3": 17.123,
+    "processed_m3": 214.067,
+    "good_m3": 212.996,
+    "backup_minutes": 0,
+    "availability": 0.5465277777777777,
+    "performance": 0.960011959040287,
+    "quality": 0.995,
+    "oee": 0.5220498366013071
+  }
+}

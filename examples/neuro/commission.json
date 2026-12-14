@@ -1,0 +1,6 @@
+[
+  {"name": "Ordinary flow", "inputs": {"mask": 0}, "max_spill": 0, "min_accepted": 218},
+  {"name": "Three hour blockage", "inputs": {"mask": 16, "duration": 180}, "max_spill": 0, "min_accepted": 210},
+  {"name": "Loss of lead pump and cutter", "inputs": {"mask": 5}, "max_spill": 0, "min_accepted": 210},
+  {"name": "Prolonged jam", "inputs": {"mask": 16, "duration": 300}, "max_spill": 0, "min_accepted": 210}
+]

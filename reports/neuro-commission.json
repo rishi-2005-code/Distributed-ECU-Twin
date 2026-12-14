@@ -1,0 +1,143 @@
+{
+  "scope": "Simulation acceptance and isolated parser checks",
+  "passed": false,
+  "cases": [
+    {
+      "name": "Ordinary flow",
+      "inputs": {
+        "mask": 0
+      },
+      "max_spill": 0,
+      "min_accepted": 218,
+      "passed": true,
+      "observed_spill": 0.0,
+      "observed_accepted": 232.896
+    },
+    {
+      "name": "Three hour blockage",
+      "inputs": {
+        "mask": 16,
+        "duration": 180
+      },
+      "max_spill": 0,
+      "min_accepted": 210,
+      "passed": true,
+      "observed_spill": 0.0,
+      "observed_accepted": 231.57
+    },
+    {
+      "name": "Loss of lead pump and cutter",
+      "inputs": {
+        "mask": 5
+      },
+      "max_spill": 0,
+      "min_accepted": 210,
+      "passed": true,
+      "observed_spill": 0.0,
+      "observed_accepted": 232.896
+    },
+    {
+      "name": "Prolonged jam",
+      "inputs": {
+        "mask": 16,
+        "duration": 300
+      },
+      "max_spill": 0,
+      "min_accepted": 210,
+      "passed": false,
+      "observed_spill": 17.123,
+      "observed_accepted": 212.996
+    }
+  ],
+  "firmware": {
+    "source": "host firmware loop",
+    "seed": 31,
+    "edge_cases": 512,
+    "frames": 545,
+    "passed": true,
+    "mismatch_count": 0,
+    "first_failure": null,
+    "owners": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "transcript": "0b8922a08e93b3f45c0211d639321c867196f5079023a418aadbd6515cace07b",
+    "bus": {
+      "utilization": 0.04886875,
+      "deadline_overrun_us": 0,
+      "records": 90,
+      "findings": [
+        {
+          "index": 23,
+          "source": "primary",
+          "us": 90151,
+          "flags": [
+            "heartbeat gap",
+            "sequence discontinuity"
+          ]
+        },
+        {
+          "index": 51,
+          "source": "standby",
+          "us": 180302,
+          "flags": [
+            "configuration mismatch"
+          ]
+        },
+        {
+          "index": 69,
+          "source": "primary",
+          "us": 250151,
+          "flags": [
+            "heartbeat gap",
+            "sequence discontinuity"
+          ]
+        },
+        {
+          "index": 70,
+          "source": "standby",
+          "us": 250302,
+          "flags": [
+            "heartbeat gap",
+            "sequence discontinuity"
+          ]
+        }
+      ],
+      "counts": {
+        "heartbeat gap": 3,
+        "sequence discontinuity": 3,
+        "configuration mismatch": 1
+      }
+    }
+  }
+}

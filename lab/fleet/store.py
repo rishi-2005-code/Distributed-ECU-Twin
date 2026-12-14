@@ -85,6 +85,7 @@ READ = {
     "operations",
     "allocation",
     "plant",
+    "neuro",
 }
 ACCESS = {
     "viewer": READ,
@@ -661,6 +662,15 @@ class Store:
     def call(self, op, p=None, actor="operator", role="admin"):
         if role != "admin" and op not in ACCESS.get(role, set()):
             raise PermissionError("Insufficient role")
+        if op == "neuro":
+            # CPU-only simulation does not need to lock the site database.
+            from ..neuro.commission import commission
+            from ..neuro.study import study
+
+            try:
+                return dict(**study(**(p or {})), firmware=commission())
+            except TypeError as err:
+                raise ValueError("Check the NeuroTwin scenario fields") from err
         if op == "fleet" and not self.demo:
             self.tick()
         with self.lock, self.db:
