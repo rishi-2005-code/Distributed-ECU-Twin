@@ -10,8 +10,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements.txt "onnxruntime>=1.20,<2"
       - run: make test
+      - run: python -m lab neuro commission > build/commission.json && python -m lab neuro study > build/study.json
       - run: make campaign
       - run: ./build/endurance 8640000 > build/endurance.json
       - run: python tools/dbc.py && git diff --exit-code hardware/ecu.dbc
@@ -24,6 +25,12 @@ jobs:
           name: offline-demo-and-metrics
           path: |
             build/ECU-Demo.html
+            build/NeuroTwin.html
+            build/neuro.png
+            build/commission.json
+            build/study.json
+            reports/neuro-training.json
+            research/graph.onnx
             build/metrics
             build/pump.png
             build/operations.png
@@ -85,16 +92,59 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - run: make build/sim && ./build/sim healthy > build/nominal.csv
+      - run: |
+          make build/sim build/line
+          ./build/sim healthy > build/nominal.csv
+          ./build/line 16 480 300 9.4 0 0 > build/line.csv
       - uses: matlab-actions/setup-matlab@v2
         with:
           release: R2024b
           products: Simulink
       - uses: matlab-actions/run-command@v2
         with:
-          command: addpath('matlab'); check_ecu_twin('build/nominal.csv'); build_ecu_twin('build/nominal.csv');
+          command: addpath('matlab'); check_ecu_twin('build/nominal.csv'); build_ecu_twin('build/nominal.csv'); check_neuro('build/line.csv','reports/neuro-example.json');
       - uses: actions/upload-artifact@v4
         with:
           name: simulink-replay
-          path: build/DistributedECUReplay.slx
+          path: |
+            build/DistributedECUReplay.slx
+            build/NeuroStorageReplay.slx
           if-no-files-found: error
+
+  neuro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate Kubernetes resources
+        run: |
+          python -m pip install kubernetes-validate pyyaml
+          python - <<'PY'
+          import kubernetes_validate as k, yaml
+          for doc in yaml.safe_load_all(open("deployment/neuro.yaml")):
+              print(doc["kind"], k.validate(doc, desired_version="1.32.0", strict=True))
+          PY
+      - name: Start an isolated study worker
+        run: |
+          docker build -t neuro-study:local -f deployment/neuro.Dockerfile .
+          docker run -d --name study --read-only --network none neuro-study:local
+          trap 'docker rm -f study' EXIT
+          for n in $(seq 1 30); do
+            if docker exec study python -c 'import urllib.request as u; u.urlopen("http://127.0.0.1:8080/health")' 2>/dev/null; then break; fi
+            sleep 2
+          done
+          docker exec study python -c 'import json, urllib.request as u; request=u.Request("http://127.0.0.1:8080/study",data=b"{}",headers={"Content-Type":"application/json"}); assert json.load(u.urlopen(request))["risk"]["nominal"]==688' || { docker logs study; exit 1; }
+      - name: Verify stage topology in a disposable Neo4j instance
+        run: |
+          docker run -d --network none --name stages -e NEO4J_AUTH=none neo4j:5.26-community
+          trap 'docker rm -f stages' EXIT
+          for n in $(seq 1 30); do
+            if docker exec stages cypher-shell -a bolt://localhost:7687 'RETURN 1;' >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          docker exec -i stages cypher-shell -a bolt://localhost:7687 < examples/neuro/stages.cypher
+          docker exec -i stages cypher-shell -a bolt://localhost:7687 < examples/neuro/stages.cypher
+          docker exec stages cypher-shell -a bolt://localhost:7687 --format plain 'MATCH (:Stage)-[r]->(:Stage) RETURN count(r);' | grep -x 6
