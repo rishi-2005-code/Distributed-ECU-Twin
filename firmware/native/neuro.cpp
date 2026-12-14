@@ -158,6 +158,11 @@ int main(int argc, char** argv) {
           spread > .5)
         return 3;
       forecast(x, policy, asof, spread);
+    } else if (cmd == "sweep") {
+      for (int span = 1; span <= x.duration; ++span) {
+        auto r = run(x.mask, x.start, span, x.base, policy, x.seed, false);
+        std::cout << span << " " << r.first_spill << " " << r.spill << "\n";
+      }
     } else if (cmd == "compare")
       compare(x);
     else if (cmd == "window" && x.start >= 8 && x.start <= 1372)

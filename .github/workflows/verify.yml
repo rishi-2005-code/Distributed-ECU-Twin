@@ -30,6 +30,7 @@ jobs:
             build/commission.json
             build/study.json
             reports/neuro-training.json
+            reports/neuro-sweep.json
             research/graph.onnx
             build/metrics
             build/pump.png

@@ -159,3 +159,32 @@ def study(
         outcome=outcome,
         frames=history(data, start),
     )
+
+
+def sweep():
+    """Repeat the duration study without assuming spill is monotonic."""
+    comparisons = []
+    for inlet in (8, 9, 9.4, 10, 11, 12):
+        for i, policy in enumerate(line.POLICIES):
+            payload = f"16 480 360 {inlet} 0 {i}\n"
+            rows = [s.split() for s in graph.run("sweep", payload).splitlines()]
+            if len(rows) != 360:
+                raise ValueError("Incomplete duration replay")
+            spills = [int(d) for d, t, _ in rows if int(t) >= 0]
+            dry = [int(d) for d, t, _ in rows if int(t) < 0]
+            comparisons.append(
+                dict(
+                    inflow=inlet,
+                    policy=policy,
+                    shortest_spill_min=min(spills, default=None),
+                    longest_without_spill_min=max(dry, default=None),
+                    spilling_runs=len(spills),
+                    spill_180=round(float(rows[179][2]), 4),
+                    spill_300=round(float(rows[299][2]), 4),
+                )
+            )
+    return dict(
+        scope="Simulated 08:00 conveyor jam, 1 to 360 minutes",
+        runs=len(comparisons) * 360,
+        results=comparisons,
+    )

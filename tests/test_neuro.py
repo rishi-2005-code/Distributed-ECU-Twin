@@ -1,6 +1,9 @@
 import importlib.util
 import json
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -142,3 +145,38 @@ class Studies(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 aggregate(w, updates)
+
+    def test_capture(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "jam.csv"
+            trace = subprocess.check_output(
+                [line.BINARY, "16", "480", "300", "9.4", "0", "0"], text=True
+            )
+            path.write_text(trace)
+            result = graph.inspect_csv(path, 480)
+            self.assertEqual(result["hypotheses"][0]["cause"], "Conveyor jam")
+            self.assertEqual(
+                result["hypotheses"],
+                graph.inspect_csv(path, 480, candidate=graph.MODEL)["hypotheses"],
+            )
+            if importlib.util.find_spec("onnxruntime"):
+                result2 = graph.inspect_csv(path, 480, onnx=True)
+                self.assertEqual(
+                    result["hypotheses"][0]["cause"], result2["hypotheses"][0]["cause"]
+                )
+            path.write_text(trace.replace("\n481,", "\n489,"))
+            with self.assertRaisesRegex(ValueError, "Non-contiguous"):
+                graph.inspect_csv(path, 480)
+
+    def test_durations(self):
+        from lab.neuro.study import sweep
+
+        result = sweep()
+        self.assertEqual(result["runs"], 6480)
+        self.assertEqual(
+            [d["shortest_spill_min"] for d in result["results"][::3]],
+            [240, 213, 206, 201, 172, 166],
+        )
+        self.assertEqual(
+            result, json.loads((ROOT / "reports/neuro-sweep.json").read_text())
+        )

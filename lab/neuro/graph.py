@@ -113,7 +113,17 @@ def infer(matrix, model=None):
 
 
 def diagnose(frame):
-    p, f = infer(features(frame))
+    return rank(*infer(features(frame)))
+
+
+def rank(p, f):
+    if (
+        p.shape != (8,)
+        or f.shape != (4,)
+        or not np.isfinite(p).all()
+        or not np.isfinite(f).all()
+    ):
+        raise ValueError("Invalid network output")
     order = p.argsort()[::-1]
     return dict(
         hypotheses=[
@@ -122,4 +132,64 @@ def diagnose(frame):
         stage_scores=dict(zip(NODES, f.round(5).tolist())),
         ambiguous=bool(p[order[0]] < 0.6),
         minute_count=16,
+    )
+
+
+def inspect_csv(path, onset, candidate=None, onnx=False):
+    import csv
+
+    keys = (
+        "wet",
+        "buffer",
+        "screen",
+        "in_m3h",
+        "pump_m3h",
+        "cut_m3h",
+        "out_m3h",
+        "kw",
+        "quality",
+        "levels",
+    )
+    if type(onset) is not int or onset < 8 or onset > 1432:
+        raise ValueError("Choose an observed onset with eight minutes on each side")
+    series = []
+    with path.open(newline="") as stream:
+        for record in csv.DictReader(stream):
+            t = int(record["minute"])
+            if t < onset - 8:
+                continue
+            if t != onset - 8 + len(series):
+                raise ValueError("Non-contiguous observation time")
+            series.append([float(record[k]) for k in keys])
+            if len(series) == 16:
+                break
+    if len(series) != 16:
+        raise ValueError("Capture lacks the required sixteen minutes")
+    raw = np.asarray(series)
+    if (
+        np.any(raw[:, :9] < 0)
+        or np.any(raw[:, :3] > [20, 8, 4])
+        or np.any(raw[:, 8] > 1)
+        or not np.isin(raw[:, 9], np.arange(-1, 16)).all()
+    ):
+        raise ValueError("Check stage capacities, flow, quality and switch values")
+    if onnx:
+        try:
+            import onnxruntime as ort
+        except ImportError as e:
+            raise ValueError("Install onnxruntime for portable inference") from e
+        session = ort.InferenceSession(
+            str(MODEL.with_name("graph.onnx")), providers=["CPUExecutionProvider"]
+        )
+        a, b = session.run(None, {"features": features(raw)[None].astype("float32")})
+        exp = np.exp(a[0] - a.max())
+        answer = rank(exp / exp.sum(), 1 / (1 + np.exp(-b[0])))
+    else:
+        w = json.loads(candidate.read_text())["graph"] if candidate else None
+        answer = rank(*infer(features(raw), w))
+    return dict(
+        source="Imported one-minute observations",
+        onset=onset,
+        backend="ONNX Runtime" if onnx else ("candidate" if candidate else "NumPy"),
+        **answer,
     )

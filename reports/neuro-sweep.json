@@ -1,0 +1,168 @@
+{
+  "scope": "Simulated 08:00 conveyor jam, 1 to 360 minutes",
+  "runs": 6480,
+  "results": [
+    {
+      "inflow": 8,
+      "policy": "Fixed rotation",
+      "shortest_spill_min": 240,
+      "longest_without_spill_min": 239,
+      "spilling_runs": 121,
+      "spill_180": 0.0,
+      "spill_300": 9.4688
+    },
+    {
+      "inflow": 8,
+      "policy": "Shift pumping off peak",
+      "shortest_spill_min": 195,
+      "longest_without_spill_min": 194,
+      "spilling_runs": 166,
+      "spill_180": 0.0,
+      "spill_300": 16.0022
+    },
+    {
+      "inflow": 8,
+      "policy": "Shift pumps and cutters off peak",
+      "shortest_spill_min": 195,
+      "longest_without_spill_min": 194,
+      "spilling_runs": 166,
+      "spill_180": 0.0,
+      "spill_300": 16.0022
+    },
+    {
+      "inflow": 9,
+      "policy": "Fixed rotation",
+      "shortest_spill_min": 213,
+      "longest_without_spill_min": 212,
+      "spilling_runs": 148,
+      "spill_180": 0.0,
+      "spill_300": 15.3025
+    },
+    {
+      "inflow": 9,
+      "policy": "Shift pumping off peak",
+      "shortest_spill_min": 149,
+      "longest_without_spill_min": 148,
+      "spilling_runs": 212,
+      "spill_180": 3.5413,
+      "spill_300": 23.4691
+    },
+    {
+      "inflow": 9,
+      "policy": "Shift pumps and cutters off peak",
+      "shortest_spill_min": 149,
+      "longest_without_spill_min": 148,
+      "spilling_runs": 212,
+      "spill_180": 3.5413,
+      "spill_300": 23.4691
+    },
+    {
+      "inflow": 9.4,
+      "policy": "Fixed rotation",
+      "shortest_spill_min": 206,
+      "longest_without_spill_min": 205,
+      "spilling_runs": 155,
+      "spill_180": 0.0,
+      "spill_300": 17.1226
+    },
+    {
+      "inflow": 9.4,
+      "policy": "Shift pumping off peak",
+      "shortest_spill_min": 177,
+      "longest_without_spill_min": 176,
+      "spilling_runs": 184,
+      "spill_180": 0.509,
+      "spill_300": 21.3226
+    },
+    {
+      "inflow": 9.4,
+      "policy": "Shift pumps and cutters off peak",
+      "shortest_spill_min": 177,
+      "longest_without_spill_min": 176,
+      "spilling_runs": 184,
+      "spill_180": 0.509,
+      "spill_300": 21.3226
+    },
+    {
+      "inflow": 10,
+      "policy": "Fixed rotation",
+      "shortest_spill_min": 201,
+      "longest_without_spill_min": 200,
+      "spilling_runs": 160,
+      "spill_180": 0.0,
+      "spill_300": 19.0361
+    },
+    {
+      "inflow": 10,
+      "policy": "Shift pumping off peak",
+      "shortest_spill_min": 138,
+      "longest_without_spill_min": 137,
+      "spilling_runs": 223,
+      "spill_180": 5.294,
+      "spill_300": 27.4361
+    },
+    {
+      "inflow": 10,
+      "policy": "Shift pumps and cutters off peak",
+      "shortest_spill_min": 138,
+      "longest_without_spill_min": 137,
+      "spilling_runs": 223,
+      "spill_180": 5.294,
+      "spill_300": 27.4361
+    },
+    {
+      "inflow": 11,
+      "policy": "Fixed rotation",
+      "shortest_spill_min": 172,
+      "longest_without_spill_min": 171,
+      "spilling_runs": 189,
+      "spill_180": 1.2134,
+      "spill_300": 25.5697
+    },
+    {
+      "inflow": 11,
+      "policy": "Shift pumping off peak",
+      "shortest_spill_min": 134,
+      "longest_without_spill_min": 133,
+      "spilling_runs": 227,
+      "spill_180": 6.3467,
+      "spill_300": 30.703
+    },
+    {
+      "inflow": 11,
+      "policy": "Shift pumps and cutters off peak",
+      "shortest_spill_min": 134,
+      "longest_without_spill_min": 133,
+      "spilling_runs": 227,
+      "spill_180": 6.3467,
+      "spill_300": 30.703
+    },
+    {
+      "inflow": 12,
+      "policy": "Fixed rotation",
+      "shortest_spill_min": 166,
+      "longest_without_spill_min": 165,
+      "spilling_runs": 195,
+      "spill_180": 2.2661,
+      "spill_300": 28.8366
+    },
+    {
+      "inflow": 12,
+      "policy": "Shift pumping off peak",
+      "shortest_spill_min": 101,
+      "longest_without_spill_min": 100,
+      "spilling_runs": 260,
+      "spill_180": 12.0661,
+      "spill_300": 38.6366
+    },
+    {
+      "inflow": 12,
+      "policy": "Shift pumps and cutters off peak",
+      "shortest_spill_min": 101,
+      "longest_without_spill_min": 100,
+      "spilling_runs": 260,
+      "spill_180": 12.0661,
+      "spill_300": 38.6366
+    }
+  ]
+}

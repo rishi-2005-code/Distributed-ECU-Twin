@@ -7,8 +7,8 @@ from ..data import ROOT, parse
 from ..fleet.analysis import number
 from .calibrate import identify
 from .commission import commission, monitor
-from .graph import cypher
-from .study import study
+from .graph import cypher, inspect_csv
+from .study import study, sweep
 
 SPEC = ROOT / "examples/neuro/commission.json"
 
@@ -38,7 +38,15 @@ def add(subs):
     p = subs.add_parser("neuro", help="NeuroTwin virtual experiments")
     p.set_defaults(handler=run)
     ops = p.add_subparsers(dest="action", required=True)
-    for name in ("study", "commission", "monitor", "identify", "cypher"):
+    for name in (
+        "study",
+        "commission",
+        "monitor",
+        "identify",
+        "cypher",
+        "diagnose",
+        "sweep",
+    ):
         q = ops.add_parser(name)
         if name == "study":
             for arg, kind in [
@@ -71,11 +79,21 @@ def add(subs):
             )
         if name in ("monitor", "identify"):
             q.add_argument("capture", type=Path)
+        if name == "diagnose":
+            q.add_argument("capture", type=Path)
+            q.add_argument("--onset", required=True, type=int)
+            choice = q.add_mutually_exclusive_group()
+            choice.add_argument("--onnx", action="store_true")
+            choice.add_argument("--candidate", type=Path)
         if name == "monitor":
             q.add_argument("--approved", required=True)
 
 
 def execute(a):
+    if a.action == "sweep":
+        return sweep()
+    if a.action == "diagnose":
+        return inspect_csv(a.capture, a.onset, a.candidate, a.onnx)
     if a.action == "identify":
         return identify(parse(a.capture.read_text()))
     if a.action == "monitor":
