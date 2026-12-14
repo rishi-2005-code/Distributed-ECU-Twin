@@ -72,7 +72,16 @@ class Routes:
                 return self.send_error(400)
             img = qrcode.make(base + "#" + k, image_factory=SvgPathImage)
             return self.fleet_reply(img.to_string(), mime="image/svg+xml")
+        if name == "three.js":
+            import gzip
+
+            return self.fleet_reply(
+                gzip.decompress((ROOT / "web/fleet/vendor/three.js.gz").read_bytes()),
+                mime="text/javascript",
+            )
         mime = {
+            "works.js": "text/javascript",
+            "neuro.js": "text/javascript",
             "": "text/html; charset=utf-8",
             "line.js": "text/javascript",
             "planning.js": "text/javascript",

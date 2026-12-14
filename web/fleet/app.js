@@ -32,7 +32,7 @@ let token = "",
   data,
   assets = [],
   asset = null,
-  tab = "overview",
+  tab = document.body.dataset.start || "overview",
   selected = location.hash.slice(1),
   site = "",
   scene = null,
@@ -47,6 +47,7 @@ const titles = {
   stock: "Parts & ERP",
   lab: "Twin & copilot",
   pilot: "Pilot & devices",
+  neuro: "NeuroTwin",
   line: "Sewage treatment plant",
   plan: "Production & planning",
 };
@@ -91,6 +92,7 @@ function flash(text) {
 }
 async function api(op, params = {}) {
   if (offline) {
+    if (op === "neuro") return offline.neuro[0];
     if (op === "plant") return offline.plant;
     if (op === "network") return offline.network;
     if (op === "operations") return offline.plans[params.site || ""];
@@ -540,18 +542,26 @@ async function render(refresh = false) {
     const sites = [...new Set(data.assets.map((a) => a.site))];
     $("site").innerHTML =
       '<option value="">All sites</option>' + opts(sites, site);
-    $("site").hidden = ["pilot", "line"].includes(tab);
+    $("site").hidden = ["pilot", "line", "neuro"].includes(tab);
     $("title").textContent = titles[tab];
     $("headline").textContent = demo
       ? "SYNTHETIC DATA   /   TRAINING"
       : "SITE RECORDS   /   " + role.toUpperCase();
-    $("add").hidden = !edit() || tab === "line";
+    $("add").hidden = !edit() || tab === "line" || tab === "neuro";
     document
       .querySelectorAll("nav button")
       .forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
     assets = data.assets.filter((a) => !site || a.site === site);
     if (!assets.some((a) => a.id === selected))
       selected = (assets.find((a) => state(a) === "Urgent") || assets[0])?.id;
+    if (tab === "neuro") {
+      $("headline").textContent = "VIRTUAL COMMISSIONING / SIMULATION";
+      $("body").innerHTML =
+        "<p>Running the plant, graph model and ECU checks…</p>";
+      const n = await api("neuro");
+      if (id === epoch) neuroPanel(n);
+      return;
+    }
     if (tab === "line") {
       $("headline").textContent = "SHADOW SIMULATION   /   NO CONTROL OUTPUTS";
       $("body").innerHTML = "<p>Computing three dispatch strategies…</p>";

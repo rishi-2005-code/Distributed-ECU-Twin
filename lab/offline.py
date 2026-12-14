@@ -1,5 +1,6 @@
 """Create a single local HTML file holding precomputed 1800 RPM experiments."""
 
+import gzip
 import json
 
 from .data import FAULTS, ROOT, SCENARIOS, simulate
@@ -27,6 +28,17 @@ def fleet_document():
         }
         obj = dict(
             plant=store.call("plant"),
+            neuro=[
+                store.call("neuro", spec)
+                for spec in (
+                    {},
+                    {"duration": 180},
+                    {"mask": 3, "dc": "winding"},
+                    {"mask": 0, "dc": "healthy"},
+                    {"mask": 256},
+                    {"policy": 1},
+                )
+            ],
             network=store.call("network"),
             plans={
                 k: store.call("operations", dict(site=k))
@@ -55,7 +67,14 @@ def fleet_document():
             + (web / "scene.js").read_text()
             + "</script>",
         )
-        for name in ("line", "planning"):
+        bundle = gzip.decompress((web / "vendor/three.js.gz").read_bytes()).decode()
+        bundle = (
+            "/*\n" + (web / "vendor/THREE-LICENSE.txt").read_text() + "\n*/\n" + bundle
+        )
+        html = html.replace(
+            '<script src="three.js"></script>', "<script>" + bundle + "</script>"
+        )
+        for name in ("line", "planning", "works", "neuro"):
             html = html.replace(
                 f'<script src="{name}.js"></script>',
                 "<script>" + (web / f"{name}.js").read_text() + "</script>",
@@ -99,6 +118,10 @@ def build(path):
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page, encoding="utf-8")
+    path.with_name("NeuroTwin.html").write_text(
+        pack["fleetDocument"].replace("<body>", '<body data-start="neuro">', 1),
+        encoding="utf-8",
+    )
 
 
 if __name__ == "__main__":

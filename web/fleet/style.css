@@ -672,3 +672,316 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+.nt-inputs,
+.nt-kpis,
+.nt-main,
+.nt-telemetry,
+.nt-scrub,
+.nt-level {
+  display: grid;
+  gap: 14px;
+  align-items: end;
+}
+.nt-inputs {
+  grid-template-columns: 1.3fr 0.85fr 0.8fr 0.9fr 1.35fr auto;
+}
+.nt-inputs label,
+.nt-inputs select,
+.nt-inputs input {
+  min-width: 0;
+  width: 100%;
+}
+.nt {
+  display: grid;
+  gap: 16px;
+}
+.nt .box {
+  margin: 0;
+  min-width: 0;
+}
+.nt summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 600;
+  margin-top: 12px;
+}
+.nt-kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+.nt-main {
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  align-items: stretch;
+}
+.nt .row {
+  justify-content: space-between;
+}
+.nt-level {
+  grid-template-columns: minmax(110px, 1.25fr) 1fr 64px;
+  align-items: center;
+  font-size: 13px;
+  margin: 10px 0;
+  gap: 8px;
+}
+.nt-level meter {
+  width: 100%;
+  min-width: 0;
+  height: 17px;
+  accent-color: var(--teal);
+}
+.nt-level meter::-webkit-meter-optimum-value {
+  background: var(--teal);
+}
+.nt-level b {
+  text-align: right;
+}
+.nt-deck {
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at top, #214961, #0b263f 80%);
+  color: #daedf5;
+}
+#nt-view {
+  height: clamp(235px, 22vw, 345px);
+  width: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  min-width: 0;
+}
+#nt-view canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  min-width: 0;
+  min-height: 0;
+}
+#nt-view[data-mode="projection"] {
+  background: #f0f6fa;
+}
+#nt-view[data-mode="projection"] canvas {
+  height: auto;
+  cursor: default;
+}
+.nt-stage > .row {
+  margin-bottom: 12px;
+}
+.nt-hud,
+.nt-tools,
+.nt-bus,
+.nt-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+}
+.nt-hud {
+  font: 600 11px monospace;
+  letter-spacing: 1px;
+  color: #92dfdb;
+}
+.nt-hud strong {
+  font-size: 18px;
+  color: white;
+}
+.nt-hud span,
+.nt-tools span {
+  flex: 1;
+}
+.nt-tools {
+  font-size: 12px;
+}
+.nt-tools button {
+  color: #ebfaff;
+  background: #183c54;
+  border: 1px solid #40627a;
+  min-height: 28px;
+  padding: 4px 12px;
+}
+.nt-telemetry {
+  grid-template-columns: repeat(5, 1fr);
+  font-size: 12px;
+  color: var(--quiet);
+}
+.nt-telemetry b {
+  display: block;
+  font-size: 15px;
+  color: var(--ink);
+}
+.nt-scrub {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  margin: 12px 0;
+}
+.nt-scrub input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  accent-color: var(--teal);
+}
+.nt-stage p,
+.nt p {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.nt-stage p {
+  margin-bottom: 0;
+}
+.nt-note {
+  border-left: 4px solid var(--teal);
+}
+#nt-tabs {
+  justify-content: flex-start;
+  gap: 8px;
+}
+#nt-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
+#nt-download {
+  margin-left: auto;
+}
+.nt-chart {
+  width: 100%;
+}
+.nt-key {
+  padding: 0;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.nt-key span {
+  border-left: 5px solid #2b5aa0;
+  padding-left: 7px;
+}
+.nt-key span:nth-child(2) {
+  border-color: #dc831c;
+}
+.nt-key span:nth-child(3) {
+  border-color: #008979;
+}
+.nt-bus {
+  padding: 0;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.nt-bus i {
+  font: 600 13px monospace;
+  min-width: 22px;
+  flex: 1;
+  text-align: center;
+  border-radius: 5px;
+  background: #fed7be;
+  color: #813a11;
+  padding: 7px 0;
+}
+.nt-bus .bus1 {
+  background: #d9f6ee;
+  color: #12695d;
+}
+.nt-bus .bus2 {
+  background: #dce8ff;
+  color: #245794;
+}
+@media (max-width: 1080px) {
+  .nt-inputs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nt-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nt-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 850px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  nav button:nth-child(n) {
+    grid-column: span 1;
+    white-space: normal;
+    font-size: 12px;
+  }
+}
+@media (max-width: 620px) {
+  .nt {
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nt .box {
+    padding: 12px;
+  }
+  .nt-telemetry {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .nt-telemetry b {
+    font-size: 12px;
+  }
+  .nt-kpis,
+  .nt-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .nt-kpis .stat {
+    font-size: 20px;
+  }
+  .nt-scrub {
+    gap: 6px;
+    grid-template-columns: auto 1fr;
+  }
+  .nt-scrub button:last-child {
+    grid-column: span 2;
+  }
+  .nt-level {
+    grid-template-columns: 1.2fr 0.65fr 55px;
+    font-size: 12px;
+  }
+  .nt-tools,
+  .nt-hud {
+    padding: 7px;
+  }
+  .nt-tools button {
+    padding: 4px 8px;
+  }
+  .nt-stage select {
+    width: 100%;
+  }
+  #nt-download {
+    margin: 0;
+  }
+  #nt-view {
+    height: 166px;
+  }
+}
+
+#nt-view canvas {
+  background: transparent;
+}
+#nt-remaining {
+  color: #ffd29a;
+  font: 600 13px system-ui;
+  letter-spacing: 0;
+  margin-right: 12px;
+}
+.nt-inputs label {
+  margin: 0;
+}
+.nt-inputs button {
+  height: 40px;
+}
+@media (max-width: 600px) {
+  .nt-hud span {
+    display: none;
+  }
+  #nt-remaining {
+    flex: 1;
+  }
+}

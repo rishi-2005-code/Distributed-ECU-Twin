@@ -17,7 +17,7 @@ test: all
 	$(PYTHON) -m unittest discover -s tests -v
 train: build/sim
 	$(PYTHON) -m lab train
-demo: build/sim build/line
+demo: build/sim build/line build/line_loop build/neuro
 	$(PYTHON) -m lab serve
 report: build/sim
 	$(PYTHON) -m lab evaluate
@@ -27,7 +27,7 @@ clean:
 	rm -rf build
 
 .PHONY: offline
-offline: build/sim build/line
+offline: build/sim build/line build/line_loop build/neuro
 	$(PYTHON) -m lab.offline
 
 build/firmware_loop: tests/firmware_loop.cpp tests/stubs/Arduino.h tests/stubs/driver/twai.h firmware/src/main.cpp $(wildcard firmware/src/*.hpp) $(HEADERS)

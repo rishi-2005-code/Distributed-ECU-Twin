@@ -28,7 +28,16 @@ def check(browser, host, offline):
                     "buttons => buttons.every(b => b.scrollWidth <= b.clientWidth && b.getBoundingClientRect().right <= innerWidth)"
                 ), width
             page.screenshot(path="build/operations-mobile.png")
-        for tab in ("overview", "stock", "pilot", "line", "plan", "lab", "work"):
+        for tab in (
+            "overview",
+            "stock",
+            "pilot",
+            "line",
+            "neuro",
+            "plan",
+            "lab",
+            "work",
+        ):
             page.click('[data-tab="' + tab + '"]')
             expect(page.locator("#body")).to_contain_text(
                 dict(
@@ -39,12 +48,34 @@ def check(browser, host, offline):
                     lab="What-if",
                     line="Fault propagation",
                     plan="Shift performance",
+                    neuro="Dispatch comparison",
                 )[tab]
             )
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
                 tab,
                 mobile,
             )
+            if tab == "neuro":
+                expect(page.locator("#nt-remaining")).to_contain_text("200 min")
+                expect(page.locator(".nt-kpis")).to_contain_text("11:25")
+                if not mobile:
+                    page.screenshot(path="build/neuro.png", full_page=True)
+                if page.get_attribute("#nt-view", "data-mode") == "3d":
+                    page.select_option("#nt-mode", "thermal")
+                    expect(page.locator("#nt-overlay")).to_contain_text("Pump A")
+                    page.click("#nt-in")
+                    page.click("#nt-reset")
+                page.fill("#nt-run [name=duration]", "180")
+                page.click("#nt-run button[type=submit]")
+                expect(page.locator(".nt-kpis .stat").last).to_contain_text("0 m³")
+                page.click("#nt-event")
+                expect(page.locator("#nt-clock")).to_contain_text("11:00")
+                for panel in (1, 2, 3):
+                    page.click(f'[data-panel="{panel}"]')
+                    expect(page.locator(f'[data-nt="{panel}"]')).to_be_visible()
+                    assert page.evaluate(
+                        "document.documentElement.scrollWidth<=innerWidth"
+                    )
             if tab == "line":
                 page.click("#sequence button:last-child")
                 expect(page.locator("#clock")).to_contain_text("11:28")
@@ -104,6 +135,10 @@ def check(browser, host, offline):
     expect(preview.locator("#sequence")).to_contain_text("Overflow")
     preview.click('[data-tab="plan"]')
     expect(preview.locator("#body")).to_contain_text("Procurement forecast")
+    preview.click('[data-tab="neuro"]')
+    expect(preview.locator("#nt-clock")).to_contain_text("08:08")
+    preview.select_option("#nt-presets", "1")
+    expect(preview.locator(".nt-kpis .stat").last).to_contain_text("0 m³")
     preview.close()
     p.close()
     assert not errors, errors
