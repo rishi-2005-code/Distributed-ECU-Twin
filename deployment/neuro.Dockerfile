@@ -2,7 +2,7 @@ FROM gcc:14-bookworm AS build
 WORKDIR /src
 COPY Makefile .
 COPY firmware/ firmware/
-RUN make build/line build/neuro build/sim
+RUN make CXX="g++ -static-libstdc++ -static-libgcc" build/line build/neuro build/sim
 
 FROM python:3.12-slim-bookworm
 WORKDIR /srv
