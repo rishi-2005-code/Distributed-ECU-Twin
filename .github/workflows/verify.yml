@@ -140,12 +140,17 @@ jobs:
           docker exec study python -c 'import json, urllib.request as u; request=u.Request("http://127.0.0.1:8080/study",data=b"{}",headers={"Content-Type":"application/json"}); assert json.load(u.urlopen(request))["risk"]["nominal"]==688' || { docker logs study; exit 1; }
       - name: Verify stage topology in a disposable Neo4j instance
         run: |
-          docker run -d --network none --name stages -e NEO4J_AUTH=none neo4j:5.26-community
-          trap 'docker rm -f stages' EXIT
-          for n in $(seq 1 30); do
-            if docker exec stages cypher-shell -a bolt://localhost:7687 'RETURN 1;' >/dev/null 2>&1; then break; fi
+          docker network create --internal stage-lab
+          trap 'docker logs stages --tail 50 || true; docker rm -f stages || true; docker network rm stage-lab' EXIT
+          docker run -d --network stage-lab --name stages --hostname stages \
+            -e NEO4J_AUTH=none -e NEO4J_server_default__listen__address=127.0.0.1 \
+            -e NEO4J_server_memory_heap_initial__size=256m -e NEO4J_server_memory_heap_max__size=512m \
+            -e NEO4J_server_memory_pagecache_size=128m neo4j:5.26-community
+          for n in $(seq 1 40); do
+            test "$(docker inspect -f '{{.State.Running}}' stages)" = true
+            if docker exec stages cypher-shell -a bolt://127.0.0.1:7687 'RETURN 1;' >/dev/null 2>&1; then break; fi
             sleep 2
           done
-          docker exec -i stages cypher-shell -a bolt://localhost:7687 < examples/neuro/stages.cypher
-          docker exec -i stages cypher-shell -a bolt://localhost:7687 < examples/neuro/stages.cypher
-          docker exec stages cypher-shell -a bolt://localhost:7687 --format plain 'MATCH (:Stage)-[r]->(:Stage) RETURN count(r);' | grep -x 6
+          docker exec -i stages cypher-shell -a bolt://127.0.0.1:7687 < examples/neuro/stages.cypher
+          docker exec -i stages cypher-shell -a bolt://127.0.0.1:7687 < examples/neuro/stages.cypher
+          docker exec stages cypher-shell -a bolt://127.0.0.1:7687 --format plain 'MATCH (:Stage)-[r]->(:Stage) RETURN count(r);' | grep -x 6
