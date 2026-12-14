@@ -88,6 +88,8 @@ def history(data, start):
                 mask,
                 *[round(z, 2) for z in temp],
                 int(row["alarm"]),
+                int(row["levels"]),
+                int(row["disabled"]),
             ]
         )
     return out

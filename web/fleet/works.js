@@ -21,8 +21,8 @@ function buildWorks(host) {
           f[2],
           f[3],
           f[6],
-          0,
-          0,
+          f[12],
+          f[13],
           f[5],
           f[4],
           f[11],
@@ -184,8 +184,9 @@ function buildWorks(host) {
       const led = box(0.43, 0.075, 0.11, trim, 0.03, 0.6, 0, motor);
       drives.push({ motor, housing, fins, blade, led });
     }
+  const rails = [];
   for (const z of [-0.7, 0.7]) {
-    box(3.26, 0.18, 0.13, trim, 6.34, 0.9, z);
+    rails.push(box(3.26, 0.18, 0.13, trim, 6.34, 0.9, z));
     for (const x of [5, 7.56]) box(0.15, 0.92, 0.15, silver, x, 0.55, z);
   }
   for (let x = 4.94; x <= 7.88; x += 0.28) {
@@ -244,7 +245,11 @@ function buildWorks(host) {
     }
     raf = requestAnimationFrame(animate);
   }
-  function set(f, m = mode) {
+  function set(f, m = mode, faults = 0) {
+    rails.forEach((obj) => {
+      obj.material.color.set(faults & (16 | 256) ? 0xff4222 : trim);
+      obj.material.emissive.set(faults & (16 | 256) ? 0x992211 : 0);
+    });
     last = f;
     mode = m;
     tanks.forEach(({ liquid, surface, height }, i) => {
@@ -259,10 +264,12 @@ function buildWorks(host) {
         t = (f[7 + i] - 25) / 37;
       const c = new T.Color(active ? 0x15b8a4 : 0x476379);
       if (mode === "thermal") c.setHSL(0.6 * (1 - Math.min(1, t)), 0.87, 0.54);
+      const disabled = f[13] & (1 << i);
+      if (disabled && mode !== "thermal") c.set(0xec4435);
       housing.material.color.copy(c);
       fins.forEach((fin) => fin.material.color.copy(c).multiplyScalar(1.2));
       led.material.color.set(active ? 0x4affcb : 0x627486);
-      led.material.emissive.set(active ? 0x07bb83 : 0);
+      led.material.emissive.set(disabled ? 0xfc2100 : active ? 0x07bb83 : 0);
     });
     paint(performance.now());
   }

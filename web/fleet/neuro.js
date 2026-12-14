@@ -174,7 +174,11 @@ function neuroPanel(r) {
   function show() {
     const frame = r.frames[+slider.value - r.frames[0][0]],
       mode = $("nt-mode").value;
-    view.set(frame, mode);
+    const faults =
+      frame[0] >= cfg.start && frame[0] < cfg.start + cfg.duration
+        ? cfg.mask
+        : 0;
+    view.set(frame, mode, faults);
     $("nt-clock").textContent = when(frame[0]);
     const t = frame[0];
     $("nt-remaining").textContent =
@@ -208,7 +212,7 @@ function neuroPanel(r) {
             .join(" · ")
         : mode === "vibration"
           ? "Illustrative vibration amplified on active drives. No measured accelerometer data."
-          : "Green indicators show active motors. Amber liquid surfaces mark high levels.";
+          : "Green marks active motors. Red marks simulated drive or conveyor outages. Amber surfaces mark high levels.";
   }
   show();
   slider.oninput = show;
