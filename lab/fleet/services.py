@@ -171,7 +171,14 @@ def ask(s, p):
             )
     passport = s.summary(a["id"], True)
     recent = passport["observations"][-6:]
-    if recent and not a["stale"]:
+    sensor_issue = a["condition"]["state"] == "Check sensor"
+    # Use only the consecutive unflagged tail. Never span a known bad reading.
+    for idx in range(len(recent) - 1, -1, -1):
+        if recent[idx]["x"].get("flags"):
+            recent = recent[idx + 1 :]
+            break
+    evidence_text = "Insufficient reliable observations for a trend."
+    if len(recent) >= 2 and not a["stale"] and not sensor_issue:
         first = recent[0]["x"]
         last = recent[-1]["x"]
         evidence_text = (
@@ -205,7 +212,7 @@ def ask(s, p):
             dict(
                 id="P" + str(j["id"]),
                 title="Verified peer repair · " + j["asset"],
-                text=j["cause"] + ". " + j["repair"][:350],
+                text=j["cause"] + " — " + j["repair"][:350],
             )
         )
     causes = a["condition"]["causes"]
@@ -267,11 +274,16 @@ def ask(s, p):
             stale=a["stale"],
         ),
     )
-    if (
-        re.search(r"why|evidence|explain|trend|similar", q, re.I)
-        and recent
-        and not a["stale"]
-    ):
+    explain = re.search(r"why|evidence|explain|trend|similar|peer", q, re.I)
+    candidates = None
+    if explain and a["reading"] and not a["stale"] and sensor_issue:
+        issue = a["condition"].get("fault") or "Sensor quality check failed"
+        result["answer"] = (
+            f"{a['id']} · {issue}. Verify the measurement source before interpreting a trend."
+        )
+        result["evidence"]["sensor_issue"] = issue
+        candidates = [r for r in result["references"] if r["id"] == current]
+    elif explain and a["reading"] and not a["stale"]:
         top = causes[0]["label"] if causes else "No ranked cause"
         matched = [j for j in verified if j["cause"] == top]
         extra = [
@@ -287,14 +299,25 @@ def ask(s, p):
             + evidence_text
             + f" Found {len(matched)} verified peer {'repair' if len(matched) == 1 else 'repairs'} for this cause. Compare loads and check the inspection evidence."
         )
+        if re.search(r"similar|peer", q, re.I):
+            chosen = {"P" + str(j["id"]) for j in matched}
+            candidates = [r for r in extra if r["id"] in chosen]
+        elif re.search(r"trend", q, re.I):
+            candidates = [r for r in extra if r["id"] == "T1"]
         result["evidence"].update(
             reading=a["reading"],
             basis=a["risk_basis"],
             recent_job_ids=[j["id"] for j in jobs if j["asset"] == a["id"]][:5],
         )
-    if os.getenv("FLEET_OLLAMA") and not a["stale"] and a["reading"]:
+    if candidates is None:
+        candidates = result["references"]
+    if os.getenv("FLEET_OLLAMA") and not a["stale"] and a["reading"] and candidates:
+        # Narrow the language model input. Keep every reference visible to the user.
         try:
-            result = summarize(result, os.environ["FLEET_OLLAMA"])
+            summary = summarize(
+                dict(result, references=candidates), os.environ["FLEET_OLLAMA"]
+            )
+            result = dict(summary, references=result["references"])
         except (ValueError, OSError, RuntimeError, KeyError):
             result["warning"] = "Local model unavailable. Showing retrieved records."
     return result

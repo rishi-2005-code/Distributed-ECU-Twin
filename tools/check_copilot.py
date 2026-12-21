@@ -36,8 +36,8 @@ def evaluate():
             notes = {r["id"]: r["text"] for r in answer["references"]}
             if (
                 expected not in notes
-                or "T1" not in notes
-                or (asset == "M-005" and peer in notes)
+                or (asset == "P-001" and "T1" not in notes)
+                or (asset == "M-005" and (peer in notes or "T1" in notes))
             ):
                 raise RuntimeError("Missing or unrelated evidence")
             inference = answer.get("inference")
@@ -61,7 +61,7 @@ def evaluate():
                 )
             )
         return dict(
-            scope="Synthetic fleet. Topic agreement is separate from successful inference.",
+            scope="Synthetic fleet with evidence routing before model selection. Topic agreement does not assess diagnostic accuracy.",
             runs=results,
         )
 

@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import sys
 import unittest
 from contextlib import redirect_stdout
@@ -66,3 +67,23 @@ class VirtualCommissioning(unittest.TestCase):
         answer = s.call("ask", dict(asset="P-001", question="Explain this trend"))
         self.assertIn("T1", [r["id"] for r in answer["references"]])
         self.assertIn("reading", answer["evidence"])
+
+    def test_copilot_source_selection(self):
+        fleet = demo(6)
+        self.addCleanup(fleet.db.close)
+        selected = []
+
+        def record(result, model):
+            selected.append([r["id"] for r in result["references"]])
+            return result
+
+        with patch.dict(os.environ, {"FLEET_OLLAMA": "local"}), patch(
+            "lab.fleet.services.summarize", side_effect=record
+        ):
+            trend = fleet.call("ask", dict(asset="P-001", question="Explain this trend"))
+            self.assertGreater(len(trend["references"]), 1)
+            fleet.call("ask", dict(asset="P-001", question="Find similar repairs"))
+            issue = fleet.call("ask", dict(asset="M-005", question="Why this flag?"))
+        self.assertEqual(selected, [["T1"], ["M04"]])
+        self.assertNotIn("T1", [r["id"] for r in issue["references"]])
+        self.assertIn("Device fault mask", issue["answer"])

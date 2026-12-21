@@ -116,14 +116,14 @@ This example reports a heartbeat gap and a sequence discontinuity. The passive r
 
 ## Review maintenance evidence
 
-Open **Twin & copilot**, choose P-001 and ask “Explain this vibration trend”. The service combines up to six current observations with retrieved service notes, manuals, file inspections and verified repairs on machines in the same family. It withholds current trend claims for stale data. The optional local language model can select a cited sentence. The operator retains the underlying readings and references.
+Open **Twin & copilot**, choose P-001 and ask “Explain this vibration trend”. The service combines up to six current observations with retrieved service notes, manuals, file inspections and verified repairs on machines in the same family. It withholds current trend claims for stale or flagged data. Trend, peer repair and sensor fault questions restrict excerpt selection to the relevant evidence type. Other references remain visible for human review. The optional local language model can select a cited sentence. The operator retains the underlying readings and references.
 
 ```bash
 python -m tools.check_copilot
 FLEET_OLLAMA=qwen2.5:0.5b python -m tools.check_copilot
 ```
 
-The second command requires [Ollama and installed local weights](validation.md). The [copilot workflow](../.github/workflows/copilot.yml) creates and verifies a synthetic peer repair, then asks three questions. It checks inference and records topic agreement separately. A successful response may still choose the wrong excerpt.
+The second command requires [Ollama and installed local weights](validation.md). The [copilot workflow](../.github/workflows/copilot.yml) creates and verifies a synthetic peer repair, then asks three questions. It checks inference and records topic agreement separately. On a first run before filtering, Qwen2.5 0.5B chose the intended source for [one of three questions](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/runs/50825179050). Filtering can leave a single candidate source. A successful response then verifies the integration and cannot establish diagnostic accuracy.
 
 ## Compare power and maintenance costs
 
