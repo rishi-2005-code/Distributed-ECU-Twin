@@ -285,7 +285,7 @@ def ask(s, p):
         result["answer"] = (
             f"{a['id']} · {top}. "
             + evidence_text
-            + f" {len(matched)} matching verified peer repairs. Compare loads and check the inspection evidence."
+            + f" Found {len(matched)} verified peer {'repair' if len(matched) == 1 else 'repairs'} for this cause. Compare loads and check the inspection evidence."
         )
         result["evidence"].update(
             reading=a["reading"],

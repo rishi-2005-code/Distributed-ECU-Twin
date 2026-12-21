@@ -1,0 +1,42 @@
+name: Fleet copilot
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lab/assistant.py'
+      - 'lab/fleet/services.py'
+      - 'tools/check_copilot.py'
+      - '.github/workflows/copilot.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-fleet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Check retrieval and constrained local inference on synthetic evidence
+        run: |
+          python -m tools.check_copilot > retrieval.json
+          docker run -d --name ollama -e OLLAMA_NO_CLOUD=1 -p 127.0.0.1:11434:11434 ollama/ollama
+          trap 'docker rm -f ollama' EXIT
+          for n in $(seq 1 30); do
+            if docker exec ollama ollama list >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          export FLEET_OLLAMA=qwen2.5:0.5b
+          docker exec ollama ollama --version
+          docker exec ollama ollama pull "$FLEET_OLLAMA" > /tmp/model.log 2>&1 || { tail -c 800 /tmp/model.log; exit 1; }
+          python -m tools.check_copilot | tee local-inference.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-fleet-inference
+          path: |
+            retrieval.json
+            local-inference.json
+          if-no-files-found: error
