@@ -1,9 +1,12 @@
 import importlib.util
+import io
 import json
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -167,6 +170,24 @@ class Studies(unittest.TestCase):
             path.write_text(trace.replace("\n481,", "\n489,"))
             with self.assertRaisesRegex(ValueError, "Non-contiguous"):
                 graph.inspect_csv(path, 480)
+
+    def test_plant_export_round_trip(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "jam.csv"
+            args = SimpleNamespace(
+                trace=path, mask=16, start=480, duration=300, inflow=9.4,
+                devices=None, campaign=False, receipt=None,
+            )
+            with redirect_stdout(io.StringIO()):
+                line.run(args)
+            self.assertEqual(
+                graph.inspect_csv(path, 480)["hypotheses"][0]["cause"], "Conveyor jam"
+            )
+            original = path.read_text()
+            for bad in ("480.5", "nan", "inf"):
+                path.write_text(original.replace("\n480.0,", f"\n{bad},"))
+                with self.assertRaisesRegex(ValueError, "whole minute"):
+                    graph.inspect_csv(path, 480)
 
     def test_durations(self):
         from lab.neuro.study import sweep

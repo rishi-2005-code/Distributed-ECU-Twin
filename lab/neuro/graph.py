@@ -155,7 +155,10 @@ def inspect_csv(path, onset, candidate=None, onnx=False):
     series = []
     with path.open(newline="") as stream:
         for record in csv.DictReader(stream):
-            t = int(record["minute"])
+            # The CLI writes whole-minute values as floats, native traces as integers.
+            t = float(record["minute"])
+            if not t.is_integer() or not 0 <= t < 1440:
+                raise ValueError("Expected a whole minute within the day")
             if t < onset - 8:
                 continue
             if t != onset - 8 + len(series):
