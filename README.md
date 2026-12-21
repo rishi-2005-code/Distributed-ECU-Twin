@@ -4,9 +4,15 @@
 
 This laboratory project combines a DC motor–generator simulator, a three-phase induction pump model, ESP32 firmware, CAN hardware-in-the-loop (HIL) tooling, adaptive digital twins, on-device inference and MATLAB/Simulink replay.
 
-[Plant twin and planning](docs/plant.md) · [Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/workflows/verify.yml)
+[NeuroTwin experiments](docs/neuro.md) · [Plant twin and planning](docs/plant.md) · [Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/workflows/verify.yml)
 
-![Desktop dashboard showing the shaft friction experiment](docs/dashboard.png)
+## How early must the conveyor restart?
+
+Open **Fleet ↗ → NeuroTwin**. At 08:08, the digital twin predicts a spill at 11:28 if the jam continues. Try clearing it at 11:26. The line still overflows as downstream equipment recovers. In this simulation the last spill-free clearance is **11:25**.
+
+[Run the experiment](docs/neuro.md) to compare five scheduling strategies, inspect the graph model's diagnosis, simulate controller failover and review the battery and maintenance costs. The [commissioning report](reports/neuro-commission.json) shows which targets the simulated plant misses.
+
+![NeuroTwin replay and controller comparison](docs/neuro.png)
 
 ## Start on macOS or Linux
 
@@ -20,9 +26,11 @@ make test
 make demo
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting. The web interface runs locally and has no actuator control endpoint. Stop the server with Control-C. For a self-contained presentation, run `make offline` and open `build/ECU-Demo.html`. It includes 11 DC scenarios at 1,800 rpm, six pump experiments, replay, FFT, spectrograms, local maintenance references, CSV export and a read-only fleet snapshot with a treatment-line replay.
+Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting. The web interface runs locally and has no actuator control endpoint. Stop the server with Control-C. For a self-contained presentation, run `make offline`. Open `build/NeuroTwin.html` for six plant scenarios or `build/ECU-Demo.html` for the complete dashboard. The latter includes 11 DC scenarios at 1,800 rpm, six pump experiments, replay, FFT, spectrograms, local maintenance references, CSV export and a read-only fleet snapshot with a treatment-line replay.
 
 ### A three-minute demonstration
+
+![Desktop dashboard showing the shaft friction experiment](docs/dashboard.png)
 
 1. Select **Normal load changes** at 1,800 rpm. Click **Replay**. The generator load switches at 3, 10 and 16 seconds. Compare speed with current during a load change.
 2. Switch to **Increasing shaft friction**. At 5 s friction begins to rise. At the end, measured speed is still about 1,800 rpm while the healthy model predicts around 2,074 rpm. The controller has compensated by raising duty.
