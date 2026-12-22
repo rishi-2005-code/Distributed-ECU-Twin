@@ -6,7 +6,7 @@ Run `make test` after [environment setup](../README.md#start-on-macos-or-linux).
 
 ## Review the demonstration
 
-Run `python -m lab fleet demo`. At [plant operations](http://127.0.0.1:8780/fleet/) choose **Readiness** and **P-001**. **Signals & twin** compares measured and predicted channels. Inspect the estimated head, hydraulic efficiency, suspected cause and each sensor group. **Savings** shows only reviewed comparisons. **Evidence register** lists source digests, decisions and external work-order status. The offline HTML includes a read-only snapshot.
+Run `python -m lab fleet demo`. At [plant operations](http://127.0.0.1:8780/fleet/) choose **Readiness** and **P-001**. **Signals & twin** compares measured and predicted channels. Inspect the estimated head, hydraulic efficiency, suspected cause and each sensor group. **Savings** shows only reviewed comparisons. **Evidence register** lists source digests, decisions and external work-order status. The offline HTML includes a read-only snapshot. Rebuild the [card examples](../reports/pilot-examples.json) with `python -m tools.pilot_examples`. They read the archived DRC and accelerated queue results and compare two artificial 24-hour windows at 10 m³/h. Changing power from 4 to 3 kW gives 24 kWh less and ₹74.40 net at ₹8.10/kWh after ₹120 cost. Increasing power to 5 kW instead gives a ₹314.40 loss. These examples are absent from the site ledger.
 
 | Area | Available implementation | Site evidence still required |
 |---|---|---|

@@ -1294,3 +1294,49 @@ footer {
     max-width: 100%;
   }
 }
+.iv-demo {
+  display: grid;
+  background: #ebf7f4;
+  color: #0f5e54;
+  gap: 5px;
+  border-radius: 10px;
+  padding: 15px 16px;
+  margin: 15px 0 19px;
+}
+.iv-demo strong {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.55px;
+}
+.iv-demo small {
+  color: inherit;
+  letter-spacing: 0.9px;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.iv-demo span {
+  font-size: 13px;
+}
+.iv-card:nth-child(2) .iv-demo {
+  background: #edf4fe;
+  color: #234e85;
+}
+.iv-card:nth-child(3) .iv-demo {
+  background: #f3f0fc;
+  color: #56418f;
+}
+.iv-accepted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 8px;
+  color: #37546b;
+}
+.iv-accepted span {
+  font-weight: 650;
+}
+@media (max-width: 1170px) {
+  .iv-demo strong {
+    font-size: 19px;
+  }
+}

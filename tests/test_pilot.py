@@ -312,6 +312,17 @@ class Pilot(unittest.TestCase):
         a["stale"] = True
         self.assertEqual(condition.diagnose(a, original)["state"], "Withheld")
 
+    def test_examples_are_reproducible_and_demo_only(self):
+        from tools.pilot_examples import generate
+
+        examples = generate()
+        self.assertEqual(
+            examples, json.loads(Path("reports/pilot-examples.json").read_text())
+        )
+        self.assertEqual(examples["commercial"]["reduction"]["net_inr"], 74.4)
+        self.assertEqual(examples["commercial"]["increase"]["net_inr"], -314.4)
+        self.assertIsNone(self.industry()["examples"])
+
     def test_demo_cannot_claim_evidence(self):
         s = demo(1)
         self.addCleanup(s.db.close)

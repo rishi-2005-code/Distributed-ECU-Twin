@@ -58,6 +58,8 @@ def check(browser, host, offline):
                 mobile,
             )
             if tab == "industry":
+                expect(page.locator(".iv-demo")).to_have_count(3)
+                expect(page.locator(".iv-demo").last).to_contain_text("43,200")
                 for n, item in enumerate(
                     [
                         "Independent calibration",

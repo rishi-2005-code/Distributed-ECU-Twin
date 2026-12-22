@@ -60,11 +60,39 @@ function industryPanel(r) {
       "M6 3h12v18H6z M9 8h6m-6 4h6m-6 4h3",
       "M3 4h18v6H3z M3 14h18v6H3z M7 7h2m-2 10h2",
     ];
+    const sample = r.examples;
+    const figures = sample
+      ? [
+          [
+            "PCB design review",
+            fmt(sample.design.drc_violations) + " DRC violations",
+            fmt(sample.design.unconnected) +
+              " unconnected pads · fabrication pending",
+          ],
+          [
+            "Illustrative calculation",
+            fmt(sample.commercial.reduction.change_kwh) + " kWh reduction",
+            fmt(sample.commercial.reduction.expected_kwh) +
+              " → " +
+              fmt(sample.commercial.reduction.observed_kwh) +
+              " kWh · same pumped volume",
+          ],
+          [
+            "Accelerated queue replay",
+            fmt(sample.deployment.delivered) + " readings delivered",
+            fmt(sample.deployment.duplicate_rows) +
+              " duplicates · " +
+              fmt(sample.deployment.lost_acknowledgements) +
+              " lost acknowledgements",
+          ],
+        ]
+      : [];
     const cards = tracks
       .map(([, rows], i) => {
         const n = rows.filter((x) => x.status === "Accepted").length;
         return `<section class="box iv-card"><div class="iv-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[i]}"/></svg><h2>${headings[i]}</h2></div>
-    <div class="iv-count"><strong>${n} / ${rows.length}</strong> checks accepted</div>
+    ${sample ? `<div class="iv-demo"><small>${E(figures[i][0])}</small><strong>${E(figures[i][1])}</strong><span>${E(figures[i][2])}</span></div>` : ""}
+    <div class="iv-accepted"><strong>Field approvals</strong><span>${n} of ${rows.length}</span></div>
     <div class="iv-steps">${rows.map((x) => `<i class="${E(x.status)}"></i>`).join("")}</div>
     ${rows.map((x) => `<div class="iv-item"><span>${E(x.label)}</span>${cell(x.status)}</div>`).join("")}</section>`;
       })

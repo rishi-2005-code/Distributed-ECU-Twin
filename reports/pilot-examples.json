@@ -1,0 +1,53 @@
+{
+  "design": {
+    "board_sha256": "4d0dc23f823b47e6bf84c48a0d43dcb0b450723eb3350acb7d993e8ff0754e2c",
+    "drc_violations": 0,
+    "unconnected": 0
+  },
+  "commercial": {
+    "reduction": {
+      "start": 1703980800,
+      "end": 1704153600,
+      "days": 1,
+      "intervention": 1704067200,
+      "tariff": 8.1,
+      "cost": 120,
+      "bands": 1,
+      "coverage": 1.0,
+      "expected_kwh": 96.0,
+      "observed_kwh": 72.0,
+      "change_kwh": 24.0,
+      "gross_inr": 194.4,
+      "net_inr": 74.4,
+      "payback_months": 0.02
+    },
+    "increase": {
+      "start": 1703980800,
+      "end": 1704153600,
+      "days": 1,
+      "intervention": 1704067200,
+      "tariff": 8.1,
+      "cost": 120,
+      "bands": 1,
+      "coverage": 1.0,
+      "expected_kwh": 96.0,
+      "observed_kwh": 120.0,
+      "change_kwh": -24.0,
+      "gross_inr": -194.4,
+      "net_inr": -314.4,
+      "payback_months": null
+    }
+  },
+  "deployment": {
+    "days_simulated": 30,
+    "interval_s": 60,
+    "stored": 43200,
+    "delivered": 43200,
+    "queue_reopens": 1,
+    "lost_acknowledgements": 6,
+    "duplicate_rows": 0,
+    "remaining": 0,
+    "scope": "Accelerated synthetic timestamps on one host. SQLite disk queue, in-memory receiver and loopback transport. No network availability, field endurance or power-loss claim."
+  },
+  "scope": "Engineering examples only. These records never count as field approvals."
+}

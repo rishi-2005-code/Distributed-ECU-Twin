@@ -4,6 +4,7 @@ import json
 import re
 import time
 
+from ..data import ROOT
 from ..fleet.analysis import number
 from ..fleet.services import pilot
 from ..fleet.store import code, count, dump, note, sha
@@ -347,6 +348,9 @@ def review(s, k):
         checks["Deployment"][-1]["status"] = "Expired"
     return dict(
         targets=targets,
+        examples=json.loads((ROOT / "reports/pilot-examples.json").read_text())
+        if s.demo
+        else None,
         orders=s.many(
             "SELECT o.id,o.provider,o.reference,r.status,r.updated FROM outgoing o JOIN jobs j ON j.id=o.job JOIN remote_jobs r ON o.id=r.item WHERE j.asset=? ORDER BY r.updated DESC LIMIT 20",
             (k,),
