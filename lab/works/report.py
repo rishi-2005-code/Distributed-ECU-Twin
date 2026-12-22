@@ -34,6 +34,16 @@ def analyze(data):
         digest=sha(data),
         findings=[],
     )
+    if "station" in data:
+        try:
+            spec = data["station"]
+            for field in ("evaluation_head_m", "storage_m3", "target_m3h"):
+                if field not in spec:
+                    raise ValueError("Check station field " + field)
+            if "rain_mm" not in spec["weather"]:
+                raise ValueError("Supply hourly rain forecast")
+        except (KeyError, TypeError) as err:
+            raise ValueError("Check station and weather fields") from err
     for name, fn in MODULES.items():
         if name not in data:
             continue

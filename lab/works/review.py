@@ -105,6 +105,8 @@ def queue(s):
 
 def handle(s, op, p, actor):
     if op == "incident":
+        if p.get("origin") != "import":
+            raise ValueError("Attach an imported incident with a source reference")
         key = s.asset(p["asset"])["id"]
         raw = np.array(
             [series(row, 10, -1e6, 1e6) for row in items(p["frame"], 16, 16)],

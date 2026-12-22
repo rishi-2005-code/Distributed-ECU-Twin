@@ -1,0 +1,79 @@
+{
+  "device": "station01",
+  "version": 1,
+  "seconds": 60,
+  "max_age_s": 90,
+  "skew_s": 1,
+  "tags": {
+    "rpm": {
+      "node": "rpm"
+    },
+    "temp_c": {
+      "node": "temp_c"
+    },
+    "kw": {
+      "node": "kw"
+    },
+    "amps": {
+      "node": "amps"
+    },
+    "vibration_mg": {
+      "node": "vibration_mg"
+    }
+  },
+  "image": {
+    "master": "GM1",
+    "max_offset_ns": 500,
+    "max_skew_ns": 200,
+    "frames": [
+      {
+        "protocol": "EtherCAT",
+        "length": 4,
+        "channels": [
+          {
+            "tag": "rpm",
+            "at": 0,
+            "format": "u16",
+            "scale": 1
+          },
+          {
+            "tag": "amps",
+            "at": 2,
+            "format": "u16",
+            "scale": 0.1
+          }
+        ]
+      },
+      {
+        "protocol": "PROFINET",
+        "length": 4,
+        "channels": [
+          {
+            "tag": "temp_c",
+            "at": 0,
+            "format": "u16",
+            "scale": 1
+          },
+          {
+            "tag": "kw",
+            "at": 2,
+            "format": "u16",
+            "scale": 0.01
+          }
+        ]
+      },
+      {
+        "protocol": "EtherNet/IP",
+        "length": 2,
+        "channels": [
+          {
+            "tag": "vibration_mg",
+            "at": 0,
+            "format": "u16",
+            "scale": 1
+          }
+        ]
+      }
+    ]
+  }
+}

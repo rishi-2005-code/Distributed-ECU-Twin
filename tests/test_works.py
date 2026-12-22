@@ -312,6 +312,7 @@ class Workflow(unittest.TestCase):
         for i, frame in enumerate(frames):
             request = dict(
                 asset="T-00" + str(i % 3 + 1),
+                origin="import",
                 reference="Capture",
                 frame=frame[:16].tolist(),
             )
@@ -335,3 +336,57 @@ class Workflow(unittest.TestCase):
         )
         self.assertFalse(self.s.many("SELECT * FROM models"))
         self.assertTrue(self.s.audit()["entries"])
+
+
+class GatewayFlow(unittest.TestCase):
+    def test_approved_profile_to_durable_queue(self):
+        import sqlite3
+        import tempfile
+        from pathlib import Path
+        from types import SimpleNamespace
+
+        from lab.data import ROOT
+        from lab.works.cli import run
+
+        folder = ROOT / "examples/works"
+        frames = json.loads((folder / "frames.json").read_text())
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            a = SimpleNamespace(
+                task="queue",
+                config=folder / "profile.json",
+                input=base / "raw.json",
+                spool=base / "queue.sqlite",
+            )
+            a.input.write_text(dump(frames))
+            with self.assertRaises(ValueError):
+                run(a)
+            self.assertFalse(a.spool.exists())
+            frames["origin"] = "import"
+            with patch("time.time", return_value=2), patch("builtins.print"):
+                a.input.write_text(dump(frames))
+                run(a)
+                run(a)
+                frames["frames"][0]["scale"] = 22
+                a.input.write_text(dump(frames))
+                with self.assertRaises(ValueError):
+                    run(a)
+            conn = sqlite3.connect(a.spool)
+            try:
+                rows = conn.execute("SELECT payload FROM spool").fetchall()
+                self.assertEqual(len(rows), 1)
+                point = json.loads(rows[0][0])["reading"]
+                self.assertAlmostEqual(point["amps"], 9.6)
+                self.assertAlmostEqual(point["kw"], 4.5)
+                self.assertEqual(point["rpm"], 1460)
+            finally:
+                conn.close()
+
+    def test_holdout_excluded_from_fitting(self):
+        spec = ex.station()
+        old = station.study(spec)
+        spec["intervals"][-1]["inlet_m3h"] += 24
+        result = station.study(spec)
+        self.assertEqual(old["scale"], result["scale"])
+        self.assertIsNone(result["forecast"])
+        self.assertGreater(result["proposed_mae_m3h"], old["proposed_mae_m3h"])

@@ -1,0 +1,29 @@
+{
+  "origin": "synthetic",
+  "frames": [
+    {
+      "good": true,
+      "locked": true,
+      "local_ns": 1000000000,
+      "offset_ns": 10,
+      "master": "GM1",
+      "hex": "b4056000"
+    },
+    {
+      "good": true,
+      "locked": true,
+      "local_ns": 1000000020,
+      "offset_ns": 10,
+      "master": "GM1",
+      "hex": "003d01c2"
+    },
+    {
+      "good": true,
+      "locked": true,
+      "local_ns": 1000000040,
+      "offset_ns": 10,
+      "master": "GM1",
+      "hex": "f401"
+    }
+  ]
+}

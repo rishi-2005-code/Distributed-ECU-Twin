@@ -555,7 +555,12 @@ function engineeringPanel(packet) {
           const input = JSON.parse(await file.text());
           return k === "upload"
             ? api("attach_study", { asset, ...p, input })
-            : api("incident", { asset, ...p, frame: input.frame });
+            : api("incident", {
+                asset,
+                ...p,
+                origin: input.origin,
+                frame: input.frame,
+              });
         },
       );
     }
