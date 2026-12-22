@@ -1,4 +1,4 @@
-name: ECU validation
+name: NeuroTwin Industrial Intelligence
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -13,6 +13,9 @@ jobs:
       - run: python -m pip install -r requirements.txt "onnxruntime>=1.20,<2"
       - run: make test
       - run: python -m lab neuro commission > build/commission.json && python -m lab neuro study > build/study.json
+      - run: |
+          python -m tools.check_bearing_intervals > build/bearing-intervals.json
+          python -m tools.queue_replay > build/queue-replay.json
       - run: make campaign
       - run: ./build/endurance 8640000 > build/endurance.json
       - run: python tools/dbc.py && git diff --exit-code hardware/ecu.dbc
@@ -26,6 +29,11 @@ jobs:
           path: |
             build/NeuroTwin-Industrial-Intelligence-Bench.html
             build/NeuroTwin-Industrial-Intelligence.html
+            build/industry.png
+            build/industry-mobile.png
+            build/dashboard.png
+            build/queue-replay.json
+            build/bearing-intervals.json
             build/neuro.png
             build/commission.json
             build/study.json

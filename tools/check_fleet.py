@@ -30,6 +30,7 @@ def check(browser, host, offline):
             page.screenshot(path="build/operations-mobile.png")
         for tab in (
             "overview",
+            "industry",
             "stock",
             "pilot",
             "line",
@@ -43,6 +44,7 @@ def check(browser, host, offline):
                 dict(
                     overview="Plant layout",
                     work="Maintenance queue",
+                    industry="Physical hardware",
                     stock="Spare parts",
                     pilot="Pilot scorecard",
                     lab="What-if",
@@ -55,6 +57,30 @@ def check(browser, host, offline):
                 tab,
                 mobile,
             )
+            if tab == "industry":
+                for n, item in enumerate(
+                    [
+                        "Independent calibration",
+                        "Customer acceptance plan",
+                        "Read-only gateway test",
+                    ]
+                ):
+                    expect(page.locator(".iv-card").nth(n)).to_contain_text(item)
+                page.screenshot(
+                    path="build/industry" + ("-mobile" if mobile else "") + ".png",
+                    full_page=True,
+                )
+                for panel, title in [
+                    ("signals", "Sensor agreement"),
+                    ("savings", "Matched operating windows"),
+                    ("records", "Evidence register"),
+                    ("checks", "Physical hardware"),
+                ]:
+                    page.click('[data-panel="' + panel + '"]')
+                    expect(page.locator("#industry-view")).to_contain_text(title)
+                    assert page.evaluate(
+                        "document.documentElement.scrollWidth<=innerWidth"
+                    )
             if tab == "neuro":
                 expect(page.locator("#nt-remaining")).to_contain_text("200 min")
                 expect(page.locator(".nt-kpis")).to_contain_text("11:25")
@@ -131,6 +157,8 @@ def check(browser, host, offline):
     preview = popup.value
     expect(preview.locator("#passport")).to_contain_text("P-001")
     expect(preview.locator("#notice")).to_contain_text("snapshot")
+    preview.click('[data-tab="industry"]')
+    expect(preview.locator("#body")).to_contain_text("Commercial readiness")
     preview.click('[data-tab="line"]')
     expect(preview.locator("#sequence")).to_contain_text("Overflow")
     preview.click('[data-tab="plan"]')

@@ -27,6 +27,7 @@ def fleet_document():
             for k in ids
         }
         obj = dict(
+            industry={k: store.call("industry", dict(asset=k)) for k in ids},
             plant=store.call("plant"),
             neuro=[
                 store.call("neuro", spec)
@@ -74,7 +75,7 @@ def fleet_document():
         html = html.replace(
             '<script src="three.js"></script>', "<script>" + bundle + "</script>"
         )
-        for name in ("line", "planning", "works", "neuro"):
+        for name in ("line", "planning", "works", "neuro", "industry"):
             html = html.replace(
                 f'<script src="{name}.js"></script>',
                 "<script>" + (web / f"{name}.js").read_text() + "</script>",

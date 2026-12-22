@@ -43,6 +43,7 @@ def test(browser, url, mobile):
         expect(page.locator("#freeze")).to_contain_text("Telemetry timeout")
         page.select_option("#case", "drag")
         expect(page.locator("#finding")).to_contain_text("Shaft friction")
+        page.screenshot(path="build/dashboard.png", full_page=True)
     for name in ["bench", "pump", "service", "bench"]:
         page.click(f'[data-view="{name}"]')
         if name == "pump":
@@ -76,9 +77,20 @@ if __name__ == "__main__":
             executable_path=os.getenv("CHROME_BIN"), args=["--no-sandbox"]
         )
         with server() as served:
-            for url in [served, Path("build/NeuroTwin-Industrial-Intelligence-Bench.html").resolve().as_uri()]:
+            for url in [
+                served,
+                Path("build/NeuroTwin-Industrial-Intelligence-Bench.html")
+                .resolve()
+                .as_uri(),
+            ]:
                 for mobile in [False, True]:
                     test(browser, url, mobile)
-            check(browser, served, Path("build/NeuroTwin-Industrial-Intelligence-Bench.html").resolve().as_uri())
+            check(
+                browser,
+                served,
+                Path("build/NeuroTwin-Industrial-Intelligence-Bench.html")
+                .resolve()
+                .as_uri(),
+            )
         visit(browser)
         browser.close()

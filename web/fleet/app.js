@@ -43,6 +43,7 @@ let token = "",
   activeJob = 0;
 const titles = {
   overview: "Fleet overview",
+  industry: "Industrial readiness",
   work: "Work orders",
   stock: "Parts & ERP",
   lab: "Twin & copilot",
@@ -92,6 +93,7 @@ function flash(text) {
 }
 async function api(op, params = {}) {
   if (offline) {
+    if (op === "industry") return offline.industry[params.asset];
     if (op === "neuro") return offline.neuro[0];
     if (op === "plant") return offline.plant;
     if (op === "network") return offline.network;
@@ -579,6 +581,11 @@ async function render(refresh = false) {
         '<section class="box"><h2>No assets registered</h2><p>Register a machine to begin, then import audited measurements on the host.</p></section>';
       return;
     }
+    if (tab === "industry") {
+      const packet = await api("industry", { asset: selected });
+      if (id === epoch) industryPanel(packet);
+      return;
+    }
     if (tab === "overview" || tab === "lab") {
       const a = await api("passport", { asset: selected });
       if (id !== epoch) return;
@@ -901,7 +908,15 @@ function openWorkspace() {
 }
 (async () => {
   try {
-    demo = !!offline || (await (await fetch("info")).json()).demo;
+    const profile = offline
+      ? { demo: true }
+      : await (await fetch("info")).json();
+    demo = profile.demo;
+    if (profile.brand) {
+      document.querySelector(".head strong").textContent = profile.brand;
+      document.title = "Plant operations · " + profile.brand;
+      document.documentElement.style.setProperty("--teal", profile.accent);
+    }
     if (demo) {
       role = "admin";
       openWorkspace();
