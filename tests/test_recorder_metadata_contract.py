@@ -1,5 +1,7 @@
 import unittest
+
 from lab.bench import check_meta
+
 
 class RecorderMetadataTests(unittest.TestCase):
     def test_valid(self):
