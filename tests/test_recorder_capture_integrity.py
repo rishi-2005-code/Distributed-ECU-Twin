@@ -2,7 +2,9 @@ import binascii
 import tempfile
 import unittest
 from pathlib import Path
-from lab.bench import record,audit
+
+from lab.bench import audit, record
+
 
 def idle_rows():
     for i in range(300):
