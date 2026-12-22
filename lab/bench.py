@@ -23,8 +23,13 @@ IDENTITY = "ID recorder-v1"
 
 
 def check_meta(meta):
+    required = {"origin", "mode", "asset", "seconds", "hours"}
+    if not isinstance(meta, dict) or not required.issubset(meta):
+        raise ValueError("Incomplete capture metadata")
     if (
-        meta["origin"] not in ("serial", "synthetic")
+        not isinstance(meta["asset"], str)
+        or type(meta["seconds"]) is not int
+        or meta["origin"] not in ("serial", "synthetic")
         or meta["mode"] not in ("idle", "rotation")
         or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}", meta["asset"])
         or not 3 <= meta["seconds"] <= 600
@@ -33,7 +38,9 @@ def check_meta(meta):
             "Invalid capture metadata. Use a short asset ID and 3 to 600 seconds."
         )
     hours = meta["hours"]
-    if hours is not None and (not math.isfinite(hours) or hours < 0):
+    if hours is not None and (
+        type(hours) not in (int, float) or not math.isfinite(hours) or hours < 0
+    ):
         raise ValueError("Supply actual nonnegative operating hours")
 
 
