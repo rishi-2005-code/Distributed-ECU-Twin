@@ -670,7 +670,7 @@ class Store:
             try:
                 return dict(**study(**(p or {})), firmware=commission())
             except TypeError as err:
-                raise ValueError("Check the NeuroTwin scenario fields") from err
+                raise ValueError("Check the plant scenario fields") from err
         if op == "fleet" and not self.demo:
             self.tick()
         with self.lock, self.db:

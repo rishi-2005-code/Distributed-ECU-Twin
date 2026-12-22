@@ -49,5 +49,5 @@ with ZipFile("build/review-files.zip", "w", ZIP_DEFLATED, compresslevel=9) as z:
         z.write(entry, entry.relative_to(root))
     z.writestr(
         "REVIEW.txt",
-        "Unbuilt educational concept. Check actual parts, isolation, mounting, cable access, guarding and protection before fabrication or power. Dimensions in mm. See hardware/bench/README.md in Distributed-ECU-Twin.\n",
+        "Unbuilt educational concept. Check actual parts, isolation, mounting, cable access, guarding and protection before fabrication or power. Dimensions in mm. See hardware/bench/README.md in NeuroTwin Industrial Intelligence.\n",
     )

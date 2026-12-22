@@ -38,7 +38,7 @@ def main():
             "authorizations",
             {
                 "orgID": bucket["orgID"],
-                "description": "ECU lab " + scope,
+                "description": "NeuroTwin Industrial Intelligence " + scope,
                 "permissions": [
                     {
                         "action": scope,

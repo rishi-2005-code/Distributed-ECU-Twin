@@ -18,7 +18,7 @@ Open [the fleet workspace](http://127.0.0.1:8780/fleet/). The same demo is avail
 4. Log repair notes and cost. Checking recovery now should fail. Choose **Simulate recovery** and **Check recovery**. The three new observations close the order. This button exists only in training mode. Refresh **Pilot & devices** to review the results.
 5. Try the sensor job on **M-005**. Its site initially lacks a SENSOR part. Receive stock at the correct site and reserve it. Check that another technician booking cannot overlap this one.
 
-For a read-only presentation use `make offline` and open `build/ECU-Demo.html`. Fleet opens in a new tab. Static QR codes contain asset identifiers. Data entry, scenario calculations, model changes, the copilot and external calls need the local service.
+For a read-only presentation use `make offline` and open `build/NeuroTwin-Industrial-Intelligence-Bench.html`. Fleet opens in a new tab. Static QR codes contain asset identifiers. Data entry, scenario calculations, model changes, the copilot and external calls need the local service.
 
 ## Start with an empty site
 

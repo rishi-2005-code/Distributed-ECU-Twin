@@ -76,9 +76,9 @@ if __name__ == "__main__":
             executable_path=os.getenv("CHROME_BIN"), args=["--no-sandbox"]
         )
         with server() as served:
-            for url in [served, Path("build/ECU-Demo.html").resolve().as_uri()]:
+            for url in [served, Path("build/NeuroTwin-Industrial-Intelligence-Bench.html").resolve().as_uri()]:
                 for mobile in [False, True]:
                     test(browser, url, mobile)
-            check(browser, served, Path("build/ECU-Demo.html").resolve().as_uri())
+            check(browser, served, Path("build/NeuroTwin-Industrial-Intelligence-Bench.html").resolve().as_uri())
         visit(browser)
         browser.close()

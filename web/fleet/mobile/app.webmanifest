@@ -1,6 +1,6 @@
 {
-  "name": "ECU Field Service",
-  "short_name": "ECU Field",
+  "name": "NeuroTwin Industrial Intelligence · Field service",
+  "short_name": "NeuroTwin",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

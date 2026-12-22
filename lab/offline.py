@@ -118,11 +118,11 @@ def build(path):
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page, encoding="utf-8")
-    path.with_name("NeuroTwin.html").write_text(
+    path.with_name("NeuroTwin-Industrial-Intelligence.html").write_text(
         pack["fleetDocument"].replace("<body>", '<body data-start="neuro">', 1),
         encoding="utf-8",
     )
 
 
 if __name__ == "__main__":
-    build(ROOT / "build" / "ECU-Demo.html")
+    build(ROOT / "build" / "NeuroTwin-Industrial-Intelligence-Bench.html")

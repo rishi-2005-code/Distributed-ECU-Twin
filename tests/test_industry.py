@@ -332,7 +332,7 @@ class Experiments(unittest.TestCase):
                     "bomFormat": "CycloneDX",
                     "metadata": {
                         "component": {
-                            "name": "Distributed-ECU-Twin-controller",
+                            "name": "NeuroTwin-Industrial-Intelligence-controller",
                             "type": "firmware",
                             "hashes": [{"alg": "SHA-256", "content": digest(image)}],
                         }

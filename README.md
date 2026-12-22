@@ -1,18 +1,18 @@
-# Distributed ECU Twin
+# NeuroTwin Industrial Intelligence
 
 **Can a speed controller hide a failing motor?** In the shaft friction experiment the controller holds 1,800 rpm while the motor draws more current. A separate physics model estimates how a healthy machine would respond to the same drive command. The difference helps a classifier spot degradation before any protection trips.
 
 This laboratory project combines a DC motor–generator simulator, a three-phase induction pump model, ESP32 firmware, CAN hardware-in-the-loop (HIL) tooling, adaptive digital twins, on-device inference and MATLAB/Simulink replay.
 
-[NeuroTwin experiments](docs/neuro.md) · [Plant twin and planning](docs/plant.md) · [Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/workflows/verify.yml)
+[NeuroTwin Industrial Intelligence experiments](docs/neuro.md) · [Plant twin and planning](docs/plant.md) · [Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/workflows/verify.yml)
 
 ## How early must the conveyor restart?
 
-Open **Fleet ↗ → NeuroTwin**. At 08:08, the digital twin predicts a spill at 11:28 if the jam continues. Try clearing it at 11:26. The line still overflows as downstream equipment recovers. In this simulation the last spill-free clearance is **11:25**.
+Open **Fleet ↗ → Simulation**. At 08:08, the digital twin predicts a spill at 11:28 if the jam continues. Try clearing it at 11:26. The line still overflows as downstream equipment recovers. In this simulation the last spill-free clearance is **11:25**.
 
 [Run the experiment](docs/neuro.md) to compare five scheduling strategies, inspect the graph model's diagnosis, simulate controller failover and review the battery and maintenance costs. The [commissioning report](reports/neuro-commission.json) shows which targets the simulated plant misses.
 
-![NeuroTwin replay and controller comparison](docs/neuro.png)
+![NeuroTwin Industrial Intelligence replay and controller comparison](docs/neuro.png)
 
 ## Start on macOS or Linux
 
@@ -26,7 +26,7 @@ make test
 make demo
 ```
 
-Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting. The web interface runs locally and has no actuator control endpoint. Stop the server with Control-C. For a self-contained presentation, run `make offline`. Open `build/NeuroTwin.html` for six plant scenarios or `build/ECU-Demo.html` for the complete dashboard. The latter includes 11 DC scenarios at 1,800 rpm, six pump experiments, replay, FFT, spectrograms, local maintenance references, CSV export and a read-only fleet snapshot with a treatment-line replay.
+Open [the local dashboard](http://127.0.0.1:8765) once the models finish fitting. The web interface runs locally and has no actuator control endpoint. Stop the server with Control-C. For a self-contained presentation, run `make offline`. Open `build/NeuroTwin-Industrial-Intelligence.html` for six plant scenarios or `build/NeuroTwin-Industrial-Intelligence-Bench.html` for the complete dashboard. The latter includes 11 DC scenarios at 1,800 rpm, six pump experiments, replay, FFT, spectrograms, local maintenance references, CSV export and a read-only fleet snapshot with a treatment-line replay.
 
 ### A three-minute demonstration
 

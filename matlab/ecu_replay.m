@@ -34,7 +34,7 @@ result=table((D.ms-D.ms(1))/1000,D.rpm,prediction(:,1),D.bus_a,prediction(:,2), 
     D.temp_c,prediction(:,3),D.rpm-prediction(:,1), ...
     'VariableNames',{'s','rpm','twin_rpm','amp','twin_amp','temp','twin_temp','speedResidual'});
 if showPlots
-    figure('Name','ECU Twin replay');
+    figure('Name','NeuroTwin Industrial Intelligence replay');
     tiledlayout(3,1);
     units={'Shaft speed (rpm)','Bus current (A)','Temperature (deg C)'};
     obs=[D.rpm D.bus_a D.temp_c];

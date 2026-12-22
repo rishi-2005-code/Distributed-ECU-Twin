@@ -36,7 +36,7 @@ def main():
         )
     firmware = {
         "type": "firmware",
-        "name": "Distributed-ECU-Twin-" + role,
+        "name": "NeuroTwin-Industrial-Intelligence-" + role,
         "hashes": [
             {
                 "alg": "SHA-256",

@@ -1,6 +1,6 @@
-# NeuroTwin experiments
+# NeuroTwin Industrial Intelligence experiments
 
-A conveyor jams at 08:00. How much time is left before the wet well spills, and how early must the conveyor restart to prevent it? NeuroTwin follows the blockage back through a screen, two cutters, a buffer and two pumps. The treatment line, motor data and fault histories in these experiments are simulated. The web application never sends an actuator command.
+A conveyor jams at 08:00. How much time is left before the wet well spills, and how early must the conveyor restart to prevent it? NeuroTwin Industrial Intelligence follows the blockage back through a screen, two cutters, a buffer and two pumps. The treatment line, motor data and fault histories in these experiments are simulated. The web application never sends an actuator command.
 
 ## Run the demo
 
@@ -11,14 +11,14 @@ make all
 python -m lab fleet demo
 ```
 
-Visit [Plant operations](http://127.0.0.1:8780/fleet/) and select **NeuroTwin**. The main motor dashboard also links here through **Fleet ↗**. For a presentation without a server, run `make offline` and open `build/NeuroTwin.html` in a browser. That file includes six selectable replays. Custom calculations and the fleet copilot require the local service.
+Visit [Plant operations](http://127.0.0.1:8780/fleet/) and select **Simulation**. The main motor dashboard also links here through **Fleet ↗**. For a presentation without a server, run `make offline` and open `build/NeuroTwin-Industrial-Intelligence.html` in a browser. That file includes six selectable replays. Custom calculations and the fleet copilot require the local service.
 
 1. Start with the five-hour conveyor jam. Drag to rotate the plant, then press **Play**. Red shows lost drives or a jammed conveyor. Watch the screen fill and the upstream stages lose capacity.
 2. Compare **Thermal estimate** with **Vibration proxy**. Heating follows a simplified duty model. The animation exaggerates vibration for visibility. Both overlays are illustrative. Browsers without WebGL use a projected diagram.
 3. Change the duration from 300 to 180 minutes and click **Run study**, or choose the three-hour offline case. The outcome changes from 17.123 m³ spilled to zero. The forecast at 08:08 stays the same because the first eight minutes are identical.
 4. Compare **Control**, **Power & costs**, **Motor calibration** and **ECU tests**. **Export study** saves a JSON record of the scenario and results.
 
-![NeuroTwin replay with the jammed conveyor, motor status and control alternatives](neuro.png)
+![NeuroTwin Industrial Intelligence replay with the jammed conveyor, motor status and control alternatives](neuro.png)
 
 ## Read the countdown
 
@@ -143,7 +143,7 @@ addpath('matlab')
 check_neuro('build/line.csv','reports/neuro-example.json')
 ```
 
-[The independent replay](../matlab/check_neuro.m) checks grid energy, cost and the battery trajectory and writes `build/NeuroStorageReplay.slx`.
+[The independent replay](../matlab/check_neuro.m) checks grid energy, cost and the battery trajectory and writes `build/NeuroTwinStorageReplay.slx`.
 
 ## Package the study service
 

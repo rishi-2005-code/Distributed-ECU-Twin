@@ -24,8 +24,8 @@ jobs:
         with:
           name: offline-demo-and-metrics
           path: |
-            build/ECU-Demo.html
-            build/NeuroTwin.html
+            build/NeuroTwin-Industrial-Intelligence-Bench.html
+            build/NeuroTwin-Industrial-Intelligence.html
             build/neuro.png
             build/commission.json
             build/study.json
@@ -108,8 +108,8 @@ jobs:
         with:
           name: simulink-replay
           path: |
-            build/DistributedECUReplay.slx
-            build/NeuroStorageReplay.slx
+            build/NeuroTwinIndustrialIntelligenceReplay.slx
+            build/NeuroTwinStorageReplay.slx
           if-no-files-found: error
 
   neuro:

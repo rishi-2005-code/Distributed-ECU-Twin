@@ -45,7 +45,10 @@ def metadata(image, role, version, sbom):
     if (
         bom.get("bomFormat") != "CycloneDX"
         or component.get("type") != "firmware"
-        or component.get("name") != "Distributed-ECU-Twin-" + role
+        # Accept historical inventories with their original signed component ID.
+        or component.get("name") not in {
+            "NeuroTwin-Industrial-Intelligence-" + role, "Distributed-ECU-Twin-" + role
+        }
         or {"alg": "SHA-256", "content": digest(image)}
         not in component.get("hashes", [])
     ):

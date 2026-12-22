@@ -47,7 +47,7 @@ const titles = {
   stock: "Parts & ERP",
   lab: "Twin & copilot",
   pilot: "Pilot & devices",
-  neuro: "NeuroTwin",
+  neuro: "Plant simulation",
   line: "Sewage treatment plant",
   plan: "Production & planning",
 };

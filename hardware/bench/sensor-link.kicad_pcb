@@ -2069,7 +2069,7 @@
 			)
 		)
 	)
-	(gr_text "ECU TWIN   /   SENSOR LINK   01"
+	(gr_text "NEUROTWIN INDUSTRIAL INTELLIGENCE  /  SENSOR 01"
 		(at 138 83 0)
 		(layer "F.SilkS")
 		(uuid "d4173a1a-c3ac-464a-a7dd-9689a204ed06")

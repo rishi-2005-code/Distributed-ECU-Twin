@@ -91,7 +91,7 @@ class Site(unittest.TestCase):
                     "metadata": {
                         "component": {
                             "type": "firmware",
-                            "name": "Distributed-ECU-Twin-wireless",
+                            "name": "NeuroTwin-Industrial-Intelligence-wireless",
                             "hashes": [{"alg": "SHA-256", "content": digest(image)}],
                         }
                     },

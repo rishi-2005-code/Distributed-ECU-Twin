@@ -1,4 +1,4 @@
-const name = "ecu-field-shell-v1";
+const name = "ecu-field-shell-v2";
 const files = ["./", "field.js", "app.css", "app.webmanifest", "icon.svg"];
 const urls = files.map((x) => new URL(x, self.registration.scope).href);
 self.addEventListener("install", (e) =>

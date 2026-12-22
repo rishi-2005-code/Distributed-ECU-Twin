@@ -23,7 +23,7 @@ assert(abs(sum(grid)/60-E.grid)<.001,'Grid demand differs');
 assert(abs(sum(grid.*(6+6*D.peak))/60-E.cost)<.001,'Electricity bill differs');
 assert(abs(soc(end)-E.final_kwh)<.001,'Final charge differs');
 assert(min(soc)>=.1*capacity-1e-8 && max(soc)<=.9*capacity+1e-8);
-model='NeuroStorageReplay';
+model='NeuroTwinStorageReplay';
 load_system('simulink');
 new_system(model);
 guard=onCleanup(@()close_system(model,0));

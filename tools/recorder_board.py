@@ -94,6 +94,6 @@ for i, pin in enumerate(signals):
     else:
         x = xs[i - 1]
         trace(pin, (12, y), (x - 2, y), (x, y - 2), (x, 15.08))
-legend("ECU TWIN   /   SENSOR LINK   01", 38, 3, 1)
+legend("NEUROTWIN INDUSTRIAL INTELLIGENCE  /  SENSOR 01", 38, 3, 1)
 legend("3V3 SIGNALS ONLY     -     NO MOTOR CURRENT", 38, 30, 1.05)
 pcb.SaveBoard(str(Path("hardware/bench/sensor-link.kicad_pcb")), board)

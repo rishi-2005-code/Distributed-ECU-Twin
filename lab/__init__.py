@@ -1,1 +1,1 @@
-"""Distributed ECU Twin. All monitoring is advisory and read-only."""
+"""NeuroTwin Industrial Intelligence. All monitoring is advisory and read-only."""

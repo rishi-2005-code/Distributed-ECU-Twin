@@ -2,7 +2,7 @@ function path = build_ecu_twin(csvPath,destination)
 % Build an inspectable Simulink replay using standard blocks. Run from repo root.
 if nargin<2, destination=fullfile(pwd,'build'); end
 if ~isfolder(destination), mkdir(destination); end
-model='DistributedECUReplay';
+model='NeuroTwinIndustrialIntelligenceReplay';
 path=fullfile(destination,[model '.slx']);
 assert(~isfile(path) && ~bdIsLoaded(model),'Choose an empty destination and close any existing model');
 D=readtable(csvPath);

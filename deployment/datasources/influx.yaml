@@ -1,6 +1,6 @@
 apiVersion: 1
 datasources:
-  - name: ECU lab
+  - name: NeuroTwin Industrial Intelligence
     type: influxdb
     uid: ecu
     access: proxy
