@@ -12,7 +12,7 @@ from scipy.io import wavfile
 from ..current_net import features, infer
 from ..rotating import read_burst
 
-KINDS = ("thermal", "visual", "sound", "current")
+KINDS = ("thermal", "visual", "sound", "current", "vibration")
 
 
 def region(mask):

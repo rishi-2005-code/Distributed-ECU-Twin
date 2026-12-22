@@ -129,8 +129,11 @@ def fit(rows):
         or any(r["flags"] for r in rows)
     ):
         raise ValueError("Need six reviewed healthy records at one operating point")
+    from ..pilot.condition import learn
+
     a = np.array([[r[k] for k in CHANNELS] for r in rows])
     return dict(
+        mask=learn(a),
         n=len(a),
         mean=a.mean(0).tolist(),
         variance=a.var(0).tolist(),
