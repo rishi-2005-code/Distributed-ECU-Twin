@@ -136,46 +136,22 @@ def rank(p, f):
 
 
 def inspect_csv(path, onset, candidate=None, onnx=False):
-    import csv
+    from ..pilot.onset import cascade, stream
 
-    keys = (
-        "wet",
-        "buffer",
-        "screen",
-        "in_m3h",
-        "pump_m3h",
-        "cut_m3h",
-        "out_m3h",
-        "kw",
-        "quality",
-        "levels",
-    )
     if type(onset) is not int or onset < 8 or onset > 1432:
         raise ValueError("Choose an observed onset with eight minutes on each side")
     series = []
-    with path.open(newline="") as stream:
-        for record in csv.DictReader(stream):
-            # The CLI writes whole-minute values as floats, native traces as integers.
-            t = float(record["minute"])
-            if not t.is_integer() or not 0 <= t < 1440:
-                raise ValueError("Expected a whole minute within the day")
-            if t < onset - 8:
-                continue
-            if t != onset - 8 + len(series):
-                raise ValueError("Non-contiguous observation time")
-            series.append([float(record[k]) for k in keys])
-            if len(series) == 16:
-                break
+    for t, row in stream(path):
+        if t < onset - 8:
+            continue
+        if t != onset - 8 + len(series):
+            raise ValueError("Non-contiguous observation time")
+        series.append(row)
+        if len(series) == 16:
+            break
     if len(series) != 16:
         raise ValueError("Capture lacks the required sixteen minutes")
     raw = np.asarray(series)
-    if (
-        np.any(raw[:, :9] < 0)
-        or np.any(raw[:, :3] > [20, 8, 4])
-        or np.any(raw[:, 8] > 1)
-        or not np.isin(raw[:, 9], np.arange(-1, 16)).all()
-    ):
-        raise ValueError("Check stage capacities, flow, quality and switch values")
     if onnx:
         try:
             import onnxruntime as ort
@@ -193,6 +169,9 @@ def inspect_csv(path, onset, candidate=None, onnx=False):
     return dict(
         source="Imported one-minute observations",
         onset=onset,
+        cascade=cascade(raw),
+        disposition="Review unknown" if answer["ambiguous"] else "Inspect candidate",
+        available_from=onset + 8,
         backend="ONNX Runtime" if onnx else ("candidate" if candidate else "NumPy"),
         **answer,
     )

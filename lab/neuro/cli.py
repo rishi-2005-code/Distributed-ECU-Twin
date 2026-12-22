@@ -35,7 +35,9 @@ def check_cases(spec):
 
 
 def add(subs):
-    p = subs.add_parser("neuro", help="NeuroTwin virtual experiments")
+    p = subs.add_parser(
+        "neuro", help="NeuroTwin Industrial Intelligence virtual experiments"
+    )
     p.set_defaults(handler=run)
     ops = p.add_subparsers(dest="action", required=True)
     for name in (
@@ -81,7 +83,13 @@ def add(subs):
             q.add_argument("capture", type=Path)
         if name == "diagnose":
             q.add_argument("capture", type=Path)
-            q.add_argument("--onset", required=True, type=int)
+            source = q.add_mutually_exclusive_group(required=True)
+            source.add_argument("--onset", type=int)
+            source.add_argument(
+                "--baseline",
+                type=Path,
+                help="Matched reference day for automatic onset detection",
+            )
             choice = q.add_mutually_exclusive_group()
             choice.add_argument("--onnx", action="store_true")
             choice.add_argument("--candidate", type=Path)
@@ -93,7 +101,18 @@ def execute(a):
     if a.action == "sweep":
         return sweep()
     if a.action == "diagnose":
-        return inspect_csv(a.capture, a.onset, a.candidate, a.onnx)
+        if not a.baseline:
+            return inspect_csv(a.capture, a.onset, a.candidate, a.onnx)
+        from ..pilot.onset import detect
+
+        event = detect(a.capture, a.baseline)
+        if event["onset"] is None:
+            return dict(event=event, disposition="No persistent departure")
+        if event["prior_minutes"] < 8 or event["onset"] > 1432:
+            return dict(event=event, disposition="Insufficient context")
+        return dict(
+            event=event, **inspect_csv(a.capture, event["onset"], a.candidate, a.onnx)
+        )
     if a.action == "identify":
         return identify(parse(a.capture.read_text()))
     if a.action == "monitor":
