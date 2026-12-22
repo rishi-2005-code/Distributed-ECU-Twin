@@ -1,5 +1,7 @@
 import unittest
+
 from lab.bench import digest
+
 
 class RecorderDigestTests(unittest.TestCase):
     def test_known_vector(self):
