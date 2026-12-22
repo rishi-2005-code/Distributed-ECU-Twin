@@ -138,3 +138,7 @@ Run and capture commands append to `runs/lab.sqlite`. Each CSV export replaces i
 **Verification boundary.** The software tests exercise the C++ core, three CAN firmware roles and the treatment-line serial parser with in-memory I/O, data pipeline and synthetic classifiers. All eleven PlatformIO targets have been cross-compiled. The [132-case campaign](reports/native-campaign.csv) uses mocked I/O, and the [24-hour endurance run](reports/endurance.json) uses accelerated simulated time. Real wiring, CAN deadlines, plant parameters, protection performance and model accuracy need bench measurements. MATLAB and Simulink have a separate verification job. The AI has no authority to move a motor or clear a fault.
 
 This is a teaching and research prototype for an isolated laboratory rig. Keep it off vehicles and operational machinery. Use independent hardware protection and a supervised test procedure before any powered experiment.
+
+## Recorder evidence troubleshooting
+
+See [recorder troubleshooting](docs/recorder-troubleshooting.md) for CRC, timing, sequence and integrity rejection guidance. The recorder tests use generated software fixtures to verify metadata rejection, bounds, digest checks, sequence discontinuity and modification detection. They do not demonstrate hardware readiness. Preserve rejected sessions as evidence; never rewrite a raw capture to force acceptance.
