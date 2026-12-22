@@ -1,0 +1,200 @@
+{
+  "scope": "Simulated single injected causes. Supplied onset. Not a site performance estimate.",
+  "training": 6400,
+  "order": [
+    "Normal flow",
+    "Pumping loss",
+    "Cutting loss",
+    "Conveyor jam",
+    "Inlet surge",
+    "Level signal fault",
+    "Shared power loss",
+    "Quality loss"
+  ],
+  "assessments": [
+    {
+      "seed": 5073,
+      "size": 480,
+      "offset": 1,
+      "original": 382,
+      "challenger": 401,
+      "agreed_confident": 352,
+      "correct_when_retained": 350,
+      "review": 128,
+      "confusion": [
+        [
+          56,
+          1,
+          1,
+          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          13,
+          43,
+          0,
+          0,
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          14,
+          1,
+          38,
+          4,
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          16,
+          0,
+          2,
+          42,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0
+        ],
+        [
+          13,
+          5,
+          0,
+          0,
+          0,
+          0,
+          42,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60
+        ]
+      ]
+    },
+    {
+      "seed": 650971,
+      "size": 1600,
+      "offset": 1.5,
+      "original": 1362,
+      "challenger": 1368,
+      "agreed_confident": 1257,
+      "correct_when_retained": 1252,
+      "review": 343,
+      "confusion": [
+        [
+          181,
+          2,
+          4,
+          13,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          38,
+          155,
+          0,
+          0,
+          0,
+          0,
+          7,
+          0
+        ],
+        [
+          37,
+          1,
+          146,
+          11,
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          42,
+          1,
+          1,
+          156,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          200,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          200,
+          0,
+          0
+        ],
+        [
+          37,
+          32,
+          1,
+          0,
+          0,
+          0,
+          130,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          200
+        ]
+      ]
+    }
+  ]
+}

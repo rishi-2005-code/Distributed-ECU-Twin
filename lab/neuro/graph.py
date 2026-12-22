@@ -166,7 +166,10 @@ def inspect_csv(path, onset, candidate=None, onnx=False):
     else:
         w = json.loads(candidate.read_text())["graph"] if candidate else None
         answer = rank(*infer(features(raw), w))
+    from ..works.inference import compare
+
     return dict(
+        second_reader=compare(raw, answer),
         source="Imported one-minute observations",
         onset=onset,
         cascade=cascade(raw),

@@ -12,6 +12,7 @@ from lab.bearings import SHA256, extract
 from lab.data import ROOT
 from lab.life import fit_forest, trends
 from lab.pilot.sensing import calibrate
+from lab.works.lifetime import relative_interval
 
 
 def evaluate(archive=None):
@@ -57,6 +58,7 @@ def evaluate(archive=None):
                     out.writerow([k, "XJTU-SY", part, t, p, end])
         report = calibrate(path)
     report.update(
+        relative=relative_interval(lengths),
         source=source["source"],
         archive_sha256=SHA256,
         model="Prefix vibration forest"
