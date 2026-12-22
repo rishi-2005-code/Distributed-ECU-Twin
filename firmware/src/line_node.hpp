@@ -3,6 +3,46 @@
 #include "process.hpp"
 #include "mcsa.hpp"
 #include "redundancy.hpp"
+#ifndef ARDUINO
+#include <chrono>
+#endif
+template<typename... Args>
+static void lineReply(const char *fmt, Args... args) {
+#ifdef ARDUINO_ARCH_STM32
+  char buffer[144];
+  int n = snprintf(buffer, sizeof(buffer), fmt, args...);
+  if (n>0 && n < int(sizeof(buffer))) Serial.print(buffer);
+#else
+  Serial.printf(fmt, args...);
+#endif
+}
+static uint32_t benchMicros() {
+#ifdef ARDUINO
+  return micros();
+#else
+  using namespace std::chrono;
+  return uint32_t(duration_cast<microseconds>(steady_clock::now().time_since_epoch()).count());
+#endif
+}
+static void measureNet() {
+  int32_t x[8], logits[4];
+  uint32_t sum = 0;
+  const uint32_t start = benchMicros();
+  for (int k=0;k<2048;++k) {
+    for (int i=0;i<8;++i) x[i]=(k*17+i*23+(k>>4)*i)&127;
+    int best=currentnet::predict(x,logits);
+    sum = sum*33u+uint32_t(logits[best])+uint32_t(best);
+  }
+  const uint32_t elapsed=benchMicros()-start;
+#ifdef ARDUINO_ARCH_STM32
+  const char *target="STM32H7";
+#elif defined(ARDUINO_ARCH_ESP32)
+  const char *target="ESP32";
+#else
+  const char *target="Host";
+#endif
+  lineReply("B %s 2048 %lu %lu 24\n",target,(unsigned long)elapsed,(unsigned long)sum);
+}
 static shadow::Voter voter;
 #ifdef ARDUINO_ARCH_ESP32
 #include <esp_task_wdt.h>
@@ -38,7 +78,7 @@ static void supervise(shadow::Pair sample) {
   if (sample.tick == -2) voter = shadow::Voter{};
   auto answer = voter.observe(sample);
 #endif
-  Serial.printf("V %d %d %d\n", answer.tick, answer.owner, answer.choice);
+  lineReply("V %d %d %d\n", answer.tick, answer.owner, answer.choice);
 }
 
 // An addressed HIL reply is an observation, never a physical motor command.
@@ -67,6 +107,10 @@ void loop() {
   char line[144] = {};
   size_t n = Serial.readBytesUntil('\n', line, sizeof(line) - 1);
   if (n == 0 || n == sizeof(line) - 1) return;
+  if (!strcmp(line, "BENCH")) {
+    measureNet();
+    return;
+  }
   if (!strcmp(line, "ID")) {
     Serial.println("ID process-hil-v1");
     return;
@@ -90,7 +134,7 @@ void loop() {
     for (int i = 0; i < 8; i++) features[i] = values[i];
     int label = currentnet::predict(features, logits);
     if (label >= 0)
-      Serial.printf("N %d %ld %ld %ld %ld\n", label, (long)logits[0], (long)logits[1],
+      lineReply("N %d %ld %ld %ld %ld\n", label, (long)logits[0], (long)logits[1],
                     (long)logits[2], (long)logits[3]);
     return;
   }
@@ -105,5 +149,5 @@ void loop() {
     return;
   auto v = process::decide(x);
   int mask = node ? 1 << (node - 1) : 15;
-  Serial.printf("R %d %d %d %d\n", node, x.minute, v.demand & mask, v.alarm);
+  lineReply("R %d %d %d %d\n", node, x.minute, v.demand & mask, v.alarm);
 }
