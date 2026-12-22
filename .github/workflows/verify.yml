@@ -16,6 +16,10 @@ jobs:
       - run: |
           python -m tools.check_bearing_intervals > build/bearing-intervals.json
           python -m tools.queue_replay > build/queue-replay.json
+          python -m tools.works_study > build/diagnosis.json
+          python -m lab works example > build/works-example.json
+          python -m lab works analyze build/works-example.json > build/works-review.json
+          python -m lab works hil > build/works-host.json
       - run: make campaign
       - run: ./build/endurance 8640000 > build/endurance.json
       - run: python tools/dbc.py && git diff --exit-code hardware/ecu.dbc
@@ -29,6 +33,11 @@ jobs:
           path: |
             build/NeuroTwin-Industrial-Intelligence-Bench.html
             build/NeuroTwin-Industrial-Intelligence.html
+            build/NeuroTwin-Engineering.html
+            build/engineering.png
+            build/engineering-mobile.png
+            build/works-*.json
+            build/diagnosis.json
             build/industry.png
             build/industry-mobile.png
             build/dashboard.png
@@ -68,6 +77,30 @@ jobs:
         with:
           name: firmware-inventory
           path: build/inventory/
+          if-no-files-found: error
+  acquisition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Simulate synchronous ADC capture and overruns
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y iverilog
+          iverilog -g2012 -s test -o /tmp/adc hardware/acquisition/*.v
+          vvp /tmp/adc
+      - name: Cross-compile STM32H7 isolated serial bench
+        run: |
+          python -m pip install platformio
+          pio run -d firmware/h7 -j 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stm32h7-serial-lab
+          path: firmware/h7/.pio/build/nucleo_h743zi/firmware.bin
+          include-hidden-files: true
           if-no-files-found: error
   interfaces:
     runs-on: ubuntu-latest
