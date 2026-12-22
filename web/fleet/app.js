@@ -44,6 +44,7 @@ let token = "",
 const titles = {
   overview: "Fleet overview",
   industry: "Industrial readiness",
+  engineering: "Engineering studies",
   work: "Work orders",
   stock: "Parts & ERP",
   lab: "Twin & copilot",
@@ -93,6 +94,7 @@ function flash(text) {
 }
 async function api(op, params = {}) {
   if (offline) {
+    if (op === "engineering") return offline.engineering;
     if (op === "industry") return offline.industry[params.asset];
     if (op === "neuro") return offline.neuro[0];
     if (op === "plant") return offline.plant;
@@ -544,7 +546,7 @@ async function render(refresh = false) {
     const sites = [...new Set(data.assets.map((a) => a.site))];
     $("site").innerHTML =
       '<option value="">All sites</option>' + opts(sites, site);
-    $("site").hidden = ["pilot", "line", "neuro"].includes(tab);
+    $("site").hidden = ["pilot", "line", "neuro", "engineering"].includes(tab);
     $("title").textContent = titles[tab];
     $("headline").textContent = demo
       ? "SYNTHETIC DATA   /   TRAINING"
@@ -574,6 +576,14 @@ async function render(refresh = false) {
     if (tab === "plan") {
       const v = await api("operations", { site });
       if (id === epoch) planner(v);
+      return;
+    }
+    if (tab === "engineering") {
+      $("add").hidden = true;
+      const packet = await api("engineering", {
+        asset: offline ? "P-001" : selected,
+      });
+      if (id === epoch) engineeringPanel(packet);
       return;
     }
     if (!assets.length && tab !== "pilot") {

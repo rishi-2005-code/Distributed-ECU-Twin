@@ -31,6 +31,7 @@ def check(browser, host, offline):
         for tab in (
             "overview",
             "industry",
+            "engineering",
             "stock",
             "pilot",
             "line",
@@ -45,6 +46,7 @@ def check(browser, host, offline):
                     overview="Plant layout",
                     work="Maintenance queue",
                     industry="Physical hardware",
+                    engineering="Capacity by pump",
                     stock="Spare parts",
                     pilot="Pilot scorecard",
                     lab="What-if",
@@ -57,6 +59,38 @@ def check(browser, host, offline):
                 tab,
                 mobile,
             )
+            if tab == "engineering":
+                expect(page.locator(".en-kpis strong").first).to_have_text("49.71%")
+                page.screenshot(
+                    path="build/engineering-mobile.png"
+                    if mobile
+                    else "build/engineering.png"
+                )
+                for index, rate in [
+                    (1, "0%"),
+                    (2, "23.83%"),
+                    (3, "94.92%"),
+                    (0, "49.71%"),
+                ]:
+                    page.select_option("#en-case", str(index))
+                    expect(page.locator(".en-kpis strong").first).to_have_text(rate)
+                for index, label in enumerate(
+                    (
+                        "Event recorder",
+                        "Annual capital limits",
+                        "Task timing",
+                        "Pilot evidence",
+                    ),
+                    1,
+                ):
+                    page.click(f'[data-eng="panel-{index}"]')
+                    expect(page.locator("#body")).to_contain_text(label)
+                    assert page.evaluate(
+                        "document.documentElement.scrollWidth<=innerWidth"
+                    )
+                page.select_option("#en-template", "Steel")
+                expect(page.locator("#en-preview")).to_contain_text("Rolling drive")
+                page.click('[data-eng="panel-0"]')
             if tab == "industry":
                 expect(page.locator(".iv-demo")).to_have_count(3)
                 expect(page.locator(".iv-demo").last).to_contain_text("43,200")
@@ -232,6 +266,23 @@ def site_check(browser):
             page.click('[data-do="ingest"]')
             submit(seconds=30, temp_c=46, rpm=1460, amps=3.6, kw=1.9, vibration_mg=9.2)
             expect(page.locator("#passport")).to_contain_text("Learning")
+            page.click('[data-tab="engineering"]')
+            expect(page.locator("#body")).to_contain_text("No study attached")
+            page.click('[data-eng="panel-4"]')
+            expect(page.locator('[data-eng="onboard"]')).to_have_count(0)
+            page.click('[data-eng="upload"]')
+            page.set_input_files(
+                "#en-file",
+                dict(
+                    name="observations.json",
+                    mimeType="application/json",
+                    buffer=b'{"origin":"import","service":{"as_of_day":10,"jobs":[]}}',
+                ),
+            )
+            submit(reference="Temporary regression data")
+            expect(page.locator(".en-meta")).to_contain_text(
+                "Temporary regression data"
+            )
             page.click("#signout")
             expect(page.locator("#login")).to_be_visible()
             expect(page.locator("#body")).to_be_empty()

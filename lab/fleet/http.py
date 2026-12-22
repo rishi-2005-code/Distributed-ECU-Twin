@@ -84,6 +84,7 @@ class Routes:
                 mime="text/javascript",
             )
         mime = {
+            "engineering.js": "text/javascript",
             "industry.js": "text/javascript",
             "works.js": "text/javascript",
             "neuro.js": "text/javascript",

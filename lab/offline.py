@@ -27,6 +27,7 @@ def fleet_document():
             for k in ids
         }
         obj = dict(
+            engineering=store.call("engineering", dict(asset="P-001")),
             industry={k: store.call("industry", dict(asset=k)) for k in ids},
             plant=store.call("plant"),
             neuro=[
@@ -75,7 +76,7 @@ def fleet_document():
         html = html.replace(
             '<script src="three.js"></script>', "<script>" + bundle + "</script>"
         )
-        for name in ("line", "planning", "works", "neuro", "industry"):
+        for name in ("line", "planning", "works", "neuro", "industry", "engineering"):
             html = html.replace(
                 f'<script src="{name}.js"></script>',
                 "<script>" + (web / f"{name}.js").read_text() + "</script>",
@@ -119,6 +120,10 @@ def build(path):
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(page, encoding="utf-8")
+    path.with_name("NeuroTwin-Engineering.html").write_text(
+        pack["fleetDocument"].replace("<body>", '<body data-start="engineering">', 1),
+        encoding="utf-8",
+    )
     path.with_name("NeuroTwin-Industrial-Intelligence.html").write_text(
         pack["fleetDocument"].replace("<body>", '<body data-start="neuro">', 1),
         encoding="utf-8",
