@@ -183,26 +183,38 @@ def study(spec):
         )
     pivot = n // 2
     a = fit(q[:pivot], y[:pivot])
-    b = fit(q[pivot:], y[pivot:])
-    if a is not None and b is not None:
-        for j in range(2):
-            if b[j] < a[j] * 0.85 and (a[j] - b[j]) * np.mean(q[:, j]) > tolerance:
-                alerts.append(
-                    finding(
-                        f"Pump {j + 1}",
-                        "Capacity loss at matched head",
-                        100 * (1 - b[j] / a[j]),
-                        "%",
-                        "Check for blockage, wear and speed feedback error",
-                    )
+    cut = 3 * n // 4
+    b = fit(q[pivot:cut], y[pivot:cut])
+    if (
+        a is None
+        or b is None
+        or np.linalg.matrix_rank(q[cut:]) < 2
+        or np.linalg.cond(q[cut:]) > 40
+    ):
+        return dict(
+            **result,
+            reason="Need independent pump observations in training and validation segments",
+            forecast=None,
+        )
+    for j in range(2):
+        if b[j] < a[j] * 0.85 and (a[j] - b[j]) * np.mean(q[:, j]) > tolerance:
+            alerts.append(
+                finding(
+                    f"Pump {j + 1}",
+                    "Capacity loss at matched head",
+                    100 * (1 - b[j] / a[j]),
+                    "%",
+                    "Check for blockage, wear and speed feedback error",
                 )
-        # Evaluate the early calibration on a later period before proposing any update.
-        result["validation_mae_m3h"] = float(abs(q[pivot:] @ a - y[pivot:]).mean())
-        scale = b
-    err = float(abs(q @ scale - y).mean())
+            )
+    # Evaluate the early calibration on a later period before proposing any update.
+    result["validation_mae_m3h"] = float(abs(q[cut:] @ a - y[cut:]).mean())
+    scale = b
+    err = float(abs(q[cut:] @ scale - y[cut:]).mean())
     result.update(
         scale=scale.tolist(),
-        nominal_mae_m3h=float(abs(q.sum(axis=1) - y).mean()),
+        validation_intervals=n - cut,
+        nominal_mae_m3h=float(abs(q[cut:].sum(axis=1) - y[cut:]).mean()),
         proposed_mae_m3h=err,
         virtual_flow_m3h=(q * scale).tolist(),
     )
@@ -232,8 +244,7 @@ def study(spec):
         mode.append(
             dict(speed=list(pair), flow=float(f.sum()), kw=float(w), bep=r.tolist())
         )
-    current_err = float(abs(q[pivot:] @ scale - y[pivot:]).mean())
-    if b is None or current_err > tolerance or any(scale > 1.4):
+    if err > tolerance or any(scale > 1.4) or any(scale <= 0):
         return dict(
             **result,
             reason="Recent data do not support a stable pump curve",
