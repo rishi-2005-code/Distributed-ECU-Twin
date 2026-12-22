@@ -5,15 +5,18 @@
 #include "redundancy.hpp"
 static shadow::Voter voter;
 #ifdef ARDUINO_ARCH_ESP32
+#include <esp_task_wdt.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
 #include <freertos/task.h>
 static QueueHandle_t requests = nullptr, replies = nullptr;
 static bool ready = false;
 static void supervisorTask(void*) {
+  if (esp_task_wdt_add(nullptr) != ESP_OK) abort();
   shadow::Pair sample;
   for (;;) {
-    if (xQueueReceive(requests, &sample, portMAX_DELAY) == pdTRUE) {
+    if (esp_task_wdt_reset() != ESP_OK) abort();
+    if (xQueueReceive(requests, &sample, pdMS_TO_TICKS(250)) == pdTRUE) {
       if (sample.tick == -2) voter = shadow::Voter{};
       shadow::Reply reply = voter.observe(sample);
       xQueueOverwrite(replies, &reply);
@@ -42,15 +45,21 @@ static void supervise(shadow::Pair sample) {
 void setup() {
   Serial.begin(230400);
 #ifdef ARDUINO_ARCH_ESP32
+  // The supervisor and serial worker must both progress, even when the host is idle.
+  if (esp_task_wdt_init(4, true) != ESP_OK || esp_task_wdt_add(nullptr) != ESP_OK) abort();
   requests = xQueueCreate(1, sizeof(shadow::Pair));
   replies = xQueueCreate(1, sizeof(shadow::Reply));
   ready = requests && replies &&
           xTaskCreate(supervisorTask, "shadow", 3072, nullptr, 2, nullptr) == pdPASS;
+  if (!ready) abort();
 #endif
   Serial.setTimeout(100);
   Serial.println("ID process-hil-v1");
 }
 void loop() {
+#ifdef ARDUINO_ARCH_ESP32
+  if (esp_task_wdt_reset() != ESP_OK) abort();
+#endif
   if (!Serial.available()) {
     delay(1);
     return;

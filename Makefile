@@ -67,3 +67,12 @@ build/line_loop: tests/line_loop.cpp tests/stubs/Arduino.h firmware/src/main.cpp
 	$(CXX) $(CXXFLAGS) $(INCLUDE) -Itests/stubs $< -o $@
 
 build/line build/neuro: firmware/native/line_model.hpp
+
+.PHONY: gateway-cad
+gateway-cad:
+	mkdir -p build/gateway/board
+	kicad-cli pcb drc --exit-code-violations -o build/gateway/drc.rpt hardware/gateway/gateway.kicad_pcb
+	kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Silkscreen,B.Silkscreen,Edge.Cuts -o build/gateway/board/ hardware/gateway/gateway.kicad_pcb
+	kicad-cli pcb export drill -o build/gateway/board/ hardware/gateway/gateway.kicad_pcb
+	for part in base lid; do openscad --export-format binstl -o build/gateway/$$part.stl -D "part=\"$$part\"" hardware/gateway/enclosure.scad || exit 1; done
+	$(PYTHON) tools/check_gateway_cad.py

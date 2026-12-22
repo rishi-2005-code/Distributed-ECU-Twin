@@ -85,6 +85,10 @@ static int request(HTTPClient& client, WiFiClientSecure& tls, const String& body
 }
 
 static void install(const String& descriptor) {
+#if !defined(CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE) || !CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE
+  // The owner's bootloader must support pending-verify and rollback.
+  return;
+#endif
   // A release never enters a partition until Secure Boot is provisioned by the owner.
   if (!esp_secure_boot_enabled() || !descriptor.startsWith(node + ":") || trial) return;
   int split = descriptor.lastIndexOf(':');
@@ -121,7 +125,9 @@ static void install(const String& descriptor) {
     esp_ota_abort(handle);
     return;
   }
-  if (esp_ota_end(handle) != ESP_OK || !config.putUInt("trial", uint32_t(target))) return;
+  if (esp_ota_end(handle) != ESP_OK || config.putString("trialHash", digest) != 64 ||
+      !config.putUInt("trial", uint32_t(target)))
+    return;
   if (esp_ota_set_boot_partition(part) == ESP_OK) ESP.restart();
 }
 
@@ -161,9 +167,16 @@ static void worker(void*) {
     xQueueReceive(spool, &p, 0);
     if (trial) {
       auto target = config.getUInt("trial");
-      if (!p.flags && target > version && esp_ota_mark_app_valid_cancel_rollback() == ESP_OK) {
+      // Only confirm the exact still-approved image. A generic OK can also mean
+      // a replayed sample or a withdrawn release.
+      const String hash = config.getString("trialHash");
+      const String desc = node + ":" + String(target) + ":" + hash;
+      if (esp_secure_boot_enabled() && hash.length() == 64 && !p.flags && target > version &&
+          millis() - trialStart <= 120000 && equal(reply, desc + ":" + sign(desc)) &&
+          esp_ota_mark_app_valid_cancel_rollback() == ESP_OK) {
         config.putUInt("version", target);
         config.remove("trial");
+        config.remove("trialHash");
         version = target;
         trial = false;
       }
