@@ -19,6 +19,9 @@ def add_commands(subs):
     from . import bench, line, plant_review
     from .neuro import cli as neuro
     from .pilot import cli as pilot
+    from .works import cli as works
+
+    works.add(subs)
 
     pilot.add(subs)
     neuro.add(subs)

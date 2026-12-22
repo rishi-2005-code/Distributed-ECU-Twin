@@ -88,13 +88,20 @@ READ = {
     "neuro",
     "industry",
     "comparison",
+    "engineering",
 }
 ACCESS = {
     "viewer": READ,
-    "technician": READ | {"repair", "verify", "inspect", "field", "sync"},
+    "technician": READ | {"label", "repair", "verify", "inspect", "field", "sync"},
     "engineer": READ
     | {
         "inspect",
+        "label",
+        "decide_label",
+        "incident",
+        "learn",
+        "attach_study",
+        "claim",
         "field",
         "sync",
         "approve",
@@ -135,8 +142,9 @@ class Store:
         self.lock = threading.RLock()
         self.demo = demo
         from ..pilot.ledger import SCHEMA as PROOFS
+        from ..works.service import SCHEMA as ENGINEERING
 
-        self.db.executescript(SCHEMA + PROOFS)
+        self.db.executescript(SCHEMA + PROOFS + ENGINEERING)
         with self.db:
             self.sql(
                 "INSERT OR IGNORE INTO config VALUES('origin',?)",
@@ -706,6 +714,20 @@ class Store:
 
     def dispatch(self, op, p, actor):
         k = p.get("asset")
+        if op in {
+            "engineering",
+            "onboard",
+            "agreement",
+            "incident",
+            "label",
+            "decide_label",
+            "learn",
+            "claim",
+            "attach_study",
+        }:
+            from ..works.service import handle as engineering
+
+            return engineering(self, op, p, actor)
         if op in {"industry", "proof", "judge", "transfer", "nameplate", "comparison"}:
             from ..pilot.ledger import handle as pilot_op
 
