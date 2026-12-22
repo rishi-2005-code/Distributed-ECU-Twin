@@ -1,6 +1,8 @@
 import binascii
 import unittest
+
 from lab.bench import inspect
+
 
 class CaptureTimingTests(unittest.TestCase):
     def test_sequence_gap(self):
