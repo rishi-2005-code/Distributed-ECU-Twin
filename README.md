@@ -6,6 +6,16 @@ This laboratory project combines a DC motor–generator simulator, a three-phase
 
 [NeuroTwin Industrial Intelligence experiments](docs/neuro.md) · [Plant twin and planning](docs/plant.md) · [Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](.github/workflows/verify.yml)
 
+## Engineering studies
+
+**Could a pump repair prevent an overflow?** In the synthetic storm experiment, restoring the second pump's modeled flow curve reduced overflow from 49.71% to 23.05% of 2,048 paired runs. Explore what still overflows and which assumptions drive the result.
+
+[Open the walkthrough and measurement formats](docs/engineering.md) · [Inspect the two diagnostic models](reports/works-reader.json) · [Check the hardware tests](hardware/acquisition/test.v)
+
+Run `make offline` after installation and open `build/NeuroTwin-Engineering.html`, or select **Fleet → Engineering**. Switch scenarios, inspect the motor start, compare repair and replacement costs, and download the pilot evidence summary. Simulated results are separate from reviewed customer records.
+
+![Pump performance and storm overflow study](docs/engineering.png)
+
 ## Industrial pilot
 
 Open **Fleet ↗ → Readiness** and select **P-001**. Inspect the pump passport, see which sensor groups agree and review the evidence needed for a site trial. The demo leaves field checks empty. Site records need source material and an independent reviewer.
