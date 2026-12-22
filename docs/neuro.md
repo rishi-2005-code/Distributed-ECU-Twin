@@ -123,7 +123,7 @@ python -m tools.check_copilot
 FLEET_OLLAMA=qwen2.5:0.5b python -m tools.check_copilot
 ```
 
-The second command requires [Ollama and installed local weights](validation.md). The [copilot workflow](../.github/workflows/copilot.yml) creates and verifies a synthetic peer repair, then asks three questions. It checks inference and records topic agreement separately. On a first run before filtering, Qwen2.5 0.5B chose the intended source for [one of three questions](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/runs/50825179050). Filtering can leave a single candidate source. A successful response then verifies the integration and cannot establish diagnostic accuracy.
+The second command requires [Ollama and installed local weights](validation.md). The [copilot workflow](../.github/workflows/copilot.yml) creates and verifies a synthetic peer repair, then asks three questions. It checks inference and records topic agreement separately. On a first run before filtering, Qwen2.5 0.5B chose the intended source for one of three questions in workflow run 50825179050. Filtering can leave a single candidate source. A successful response then verifies the integration and cannot establish diagnostic accuracy.
 
 ## Compare power and maintenance costs
 

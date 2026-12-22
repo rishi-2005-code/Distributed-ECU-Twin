@@ -1,5 +1,7 @@
 # Industrial laboratory guide
 
+See the [pilot guide](pilot.md) for the hardware qualification importer, encrypted acquisition, model evaluation, separate site services and acceptance workflow.
+
 Start with `make test` and `make demo` in the [README environment](../README.md). The same dashboard can replay one recording with `python -m lab serve --csv runs/drive.csv`. The **DC drive** tab follows the current sample. Capture quality covers the entire log. **Induction pump** is always a standalone simulation. **Maintenance** searches the local service notes and displays two independent evaluation reports.
 
 Open the [plant operations guide](fleet.md) for registered assets, task approvals, fleet models and maintenance system adapters. The [recorder guide](../hardware/industrial/README.md) covers the separate wireless and RS-485 data paths.

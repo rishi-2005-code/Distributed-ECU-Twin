@@ -1,0 +1,12 @@
+{
+  "serial": "DEMO-ONLY",
+  "manufacturer": "Training fixture",
+  "model": "P4",
+  "datasheet": "Illustrative curve only",
+  "warranty_until": "2030-01-01",
+  "rated_kw": 7.5,
+  "rated_rpm": 1470,
+  "rated_volts": 415,
+  "rated_amps": 16,
+  "curve": [[0, 32], [18, 23], [32, 10]]
+}

@@ -4,7 +4,23 @@
 
 This laboratory project combines a DC motor–generator simulator, a three-phase induction pump model, ESP32 firmware, CAN hardware-in-the-loop (HIL) tooling, adaptive digital twins, on-device inference and MATLAB/Simulink replay.
 
-[NeuroTwin Industrial Intelligence experiments](docs/neuro.md) · [Plant twin and planning](docs/plant.md) · [Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](https://github.com/rishi-2005-code/Distributed-ECU-Twin/actions/workflows/verify.yml)
+[NeuroTwin Industrial Intelligence experiments](docs/neuro.md) · [Plant twin and planning](docs/plant.md) · [Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](.github/workflows/verify.yml)
+
+## Industrial pilot
+
+Open **Fleet ↗ → Readiness** and select **P-001**. Inspect the pump passport, see which sensor groups agree and review the evidence needed for a site trial. The demo leaves field checks empty. Site records need source material and an independent reviewer.
+
+![Industrial readiness, evidence status and pilot targets](docs/industry-readiness.png)
+
+| Review area | Evidence available now | Work remaining |
+|---|---|---|
+| Hardware | [Gateway board and enclosure](hardware/gateway/README.md), host checks for 5,760 serial decisions and calibrated captures | Fabricate and inspect the assembly, run the [physical tests](hardware/industrial/pilot-checklist.md) and qualify the installation |
+| Commercial | Signed-in review of matched energy use, costs, payback and work orders | Agree the trial, tariff and baseline with a customer and verify savings on their meters |
+| Deployment | [43,200 queued samples](reports/queue-replay.json) replayed with a restart and six dropped acknowledgements, encrypted OPC UA loopback, isolated site services | Complete a site recovery drill, check ERP interoperability and measure availability during a supervised trial |
+
+[Run the pilot workflows](docs/pilot.md) · [Automatic fault onset example](reports/pilot-diagnosis.json) · [Measured lifetime interval audit](reports/bearing-intervals.json)
+
+The external bearing duration baseline covered two of three held-out units throughout their recorded lives. Its mean interval width was 50.45 hours. Use remaining-life estimates for research. The lab checks do not demonstrate field readiness, safety certification or customer savings.
 
 ## How early must the conveyor restart?
 
