@@ -151,6 +151,19 @@ def ask(s, p):
     jobs = [j for j in data["jobs"] if not key or j["asset"] == key]
     a = selected[0] if key else (critical or assets)[0]
     snippets = cards().copy()
+    # Only use reviewed drawing extracts. Preserve the sheet and its source digest.
+    from ..pilot.ledger import records
+
+    for proof in records(s, a["id"]):
+        if proof["kind"] == "diagram" and proof["status"] == "Accepted":
+            body = proof["body"]
+            snippets.append(
+                dict(
+                    id="G" + str(proof["id"]),
+                    title="Drawing " + body["reference"] + " · " + proof["digest"][:12],
+                    text=body["summary"][:600],
+                )
+            )
     for doc in s.many("SELECT * FROM manuals WHERE asset=? OR asset='ALL'", (a["id"],)):
         for i, chunk in enumerate(re.split(r"\n\n+", doc["body"])[:150]):
             snippets.append(
@@ -323,13 +336,13 @@ def ask(s, p):
     return result
 
 
-def pilot(s, p):
+def pilot(s, p, end=None):
     # Explicit site adjudication. No inference about unseen failures from an empty log.
     a = s.fleet()
     jobs = [j for j in a["jobs"] if j["source"] != "watchdog"]
     n = len(a["assets"])
     span = number(p.get("days", 30), 1, 366)
-    end = int(time.time())
+    end = int(time.time()) if end is None else end
     start = end - span * 86400
     missed = p.get("missed")
     if missed is not None and (type(missed) is not int or missed < 0):
@@ -360,6 +373,7 @@ def pilot(s, p):
         valid_coverage_pct=round(100 * total / tracked, 3) if tracked else None,
         assets_with_cadence=tracked,
         reviewed=len(reviewed),
+        confirmed=hits,
         unreviewed=len(episodes) - len(reviewed),
         recovered=sum(j["status"] == "Closed" for j in episodes),
         repeat_checks=sum(

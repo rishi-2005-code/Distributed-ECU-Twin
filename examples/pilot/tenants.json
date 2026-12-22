@@ -1,0 +1,4 @@
+[
+ {"id":"north","brand":"North Works","accent":"#116454","host":"north.example.invalid","port":8911},
+ {"id":"west","brand":"West Water","accent":"#244883","host":"west.example.invalid","port":8912}
+]

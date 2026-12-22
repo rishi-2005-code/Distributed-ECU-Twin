@@ -1,0 +1,15 @@
+{
+  "device":"gateway-01","version":1,"seconds":60,"max_age_s":60,"skew_s":1,
+  "url":"opc.tcp://collector.example.invalid:4840",
+  "cert":"client.der","key":"client.pem","server_cert":"server.der",
+  "tags":{
+    "rpm":{"node":"ns=2;s=P01.Speed"},
+    "temp_c":{"node":"ns=2;s=P01.BearingTemp"},
+    "kw":{"node":"ns=2;s=P01.Watts","factor":0.001},
+    "amps":{"node":"ns=2;s=P01.Current"},
+    "vibration_mg":{"node":"ns=2;s=P01.VibrationRms"},
+    "load_pct":{"node":"ns=2;s=P01.Load"},
+    "head_m":{"node":"ns=2;s=P01.Head"},
+    "flow_m3h":{"node":"ns=2;s=P01.Flow"}
+  }
+}

@@ -1,0 +1,2 @@
+-r requirements-bridge.txt
+sounddevice>=0.5,<1

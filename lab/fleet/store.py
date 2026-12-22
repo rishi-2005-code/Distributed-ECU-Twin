@@ -86,6 +86,8 @@ READ = {
     "allocation",
     "plant",
     "neuro",
+    "industry",
+    "comparison",
 }
 ACCESS = {
     "viewer": READ,
@@ -107,6 +109,9 @@ ACCESS = {
         "schedule",
         "register",
         "ingest",
+        "proof",
+        "nameplate",
+        "transfer",
         "manual",
         "pool",
         "enqueue",
@@ -129,7 +134,9 @@ class Store:
         self.db.row_factory = sqlite3.Row
         self.lock = threading.RLock()
         self.demo = demo
-        self.db.executescript(SCHEMA)
+        from ..pilot.ledger import SCHEMA as PROOFS
+
+        self.db.executescript(SCHEMA + PROOFS)
         with self.db:
             self.sql(
                 "INSERT OR IGNORE INTO config VALUES('origin',?)",
@@ -139,6 +146,10 @@ class Store:
                 "demo" if demo else "site"
             ):
                 raise ValueError("Keep demonstration and site databases separate")
+
+            from ..pilot.tenants import bind
+
+            bind(self)
 
     def sql(self, q, args=()):
         return self.db.execute(q, args)
@@ -695,6 +706,10 @@ class Store:
 
     def dispatch(self, op, p, actor):
         k = p.get("asset")
+        if op in {"industry", "proof", "judge", "transfer", "nameplate", "comparison"}:
+            from ..pilot.ledger import handle as pilot_op
+
+            return pilot_op(self, op, p, actor)
         if op in {"operations", "allocation", "book", "production", "demand", "report"}:
             from .operations import handle
 

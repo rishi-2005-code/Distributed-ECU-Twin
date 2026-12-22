@@ -1,0 +1,6 @@
+{
+ "provider":"maximo","scope":"workorders",
+ "token":"https://identity.example.invalid/oauth2/token",
+ "orders":"https://maintenance.example.invalid/workorders",
+ "status":"https://maintenance.example.invalid/workorder-status"
+}

@@ -143,7 +143,7 @@ def calibrate(path, coverage=0.9):
         radius = scores[k - 1]
         hits = sum(all(abs(p - y) <= radius for _, p, y in seq) for seq in hold)
 
-        def mean(fn):
+        def mean(fn, hold=hold):
             return round(
                 float(
                     np.mean([np.mean([fn(p, y) for _, p, y in seq]) for seq in hold])
@@ -160,7 +160,9 @@ def calibrate(path, coverage=0.9):
                 coverage=hits / len(hold),
                 radius_h=radius,
                 mae_h=mean(lambda p, y: abs(p - y)),
-                width_h=mean(lambda p, y: p + radius - max(0, p - radius)),
+                width_h=mean(
+                    lambda p, y, radius=radius: p + radius - max(0, p - radius)
+                ),
             )
         )
     return dict(

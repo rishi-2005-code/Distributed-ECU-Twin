@@ -1,0 +1,6 @@
+{
+  "serial":"SET-FROM-CERTIFICATE",
+  "valid_from":null,"expires":null,
+  "limit":{"median_rpm":null,"temp_c":null,"bus_v":null,"bus_a":null,"vibration_mg":null},
+  "uncertainty":{"median_rpm":null,"temp_c":null,"bus_v":null,"bus_a":null,"vibration_mg":null}
+}

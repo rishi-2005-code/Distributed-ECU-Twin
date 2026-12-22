@@ -75,6 +75,27 @@ def demo(n=18):
                     target_kwh_m3=base / flow if kind == "pump" else None,
                 )
             )
+            if kind == "pump":
+                from ..pilot.ledger import handle
+
+                handle(
+                    s,
+                    "nameplate",
+                    dict(
+                        asset=key,
+                        serial="SIM-" + str(5000 + i),
+                        manufacturer="Simulation lab",
+                        model="P4 training pump",
+                        datasheet="Demonstration curve",
+                        rated_kw=7.5,
+                        rated_rpm=1470,
+                        rated_volts=415,
+                        rated_amps=16,
+                        warranty_until="2030-01-01",
+                        curve=[[0, 1.32 * head], [flow, head], [1.6 * flow, head / 2]],
+                    ),
+                    "demo",
+                )
             for j in range(12):
                 load = 1 + 0.006 * ((i + j) % 3 - 1)
                 power = (

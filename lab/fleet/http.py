@@ -57,7 +57,11 @@ class Routes:
         q = urlsplit(self.path)
         name = q.path.removeprefix("/fleet/")
         if name == "info":
-            return self.fleet_reply({"demo": self.store.demo})
+            from ..pilot.tenants import identity
+
+            return self.fleet_reply(
+                {"demo": self.store.demo, **({} if self.store.demo else identity())}
+            )
         if name == "tag":
             try:
                 k = code(parse_qs(q.query)["id"][0])
@@ -80,6 +84,7 @@ class Routes:
                 mime="text/javascript",
             )
         mime = {
+            "industry.js": "text/javascript",
             "works.js": "text/javascript",
             "neuro.js": "text/javascript",
             "": "text/html; charset=utf-8",

@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import json
+import os
 import secrets
 import sqlite3
 import time
@@ -95,7 +96,13 @@ def receive(s, device, signature, body):
         p = json.loads(body)
         t = p["t"]
         now = int(time.time())
-        if type(t) is not int or now - t > 7 * 86400 or t > now + 10:
+        retention = int(os.getenv("FLEET_QUEUE_DAYS", "7"))
+        if (
+            not 1 <= retention <= 31
+            or type(t) is not int
+            or now - t > retention * 86400
+            or t > now + 10
+        ):
             raise ValueError("Clock or queue outside allowed window")
         version = count(p["version"])
         uid = hashlib.sha256(device.encode() + b":" + body).hexdigest()
@@ -142,6 +149,8 @@ class Spool:
 
     def __init__(self, path):
         self.db = sqlite3.connect(path)
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA synchronous=FULL")
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS spool(device TEXT,t INTEGER,payload BLOB,PRIMARY KEY(device,t))"
         )
@@ -150,15 +159,22 @@ class Spool:
         from .analysis import reading
 
         reading(point)
+        if type(t) is not int or t <= 0:
+            raise ValueError("UTC second required")
+        payload = dump(dict(t=t, version=count(version), reading=point)).encode()
         with self.db:
-            self.db.execute(
-                "INSERT INTO spool VALUES(?,?,?)",
-                (
-                    code(device),
-                    t,
-                    dump(dict(t=t, version=count(version), reading=point)).encode(),
-                ),
-            )
+            inserted = self.db.execute(
+                "INSERT OR IGNORE INTO spool VALUES(?,?,?)", (code(device), t, payload)
+            ).rowcount
+            if (
+                not inserted
+                and self.db.execute(
+                    "SELECT payload FROM spool WHERE device=? AND t=?", (device, t)
+                ).fetchone()[0]
+                != payload
+            ):
+                raise ValueError("Conflicting queued snapshot")
+            return bool(inserted)
 
     def send(self, device, secret, url, context=None, limit=1000):
         u = urlsplit(url)
