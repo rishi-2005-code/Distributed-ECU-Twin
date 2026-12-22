@@ -1,6 +1,8 @@
 import binascii
 import unittest
+
 from lab.bench import decode
+
 
 def frame(payload):
     return payload+b","+ (b"%04X" % binascii.crc_hqx(payload,0xFFFF))+b"\n"
