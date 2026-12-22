@@ -1,0 +1,41 @@
+{
+  "target": 0.9,
+  "cohorts": [
+    {
+      "family": "XJTU-SY",
+      "calibration": 9,
+      "test": 3,
+      "covered": 2,
+      "coverage": 0.6666666666666666,
+      "radius_h": 36.11666666666667,
+      "mae_h": 14.7056,
+      "width_h": 50.4528
+    }
+  ],
+  "input_sha256": "66a1f06bb399414580ff37a1326031b3261a16ac5f678ec9d0823cf3c6ffaf13",
+  "scope": "Measured external bearing lifetimes. Endpoint is last recording. Each test asset must be covered at every minute from minute five until the endpoint. Calibration pools three regimes. Three test assets cannot establish field coverage. No release decision.",
+  "source": "XJTU-SY, two-axis accelerometer data",
+  "archive_sha256": "37511aad1ade95d05d5d8d33d68a75349f8b2452a92f81fce3d7d0c4f89185fd",
+  "model": "Duration of first training unit at matched speed and load, less elapsed time",
+  "training": [
+    "Bearing1_1",
+    "Bearing2_1",
+    "Bearing3_1"
+  ],
+  "calibration_assets": [
+    "Bearing1_2",
+    "Bearing1_3",
+    "Bearing1_4",
+    "Bearing2_2",
+    "Bearing2_3",
+    "Bearing2_4",
+    "Bearing3_2",
+    "Bearing3_3",
+    "Bearing3_4"
+  ],
+  "test_assets": [
+    "Bearing1_5",
+    "Bearing2_5",
+    "Bearing3_5"
+  ]
+}

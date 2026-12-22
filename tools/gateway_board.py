@@ -1,7 +1,6 @@
 """Generate a passive monitoring harness using KiCad 10 and its stock libraries."""
 
 from itertools import pairwise
-from pathlib import Path
 
 import pcbnew as pcb
 

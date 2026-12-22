@@ -1,0 +1,45 @@
+{
+  "event": {
+    "onset": 480,
+    "detected_at": 482,
+    "first_signal": "out_m3h",
+    "prior_minutes": 480
+  },
+  "source": "Imported one-minute observations",
+  "onset": 480,
+  "cascade": {
+    "minutes_to_event": {
+      "Screen high": 6,
+      "Buffer high": 59
+    },
+    "spill_m3": 0.0,
+    "horizon_min": 240,
+    "response_margin_min": null,
+    "assumption": "Fixed demo capacities. Recent average transfers persist subject to available storage. No recovery, safety or control decision."
+  },
+  "disposition": "Inspect candidate",
+  "available_from": 488,
+  "backend": "NumPy",
+  "hypotheses": [
+    {
+      "cause": "Conveyor jam",
+      "score": 1.0
+    },
+    {
+      "cause": "Normal flow",
+      "score": 0.0
+    },
+    {
+      "cause": "Pumping loss",
+      "score": 0.0
+    }
+  ],
+  "stage_scores": {
+    "Wet well": 6e-05,
+    "Buffer": 0.25759,
+    "Screen": 0.96205,
+    "Outlet": 0.8776
+  },
+  "ambiguous": false,
+  "minute_count": 16
+}

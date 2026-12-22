@@ -1,6 +1,7 @@
 """Package the physical design only after mesh, drill and layer checks."""
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZIP_DEFLATED, ZipFile
+
 import numpy as np
 import trimesh
 

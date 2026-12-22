@@ -1,0 +1,11 @@
+{
+  "days_simulated": 30,
+  "interval_s": 60,
+  "stored": 43200,
+  "delivered": 43200,
+  "queue_reopens": 1,
+  "lost_acknowledgements": 6,
+  "duplicate_rows": 0,
+  "remaining": 0,
+  "scope": "Accelerated synthetic timestamps on one host. SQLite disk queue, in-memory receiver and loopback transport. No network availability, field endurance or power-loss claim."
+}

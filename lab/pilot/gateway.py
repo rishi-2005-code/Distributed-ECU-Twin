@@ -41,6 +41,7 @@ async def opc(cfg):
     ):
         raise ValueError("Use one approved OPC UA endpoint without user info")
     cli = Client(cfg["url"], timeout=8)
+    cli.application_uri = note(cfg.get("application_uri", "urn:neurotwin:pilot"))
     await cli.set_security(
         SecurityPolicyBasic256Sha256,
         certificate=note(cfg["cert"]),

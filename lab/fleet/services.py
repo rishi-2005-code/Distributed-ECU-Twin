@@ -19,7 +19,7 @@ PROVIDERS = ("maximo", "sap", "dynamics", "oracle", "erpnext")
 
 
 def mapping(provider, asset, job):
-    title = f"ECU-{job['id']} {asset['id']} {job['cause']}"
+    title = f"NeuroTwin-{job['id']} {asset['id']} {job['cause']}"
     start = datetime.fromtimestamp(job["scheduled"], timezone.utc).isoformat()
     end = datetime.fromtimestamp(job["end"], timezone.utc).isoformat()
     key = asset["id"]

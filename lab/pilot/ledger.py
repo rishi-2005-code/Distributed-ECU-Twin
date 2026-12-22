@@ -160,8 +160,6 @@ def submit(s, p, actor):
         body.update(order, item=p["item"])
     if kind == "offline":
         body["days"] = number(p["days"], 30, 3650)
-    if kind == "hil" and (p.get("nodes") != 4 or p.get("frames") != 5760):
-        raise ValueError("Use the distributed replay receipt")
     if kind in ("instrument", "hil"):
         raise ValueError(
             "Import instrument and HIL evidence with the host qualification tool"
@@ -181,7 +179,12 @@ def insert(s, k, kind, actor, body, digest, expires=None):
         actor,
         "proof-added",
         k,
-        dict(id=cursor.lastrowid, kind=kind, sha256=digest, record=sha(body)),
+        dict(
+            id=cursor.lastrowid,
+            kind=kind,
+            sha256=digest,
+            record=sha(s.one("SELECT * FROM proofs WHERE id=?", (cursor.lastrowid,))),
+        ),
     )
     return dict(id=cursor.lastrowid, status="Pending")
 
@@ -190,6 +193,9 @@ def decide(s, p, actor):
     row = s.one(
         "SELECT * FROM proofs WHERE id=? AND status='Pending'", (count(p["id"]),)
     )
+    if p.get("asset", row["asset"]) != row["asset"]:
+        raise ValueError("Review asset mismatch")
+    records(s, row["asset"])
     if row["author"] == actor or s.demo:
         raise PermissionError("Independent site review required")
     now = int(time.time())
@@ -207,11 +213,29 @@ def decide(s, p, actor):
         "UPDATE proofs SET status=?,reviewer=?,decision=?,reviewed=? WHERE id=?",
         (decision, actor, note(p["comment"], 500), now, row["id"]),
     )
+    s.log(
+        actor,
+        "proof-reviewed",
+        row["asset"],
+        dict(
+            id=row["id"],
+            record=sha(s.one("SELECT * FROM proofs WHERE id=?", (row["id"],))),
+        ),
+    )
     return dict(id=row["id"], status=decision)
 
 
 def records(s, k):
     rows = s.many("SELECT * FROM proofs WHERE asset=? ORDER BY id DESC", (k,))
+    seals = {}
+    for log in s.sql(
+        "SELECT detail FROM journal WHERE asset=? AND action IN ('proof-added','proof-reviewed') ORDER BY id",
+        (k,),
+    ):
+        seal = json.loads(log["detail"])
+        seals[seal["id"]] = seal["record"]
+    if len(rows) != len(seals) or any(sha(r) != seals.get(r["id"]) for r in rows):
+        raise ValueError("Evidence differs from the review journal")
     for r in rows:
         r["body"] = json.loads(r["body"])
         if r["expires"] and r["expires"] <= time.time() and r["status"] == "Accepted":

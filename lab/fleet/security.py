@@ -132,7 +132,10 @@ def restore(source, dest, password):
             raise ValueError("Invalid snapshot")
         src.audit()
         with src.db:
+            from ..pilot.tenants import bind
             from .field import reset_installation
+
+            bind(src)
 
             src.sql("DELETE FROM sessions")
             src.sql("DELETE FROM peers")
