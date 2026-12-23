@@ -12,6 +12,9 @@ def add(subs):
     root.set_defaults(handler=run)
     sub = root.add_subparsers(dest="task", required=True)
     sub.add_parser("example")
+    q = sub.add_parser("attest")
+    q.add_argument("packet", type=Path)
+    q.add_argument("--private", type=Path, required=True)
     capture = sub.add_parser("capture")
     capture.add_argument("--device", required=True)
     capture.add_argument("--frames", type=int, required=True)
@@ -31,7 +34,15 @@ def add(subs):
 
 
 def run(a):
-    if a.task == "capture":
+    if a.task == "attest":
+        from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+        from .witness import sign
+
+        result = sign(
+            read(a.packet), load_pem_private_key(a.private.read_bytes(), password=None)
+        )
+    elif a.task == "capture":
         bench.acquire(a.device, a.out, a.frames)
         result = dict(path=str(a.out), frames=a.frames, review="Pending")
     elif a.task == "example":

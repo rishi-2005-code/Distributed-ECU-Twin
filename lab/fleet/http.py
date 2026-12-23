@@ -56,6 +56,27 @@ class Routes:
             return self.send_error(403)
         q = urlsplit(self.path)
         name = q.path.removeprefix("/fleet/")
+        if name == "oem/v1/equipment":
+            from ..water.access import feed
+
+            try:
+                params = parse_qs(q.query, strict_parsing=True, max_num_fields=2)
+                if set(params) - {"after", "limit"} or any(
+                    len(v) != 1 for v in params.values()
+                ):
+                    raise ValueError("Invalid parameters")
+                return self.fleet_reply(
+                    feed(
+                        self.store,
+                        self.headers.get("Authorization", ""),
+                        params.get("after", [""])[0],
+                        int(params.get("limit", ["20"])[0]),
+                    )
+                )
+            except PermissionError:
+                return self.fleet_reply({"error": "Access denied"}, 403)
+            except ValueError:
+                return self.fleet_reply({"error": "Check pagination"}, 400)
         if name == "info":
             from ..pilot.tenants import identity
 
@@ -84,6 +105,7 @@ class Routes:
                 mime="text/javascript",
             )
         mime = {
+            "water.js": "text/javascript",
             "engineering.js": "text/javascript",
             "industry.js": "text/javascript",
             "works.js": "text/javascript",

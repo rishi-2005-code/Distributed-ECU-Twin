@@ -89,6 +89,9 @@ READ = {
     "industry",
     "comparison",
     "engineering",
+    "water",
+    "water_plan",
+    "review_status",
 }
 ACCESS = {
     "viewer": READ,
@@ -100,6 +103,8 @@ ACCESS = {
         "decide_label",
         "incident",
         "learn",
+        "book_plan",
+        "quarantine",
         "attach_study",
         "claim",
         "field",
@@ -142,9 +147,10 @@ class Store:
         self.lock = threading.RLock()
         self.demo = demo
         from ..pilot.ledger import SCHEMA as PROOFS
+        from ..water.service import SCHEMA as WATER
         from ..works.service import SCHEMA as ENGINEERING
 
-        self.db.executescript(SCHEMA + PROOFS + ENGINEERING)
+        self.db.executescript(SCHEMA + PROOFS + ENGINEERING + WATER)
         with self.db:
             self.sql(
                 "INSERT OR IGNORE INTO config VALUES('origin',?)",
@@ -713,6 +719,11 @@ class Store:
             return reliability.watch(self)
 
     def dispatch(self, op, p, actor):
+        from ..water.service import OPS
+        from ..water.service import handle as water
+
+        if op in OPS:
+            return water(self, op, p, actor)
         k = p.get("asset")
         if op in {
             "engineering",

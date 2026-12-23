@@ -105,6 +105,9 @@ def receive(s, device, signature, body):
         ):
             raise ValueError("Clock or queue outside allowed window")
         version = count(p["version"])
+        from ..water.access import guard
+
+        guard(s, device, version, now)
         uid = hashlib.sha256(device.encode() + b":" + body).hexdigest()
         if p.get("fetch"):
             r = s.one(
