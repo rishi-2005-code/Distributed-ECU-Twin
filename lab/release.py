@@ -17,6 +17,7 @@ ROLES = (
     "line_hil",
     "wireless",
     "recorder",
+    "pump_rig",
     "controller",
     "plant",
     "gateway",

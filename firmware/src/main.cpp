@@ -1,4 +1,6 @@
-#if defined(LINE_HIL)
+#if defined(PUMP_RIG)
+#include "pump_rig.hpp"
+#elif defined(LINE_HIL)
 #include "line_node.hpp"
 #elif defined(BENCH_RECORDER)
 #include "recorder.hpp"

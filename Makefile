@@ -4,7 +4,7 @@ INCLUDE = -Ifirmware/include
 HEADERS = $(wildcard firmware/include/*.hpp)
 PYTHON ?= python3
 .PHONY: all test train demo report firmware clean
-all: build/neuro build/line_loop build/current_net build/line build/rtu_test build/recorder_test build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
+all: build/water_capture build/neuro build/line_loop build/current_net build/line build/rtu_test build/recorder_test build/meter build/endurance build/sim build/core_test build/firmware_loop build/edge_test
 build/%: firmware/native/%.cpp $(HEADERS)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $(INCLUDE) $< -o $@
@@ -76,3 +76,11 @@ gateway-cad:
 	kicad-cli pcb export drill -o build/gateway/board/ hardware/gateway/gateway.kicad_pcb
 	for part in base lid; do openscad --export-format binstl -o build/gateway/$$part.stl -D "part=\"$$part\"" hardware/gateway/enclosure.scad || exit 1; done
 	$(PYTHON) tools/check_gateway_cad.py
+
+.PHONY: water-cad
+water-cad:
+	mkdir -p build/water/fab
+	kicad-cli pcb drc --exit-code-violations -o build/water/drc.txt hardware/pump/carrier.kicad_pcb
+	kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts -o build/water/fab/ hardware/pump/carrier.kicad_pcb
+	kicad-cli pcb export drill -o build/water/fab/ hardware/pump/carrier.kicad_pcb
+	$(PYTHON) -m zipfile -c build/water/carrier-review.zip build/water/fab
