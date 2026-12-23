@@ -19,7 +19,10 @@ def add_commands(subs):
     from . import bench, line, plant_review
     from .neuro import cli as neuro
     from .pilot import cli as pilot
+    from .water import cli as water
     from .works import cli as works
+
+    water.add(subs)
 
     works.add(subs)
 

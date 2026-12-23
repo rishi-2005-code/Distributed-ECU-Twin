@@ -5,9 +5,11 @@ from functools import lru_cache
 
 from ..data import ROOT
 from ..fleet.store import sha
+from ..water import model as pump_model
 from . import edge, examples, lifetime, motor, portfolio, station
 
 MODULES = {
+    "pump_twin": pump_model.study,
     "station": station.study,
     "motor": motor.observer,
     "recorder": motor.record,
