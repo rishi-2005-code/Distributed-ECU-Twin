@@ -30,6 +30,7 @@ def check(browser, host, offline):
             page.screenshot(path="build/operations-mobile.png")
         for tab in (
             "overview",
+            "water",
             "industry",
             "engineering",
             "stock",
@@ -44,6 +45,7 @@ def check(browser, host, offline):
             expect(page.locator("#body")).to_contain_text(
                 dict(
                     overview="Plant layout",
+                    water="Delivery restriction",
                     work="Maintenance queue",
                     industry="Physical hardware",
                     engineering="Capacity by pump",
@@ -59,6 +61,34 @@ def check(browser, host, offline):
                 tab,
                 mobile,
             )
+            if tab == "water":
+                if page.get_attribute("#wt-scene", "data-mode") == "3d":
+                    page.click('[data-wt="split"]')
+                    expect(page.locator('[data-wt="split"]')).to_have_text("Assemble")
+                    page.click('[data-wt="home"]')
+                page.screenshot(
+                    path="build/pump-mobile.png" if mobile else "build/pump.png",
+                    full_page=True,
+                )
+                page.select_option("#wt-mode", "Bearing drag")
+                expect(page.locator("#wt-compare")).to_contain_text("Withheld")
+                page.select_option("#wt-speed", "85")
+                page.fill("#wt-time", "20")
+                expect(page.locator("#wt-clock")).to_contain_text("10 / 30")
+                for n, label in enumerate(
+                    [
+                        "Competing life limits",
+                        "Proposed assignments",
+                        "Independent observation",
+                        "OEM connections",
+                    ],
+                    1,
+                ):
+                    page.click(f'[data-wt="page{n}"]')
+                    expect(page.locator("#wt-main")).to_contain_text(label)
+                    assert page.evaluate(
+                        "document.documentElement.scrollWidth<=innerWidth"
+                    )
             if tab == "engineering":
                 expect(page.locator(".en-kpis strong").first).to_have_text("49.71%")
                 page.screenshot(
@@ -283,6 +313,27 @@ def site_check(browser):
             expect(page.locator(".en-meta")).to_contain_text(
                 "Temporary regression data"
             )
+            from lab.water.twin import packet
+
+            page.click('[data-tab="water"]')
+            expect(page.locator("#wt-main")).to_contain_text("No pump study")
+            page.click('[data-wt="page3"]')
+            page.set_input_files(
+                "#wt-file",
+                dict(
+                    name="test.json",
+                    mimeType="application/json",
+                    buffer=json.dumps(
+                        dict(origin="import", pump_twin=packet())
+                    ).encode(),
+                ),
+            )
+            page.fill("#wt-ref", "Fixture in disposable database")
+            page.click('[data-wt="import"]')
+            expect(page.locator("#wt-main")).to_contain_text(
+                "Fixture in disposable database"
+            )
+            expect(page.locator("#wt-mode")).to_have_count(0)
             page.click("#signout")
             expect(page.locator("#login")).to_be_visible()
             expect(page.locator("#body")).to_be_empty()

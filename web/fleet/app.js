@@ -45,6 +45,7 @@ const titles = {
   overview: "Fleet overview",
   industry: "Industrial readiness",
   engineering: "Engineering studies",
+  water: "Motor & pump twin",
   work: "Work orders",
   stock: "Parts & ERP",
   lab: "Twin & copilot",
@@ -94,6 +95,7 @@ function flash(text) {
 }
 async function api(op, params = {}) {
   if (offline) {
+    if (op === "water") return offline.water;
     if (op === "engineering") return offline.engineering;
     if (op === "industry") return offline.industry[params.asset];
     if (op === "neuro") return offline.neuro[0];
@@ -576,6 +578,14 @@ async function render(refresh = false) {
     if (tab === "plan") {
       const v = await api("operations", { site });
       if (id === epoch) planner(v);
+      return;
+    }
+    if (tab === "water") {
+      $("site").hidden = demo;
+      $("add").hidden = demo || !edit();
+      $("headline").textContent = demo ? "TRAINING RIG   /   SYNTHETIC DATA" : "EQUIPMENT STUDY   /   SITE";
+      const packet = await api("water", { asset: selected });
+      if (id === epoch) scene = pumpDesk(packet);
       return;
     }
     if (tab === "engineering") {
