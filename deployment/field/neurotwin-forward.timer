@@ -1,0 +1,9 @@
+[Unit]
+Description=NeuroTwin scheduled forward
+
+[Timer]
+OnCalendar=*-*-* *:*:20 UTC
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

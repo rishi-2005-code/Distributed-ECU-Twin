@@ -103,7 +103,7 @@ function industryPanel(r) {
     return `<div class="iv-cards">${cards}</div>
    <section class="box iv-next"><div><small>${r.demo ? "SIMULATION ONLY" : "NEXT REVIEW"}</small><h2>${r.demo ? "Start with a measured baseline" : E(first?.label || "Review the site dossier")}</h2>
    <p>${r.demo ? "The simulation exercises the dashboard. Only independently reviewed site records count toward acceptance." : "These checks track evidence. Site engineers decide whether a machine is ready to operate."}</p></div><button data-panel="records">View register →</button></section>
-   <section class="box"><h2>90-day pilot targets</h2><p>Site-wide rates require a current reviewed pilot with at least five monitored assets. Savings cover the selected machine.</p>
+   <section class="box"><h2>90-day pilot targets</h2><p>Qualified days at 99% coverage · ${r.observation.complete} / 90 · ${r.observation.missing.length ? "Awaiting " + E(r.observation.missing.join(", ")) : "Monitoring window"}</p><p>Site-wide rates require a current reviewed pilot with at least five monitored assets. Savings cover the selected machine.</p>
    ${table(
      ["Measure", "Goal", "Observed", "Assessment"],
      r.targets.map((v, i) =>
@@ -157,7 +157,7 @@ function industryPanel(r) {
   function savings() {
     let claims = verified.filter((x) => x.kind === "savings");
     return `<section class="box"><div class="row"><h2>Matched operating windows</h2>${canEdit ? '<button class="primary" id="iv-value">Submit comparison</button>' : ""}</div><p>Equal periods before and after a repair are compared at similar speed, head, ambient temperature and load. At least 80% of each period must match. Values include energy increases and repair costs.</p>
-  <div class="iv-count"><strong>${cash(r.billing.net_inr)}</strong> accepted net savings · ${claims.length} comparisons</div>
+  <div class="iv-count"><strong>${cash(r.billing.net_inr)}</strong> reviewed comparison balance · ${claims.length} comparisons</div>
   ${table(
     [
       "Intervention",
@@ -181,12 +181,14 @@ function industryPanel(r) {
       ]);
     }),
   )}
+  <h3>Independent meter review</h3>
+  ${r.billing.reconciled?.length ? lines(Object.fromEntries(r.billing.reconciled.map((m) => ["Record #" + m.id, cash(m.net_inr) + " · lower estimate " + cash(m.lower_inr)]))) : "<p>No accepted meter reconciliation. Comparison values remain unverified by an independent meter.</p>"}
   <h3>Energy review</h3><p>${E(r.energy_flags.join(" · ") || "No outstanding energy flags.")} Potential savings are excluded from the ledger.</p></section>`;
   }
   function records() {
     return `<section class="box"><div class="row"><h2>Evidence register</h2>${canEdit ? '<button class="primary" id="iv-submit">Submit evidence</button>' : ""}</div>
   <p>Hardware records come from the host qualification command. A second reviewer must check the source and its SHA-256 digest before accepting an entry.</p>
-  ${r.records.map((x) => `<details class="iv-record"><summary>${cell(x.status)} ${E(labels[x.kind])} · ${E(x.body.reference)}</summary><p>${E(x.body.summary)}</p>${lines({ Submitted: date(x.submitted) + " · " + x.author, Expires: date(x.expires), Reviewer: x.reviewer || "—", Comment: x.decision || "—", "SHA-256": x.digest })}<pre>${E(JSON.stringify(x.body, null, 2))}</pre>${role === "admin" && canEdit && x.status === "Pending" ? `<button data-review="${x.id}">Review record</button>` : ""}</details>`).join("") || '<p class="iv-empty">No site evidence has been submitted for this asset.</p>'}
+  ${r.records.map((x) => `<details class="iv-record"><summary>${cell(x.status)} #${x.id} ${E(labels[x.kind])} · ${E(x.body.reference)}</summary><p>${E(x.body.summary)}</p>${lines({ Submitted: date(x.submitted) + " · " + x.author, Expires: date(x.expires), Reviewer: x.reviewer || "—", Comment: x.decision || "—", "SHA-256": x.digest })}<pre>${E(JSON.stringify(x.body, null, 2))}</pre>${role === "admin" && canEdit && x.status === "Pending" ? `<button data-review="${x.id}">Review record</button>` : ""}</details>`).join("") || '<p class="iv-empty">No site evidence has been submitted for this asset.</p>'}
   <h3>External orders</h3>${table(
     ["System", "Reference", "Status", "Updated"],
     r.orders.map((o) =>
@@ -196,6 +198,7 @@ function industryPanel(r) {
   }
   function submit(kind) {
     const dataFields = {
+      meter: field("claim", "Accepted comparison ID", "number"),
       savings:
         field("intervention", "Intervention · UTC seconds", "number") +
         field("days", "Days per window", "number", 7) +
@@ -223,6 +226,7 @@ function industryPanel(r) {
           "SHA-256",
           await file.arrayBuffer(),
         );
+        if (kind === "meter") p.document = await file.text();
         p.sha256 = Array.from(new Uint8Array(hash), (b) =>
           b.toString(16).padStart(2, "0"),
         ).join("");
@@ -273,7 +277,8 @@ function industryPanel(r) {
     if ($("iv-submit"))
       $("iv-submit").onclick = () => {
         const choices = Object.entries(labels).filter(
-          ([k]) => !["instrument", "hil"].includes(k),
+          ([k]) =>
+            !["instrument", "hil", "serial-test", "opc-test"].includes(k),
         );
         $("formTitle").textContent = "Evidence type";
         $("formFields").innerHTML =

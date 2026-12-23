@@ -1,0 +1,95 @@
+{
+  "source": "XJTU-SY, two-axis accelerometer data",
+  "archive": "37511aad1ade95d05d5d8d33d68a75349f8b2452a92f81fce3d7d0c4f89185fd",
+  "forest_mae_min": 386.59,
+  "pooled_mae_min": 346.44,
+  "folds": [
+    {
+      "asset": "Bearing1_1",
+      "mae_min": 171.915,
+      "past_reference": 0
+    },
+    {
+      "asset": "Bearing1_2",
+      "mae_min": 128.277,
+      "past_reference": 0
+    },
+    {
+      "asset": "Bearing1_3",
+      "mae_min": 131.667,
+      "past_reference": 0
+    },
+    {
+      "asset": "Bearing1_4",
+      "mae_min": 173.088,
+      "past_reference": 0
+    },
+    {
+      "asset": "Bearing1_5",
+      "mae_min": 261.808,
+      "past_reference": 0
+    },
+    {
+      "asset": "Bearing2_1",
+      "mae_min": 172.434,
+      "past_reference": 223
+    },
+    {
+      "asset": "Bearing2_2",
+      "mae_min": 128.277,
+      "past_reference": 0
+    },
+    {
+      "asset": "Bearing2_3",
+      "mae_min": 199.829,
+      "past_reference": 267
+    },
+    {
+      "asset": "Bearing2_4",
+      "mae_min": 276.723,
+      "past_reference": 0
+    },
+    {
+      "asset": "Bearing2_5",
+      "mae_min": 58.526,
+      "past_reference": 64
+    },
+    {
+      "asset": "Bearing3_1",
+      "mae_min": 1255.859,
+      "past_reference": 2300
+    },
+    {
+      "asset": "Bearing3_2",
+      "mae_min": 1234.653,
+      "past_reference": 2258
+    },
+    {
+      "asset": "Bearing3_3",
+      "mae_min": 85.328,
+      "past_reference": 98
+    },
+    {
+      "asset": "Bearing3_4",
+      "mae_min": 735.751,
+      "past_reference": 1268
+    },
+    {
+      "asset": "Bearing3_5",
+      "mae_min": 182.528,
+      "past_reference": 0
+    }
+  ],
+  "interval": {
+    "training_center_min": 533.2842932339476,
+    "radius_min": 1961.7157067660523,
+    "target": 0.9,
+    "calibration": 9,
+    "test": 3,
+    "covered": 3,
+    "mean_width_h": 40.1556,
+    "point_mae_h": 6.0992,
+    "warning": "Same previously examined holdout. Wide intervals with zero lower bounds. No field guarantee."
+  },
+  "scope": "Exploratory leave-one-bearing-out comparison on 15 histories, minute five to last record. Age-only baseline selected after comparing alternatives on these data. Deployed predictions unchanged."
+}

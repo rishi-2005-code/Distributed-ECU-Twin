@@ -13,6 +13,9 @@
       "tariff": 8.1,
       "cost": 120,
       "bands": 1,
+      "band_ids": [
+        "15/6/?/2"
+      ],
       "coverage": 1.0,
       "expected_kwh": 96.0,
       "observed_kwh": 72.0,
@@ -29,6 +32,9 @@
       "tariff": 8.1,
       "cost": 120,
       "bands": 1,
+      "band_ids": [
+        "15/6/?/2"
+      ],
       "coverage": 1.0,
       "expected_kwh": 96.0,
       "observed_kwh": 120.0,

@@ -11,7 +11,7 @@ from asyncua import Server, ua
 from asyncua.crypto.cert_gen import setup_self_signed_certificate
 from cryptography.x509.oid import ExtendedKeyUsageOID
 
-from lab.pilot import gateway
+from lab.pilot import field, gateway
 
 
 class Gateway(unittest.IsolatedAsyncioTestCase):
@@ -45,13 +45,32 @@ class Gateway(unittest.IsolatedAsyncioTestCase):
             await s.load_private_key(serverkey)
             s.set_security_policy([ua.SecurityPolicyType.Basic256Sha256_SignAndEncrypt])
             index = await s.register_namespace("urn:neurotwin:monitor")
-            for field, tag in cfg["tags"].items():
-                await s.nodes.objects.add_variable(
-                    ua.NodeId.from_string(tag["node"]),
-                    ua.QualifiedName(field, index),
-                    1000.0 if field == "kw" else 10.0,
+            nodes = []
+            for name, tag in cfg["tags"].items():
+                nodes.append(
+                    await s.nodes.objects.add_variable(
+                        ua.NodeId.from_string(tag["node"]),
+                        ua.QualifiedName(name, index),
+                        1000.0 if name == "kw" else 10.0,
+                    )
                 )
             async with s:
                 values = await gateway.sample(cfg)
                 self.assertEqual(values["ns=2;s=P01.Watts"]["quality"], "Good")
                 self.assertEqual(gateway.queue(cfg, values, root / "q.db")["queued"], 1)
+
+                async def update():
+                    while True:
+                        for node in nodes:
+                            await node.write_value(await node.read_value() + 0.01)
+                        await asyncio.sleep(0.2)
+
+                job = asyncio.create_task(update())
+                try:
+                    result = await field.soak(
+                        dict(cfg, seconds=2, skew_s=2), root / "stream.sqlite", 3
+                    )
+                    self.assertEqual(result["samples"], 3)
+                finally:
+                    job.cancel()
+                    await asyncio.gather(job, return_exceptions=True)

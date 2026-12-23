@@ -16,7 +16,7 @@ REFERENCES = {
     "ISO 17359 / ISO 13374": ["scope", "gateway", "instrument", "pilot"],
     "ISO 20816 (select applicable part)": ["instrument", "calibration"],
     "IEC 62443 / ISO 27001": ["release", "security", "rollback", "offline"],
-    "ISO 50001": ["baseline", "savings"],
+    "ISO 50001": ["baseline", "savings", "meter"],
     "ISO 9001": ["component", "signoff", "maintenance"],
     "IEC 61508 / ISO 13849 (separate safety evaluation)": [
         "scope",

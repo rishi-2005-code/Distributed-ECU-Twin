@@ -18,6 +18,8 @@ Run `make offline` after installation and open `build/NeuroTwin-Engineering.html
 
 ## Industrial pilot
 
+[Field qualification, 90-day monitoring and independent meter review](docs/field.md) · [Experimental bearing lifetime comparison](reports/duration-study.json)
+
 Open **Fleet ↗ → Readiness** and select **P-001**. Inspect the pump passport, see which sensor groups agree and review the evidence needed for a site trial. The demo leaves field checks empty. Site records need source material and an independent reviewer.
 
 ![Industrial readiness, evidence status and pilot targets](docs/industry-readiness.png)

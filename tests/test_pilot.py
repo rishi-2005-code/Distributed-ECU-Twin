@@ -213,7 +213,10 @@ class Pilot(unittest.TestCase):
     def test_pilot_without_reviewed_alarms(self):
         for i in range(2, 6):
             self.s.call("register", dict(self.a, id="P" + str(i)))
-        self.accept(self.proof("pilot", days=90, missed=0, downtime_min=10))
+        with self.assertRaisesRegex(ValueError, "90 complete"):
+            self.proof("pilot", days=90, missed=0, downtime_min=10)
+        with patch("lab.pilot.field.window", return_value=dict(ready=True, end=self.t)):
+            self.accept(self.proof("pilot", days=90, missed=0, downtime_min=10))
         r = self.industry()
         self.assertEqual(r["targets"][1]["status"], "Met")
         self.assertEqual(r["targets"][2]["status"], "Unavailable")

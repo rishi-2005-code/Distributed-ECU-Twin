@@ -1,0 +1,9 @@
+[Unit]
+Description=NeuroTwin scheduled collect
+
+[Timer]
+OnCalendar=*-*-* *:*:00 UTC
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

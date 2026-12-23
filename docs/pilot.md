@@ -103,6 +103,8 @@ The [ERP example](../examples/pilot/erp.json) targets a customer-controlled HTTP
 
 ## Decide whether to extend a trial
 
+[Check the observation window and independent meter evidence](field.md) before closing the pilot.
+
 Agree a 90-day observation period with the site, preferably on 5–10 comparable pumps. Define independent failure adjudication, alert windows, downtime logs, meter ownership, costs and inspection responsibility before starting. A pilot entry records missed events and downtime. A reviewed snapshot remains current for 30 days. Rates cover the database. Use one installation per pilot cohort. Review the valid interval coverage and site inventory alongside the rates.
 
 The proposed goals are at least 99% valid intervals, 99.5% availability, 90% precision and recall, at most 0.5 false alerts per asset-month, positive net savings and payback under 18 months. The dashboard withholds rates without the relevant evidence. An empty alarm log cannot establish precision or recall. Availability depends on the submitted downtime log.

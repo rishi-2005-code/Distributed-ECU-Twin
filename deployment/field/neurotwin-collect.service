@@ -1,0 +1,19 @@
+[Unit]
+Description=NeuroTwin field collect
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=neurotwin
+WorkingDirectory=/opt/neurotwin
+StateDirectory=neurotwin-field
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+PrivateTmp=yes
+ProtectHome=yes
+Environment=PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
+
+ExecStart=/usr/bin/env /opt/neurotwin/.venv/bin/python -m lab pilot gateway /etc/neurotwin/gateway.json --opc --queue /var/lib/neurotwin-field/queue.sqlite
+TimeoutStartSec=50

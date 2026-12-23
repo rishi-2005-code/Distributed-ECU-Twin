@@ -16,6 +16,18 @@ def add(subs):
     p.set_defaults(handler=run)
     p.add_argument("--db", type=Path, default=Path("runs/fleet.sqlite"))
     commands = p.add_subparsers(dest="task", required=True)
+    commands.add_parser("duration-study")
+    q = commands.add_parser("duration")
+    q.add_argument("--age", type=float, required=True)
+    q.add_argument("--peers", nargs="+", type=float, required=True)
+    q = commands.add_parser("field-test")
+    q.add_argument("--asset", required=True)
+    q.add_argument("--reference", required=True)
+    g = q.add_mutually_exclusive_group(required=True)
+    g.add_argument("--device")
+    g.add_argument("--opc", type=Path)
+    q.add_argument("--samples", type=int, default=10)
+    q.add_argument("--queue", type=Path)
     q = commands.add_parser("qualify")
     q.add_argument("folders", nargs="+", type=Path)
     for key in ("receipt", "reference", "instrument"):
@@ -62,6 +74,12 @@ def execute(a):
     def cfg(path):
         return json.loads(path.read_text())
 
+    from . import field
+
+    if a.task == "duration-study":
+        return field.benchmark()
+    if a.task == "duration":
+        return field.estimate(a.peers, a.age)
     if a.task == "capture":
         sensing.acquire(a.out, a.device, a.rate, a.seconds)
         return dict(path=str(a.out), sha256=acceptance.digest(a.out))
@@ -86,6 +104,42 @@ def execute(a):
         raise ValueError("Select a provisioned site database with --db")
     s = Store(a.db)
     try:
+        if a.task == "field-test":
+            import time
+
+            from ..fleet.store import note, sha
+            from ..works.edge import bench
+            from .ledger import insert
+
+            s.asset(a.asset)
+            ref = note(a.reference)
+            if a.device:
+                kind = "serial-test"
+                result = bench(a.device)
+                if not result["passed"]:
+                    raise ValueError("Firmware response mismatch")
+            else:
+                kind = "opc-test"
+                if not a.queue:
+                    raise ValueError("Specify a dedicated OPC queue")
+                tags = cfg(a.opc)
+                s.one(
+                    "SELECT device FROM devices WHERE asset=? AND device=? AND enabled=1 AND version=?",
+                    (a.asset, tags["device"], tags["version"]),
+                )
+                result = asyncio.run(field.soak(tags, a.queue, a.samples))
+                if result["late"]:
+                    raise ValueError("Acquisition deadlines missed")
+            body = dict(
+                reference=ref,
+                summary=kind,
+                observed=int(time.time()),
+                result=result,
+                asset=a.asset,
+            )
+            with s.db:
+                receipt = insert(s, a.asset, kind, "host-import", body, sha(body))
+            return dict(receipt=receipt, body=body)
         if a.task == "erp":
             return orders.exchange(s, cfg(a.config), a.item, a.send)
         if a.task == "qualify":

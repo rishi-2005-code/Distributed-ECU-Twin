@@ -8,6 +8,7 @@ from ..data import ROOT
 from ..fleet.analysis import number
 from ..fleet.services import pilot
 from ..fleet.store import code, count, dump, note, sha
+from . import field
 from .condition import diagnose, profile, transfer, twin, waste
 
 SCHEMA = """
@@ -25,12 +26,14 @@ TRACKS = {
         "hil": "Four-board serial replay",
         "endurance": "Timing and endurance",
         "environment": "Enclosure and EMC review",
+        "serial-test": "Timed serial firmware regression",
     },
     "Commercial": {
         "scope": "Customer acceptance plan",
         "baseline": "Meter and tariff approval",
         "savings": "Reviewed savings comparison",
         "signoff": "Customer acceptance",
+        "meter": "Independent meter reconciliation",
     },
     "Deployment": {
         "gateway": "Read-only gateway test",
@@ -39,6 +42,7 @@ TRACKS = {
         "offline": "30-day offline replay",
         "erp": "External work order receipt",
         "pilot": "90-day operating record",
+        "opc-test": "OPC UA acquisition run",
     },
 }
 OTHER = {
@@ -110,6 +114,7 @@ def value(s, key, p, exclude=None):
         tariff=tariff,
         cost=cost,
         bands=len(match),
+        band_ids=match,
         coverage=round(min(pre, post) / span, 4),
         expected_kwh=round(expected, 4),
         observed_kwh=round(observed, 4),
@@ -144,14 +149,30 @@ def submit(s, p, actor):
     body = dict(reference=note(p["reference"]), summary=note(p["summary"], 1000))
     if kind == "savings":
         body["comparison"] = value(s, k, p)
+    if kind == "meter":
+        import hashlib
+
+        sheet = note(p["document"], 400000)
+        if hashlib.sha256(p["document"].encode()).hexdigest() != digest:
+            raise ValueError("Reference file digest differs")
+        body["sheet"] = json.loads(sheet)
+        body["meter"] = field.reconcile(
+            s, k, dict(claim=p["claim"], sheet=body["sheet"]), actor
+        )
     if kind == "pilot":
+        run = field.window(s, k, records(s, k))
+        if not run["ready"]:
+            raise ValueError(
+                "Require 90 complete days of accepted edge telemetry after qualification"
+            )
+        body["window"] = run
         if count(p["days"]) != 90:
             raise ValueError("Use the agreed 90 day window")
         body.update(
             days=90,
             missed=count(p["missed"]),
             downtime_min=number(p["downtime_min"], 0, 129600),
-            end=now,
+            end=run["end"],
         )
     if kind == "erp":
         order = s.one(
@@ -161,7 +182,7 @@ def submit(s, p, actor):
         body.update(order, item=p["item"])
     if kind == "offline":
         body["days"] = number(p["days"], 30, 3650)
-    if kind in ("instrument", "hil"):
+    if kind in ("instrument", "hil", "serial-test", "opc-test"):
         raise ValueError(
             "Import instrument and HIL evidence with the host qualification tool"
         )
@@ -206,9 +227,38 @@ def decide(s, p, actor):
     if decision == "Accepted":
         if row["expires"] and row["expires"] <= now:
             raise ValueError("Expired evidence")
+        if row["kind"] == "pilot":
+            body = json.loads(row["body"])
+            if (
+                not body.get("window")
+                or field.window(s, row["asset"], records(s, row["asset"]), body["end"])
+                != body["window"]
+            ):
+                raise ValueError("Observation window changed")
+        if row["kind"] == "meter":
+            body = json.loads(row["body"])
+            m = body["meter"]
+            if actor in m["excluded"]:
+                raise PermissionError(
+                    "Review must be independent of the original claim"
+                )
+            if (
+                field.reconcile(
+                    s,
+                    row["asset"],
+                    dict(claim=m["claim"], sheet=body["sheet"]),
+                    row["author"],
+                    row["id"],
+                )
+                != m
+            ):
+                raise ValueError("Meter reconciliation changed")
         if row["kind"] == "savings":
             old = json.loads(row["body"])["comparison"]
-            if old != value(s, row["asset"], old, row["id"]):
+            current = value(s, row["asset"], old, row["id"])
+            if "band_ids" not in old:
+                current.pop("band_ids")
+            if old != current:
                 raise ValueError("Comparison changed. Reject and resubmit")
     s.sql(
         "UPDATE proofs SET status=?,reviewer=?,decision=?,reviewed=? WHERE id=?",
@@ -273,6 +323,12 @@ def review(s, k):
         if r["kind"] == "savings" and r["status"] == "Accepted"
     ]
     report = accepted.get("pilot", {}).get("body", {})
+    progress = field.window(s, k, proofs)
+    if report and not report.get("window"):
+        report = {}
+        next(r for r in checks["Deployment"] if r["kind"] == "pilot")["status"] = (
+            "Legacy summary"
+        )
     metrics = pilot(
         s, dict(days=90, missed=report.get("missed")), end=report.get("end")
     )
@@ -345,9 +401,12 @@ def review(s, k):
         lambda x: x < 18,
     )
     if report and not ready_window:
-        checks["Deployment"][-1]["status"] = "Expired"
+        next(r for r in checks["Deployment"] if r["kind"] == "pilot")["status"] = (
+            "Expired"
+        )
     return dict(
         targets=targets,
+        observation=progress,
         examples=json.loads((ROOT / "reports/pilot-examples.json").read_text())
         if s.demo
         else None,
@@ -369,6 +428,22 @@ def review(s, k):
         energy_flags=waste(a),
         metrics=metrics,
         billing=dict(
+            reconciled=[
+                dict(
+                    id=r["id"],
+                    net_inr=r["body"]["meter"]["net_inr"],
+                    lower_inr=r["body"]["meter"]["lower_inr"],
+                )
+                for r in proofs
+                if r["kind"] == "meter"
+                and r["status"] == "Accepted"
+                and any(
+                    c["kind"] == "savings"
+                    and c["status"] == "Accepted"
+                    and c["id"] == r["body"]["meter"]["claim"]
+                    for c in proofs
+                )
+            ],
             comparisons=len(claims),
             net_inr=net,
         ),
