@@ -1,3 +1,4 @@
+export ORT_DISABLE_TELEMETRY := 1
 CXX ?= c++
 CXXFLAGS ?= -std=c++11 -O2 -Wall -Wextra -Werror -pedantic
 INCLUDE = -Ifirmware/include
@@ -84,3 +85,10 @@ water-cad:
 	kicad-cli pcb export gerbers -l F.Cu,B.Cu,F.Mask,B.Mask,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,Edge.Cuts -o build/water/fab/ hardware/pump/carrier.kicad_pcb
 	kicad-cli pcb export drill -o build/water/fab/ hardware/pump/carrier.kicad_pcb
 	$(PYTHON) -m zipfile -c build/water/carrier-review.zip build/water/fab
+
+.PHONY: water-review
+water-review: water-cad
+	kicad-cli pcb export step --board-only --force -o build/water/carrier.step hardware/pump/carrier.kicad_pcb
+	kicad-cli pcb export pos --format csv --units mm --side front -o build/water/placement.csv hardware/pump/carrier.kicad_pcb
+	openscad -o build/water/plate.stl hardware/pump/plate.scad
+	$(PYTHON) tools/water_pack.py

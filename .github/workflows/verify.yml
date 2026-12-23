@@ -1,5 +1,7 @@
 name: NeuroTwin Industrial Intelligence
 on: [push, pull_request, workflow_dispatch]
+env:
+  ORT_DISABLE_TELEMETRY: "1"
 permissions:
   contents: read
 jobs:

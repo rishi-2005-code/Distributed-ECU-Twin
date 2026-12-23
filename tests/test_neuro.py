@@ -1,6 +1,7 @@
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -104,6 +105,7 @@ class Studies(unittest.TestCase):
         importlib.util.find_spec("onnxruntime"), "Requires ONNX Runtime"
     )
     def test_onnx(self):
+        self.assertEqual(os.environ["ORT_DISABLE_TELEMETRY"], "1")
         import onnxruntime as ort
 
         ort.disable_telemetry_events()

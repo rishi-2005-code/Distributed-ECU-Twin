@@ -184,6 +184,7 @@ def physical():
 
 def parity(model, x, dest):
     import onnxruntime as rt
+    rt.disable_telemetry_events()
 
     torch.onnx.export(
         model.eval(),
