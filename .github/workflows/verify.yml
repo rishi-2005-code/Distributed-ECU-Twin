@@ -34,6 +34,8 @@ jobs:
             build/NeuroTwin-Industrial-Intelligence-Bench.html
             build/NeuroTwin-Industrial-Intelligence.html
             build/NeuroTwin-Engineering.html
+            build/NeuroTwin-Pump-Twin.html
+            build/pump*.png
             build/engineering.png
             build/engineering-mobile.png
             build/works-*.json
