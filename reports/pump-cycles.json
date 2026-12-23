@@ -1,0 +1,101 @@
+{
+  "dataset": "UCI 447 \u2022 hydraulic test rig",
+  "source": "https://doi.org/10.24432/C5CW21",
+  "sha256": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+  "inputs": {
+    "power": [
+      "EPS1"
+    ],
+    "combined": [
+      "EPS1",
+      "FS1",
+      "PS1",
+      "VS1",
+      "TS1"
+    ]
+  },
+  "target": "Internal pump leakage",
+  "labels": [
+    "None",
+    "Weak",
+    "Severe"
+  ],
+  "folds": [
+    {
+      "held_cooler_pct": 3,
+      "cycles": 732,
+      "leakage_macro_f1": {
+        "power": 0.2587,
+        "combined": 0.547
+      },
+      "power_flow_mae_lpm": 1.1318,
+      "median_flow_mae_lpm": 1.1641
+    },
+    {
+      "held_cooler_pct": 20,
+      "cycles": 732,
+      "leakage_macro_f1": {
+        "power": 0.2371,
+        "combined": 0.5926
+      },
+      "power_flow_mae_lpm": 0.1131,
+      "median_flow_mae_lpm": 0.1162
+    },
+    {
+      "held_cooler_pct": 100,
+      "cycles": 741,
+      "leakage_macro_f1": {
+        "power": 0.2382,
+        "combined": 0.9797
+      },
+      "power_flow_mae_lpm": 0.1005,
+      "median_flow_mae_lpm": 0.1186
+    }
+  ],
+  "overall": {
+    "cycles": 2205,
+    "leakage_macro_f1": {
+      "power": 0.2451,
+      "combined": 0.7496
+    },
+    "power_flow_mae_lpm": 0.447,
+    "median_flow_mae_lpm": 0.4649
+  },
+  "confusion_actual_by_prediction": {
+    "power": [
+      [
+        1213,
+        1,
+        7
+      ],
+      [
+        489,
+        0,
+        3
+      ],
+      [
+        486,
+        0,
+        6
+      ]
+    ],
+    "combined": [
+      [
+        1208,
+        9,
+        4
+      ],
+      [
+        83,
+        169,
+        240
+      ],
+      [
+        1,
+        10,
+        481
+      ]
+    ]
+  },
+  "limits": "One oil rig. Cooler condition held out. Flow regression uses only motor power. No water pump, field or lifetime validation."
+}

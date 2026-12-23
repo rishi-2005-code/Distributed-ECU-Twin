@@ -12,6 +12,9 @@ def add(subs):
     root.set_defaults(handler=run)
     sub = root.add_subparsers(dest="task", required=True)
     sub.add_parser("example")
+    q = sub.add_parser("cycles")
+    q.add_argument("archive", type=Path)
+    q.add_argument("--watts", type=Path)
     q = sub.add_parser("attest")
     q.add_argument("packet", type=Path)
     q.add_argument("--private", type=Path, required=True)
@@ -34,7 +37,15 @@ def add(subs):
 
 
 def run(a):
-    if a.task == "attest":
+    if a.task == "cycles":
+        from . import cycles
+
+        result = (
+            cycles.predict(a.archive, read(a.watts))
+            if a.watts
+            else cycles.evaluate(a.archive)
+        )
+    elif a.task == "attest":
         from cryptography.hazmat.primitives.serialization import load_pem_private_key
 
         from .witness import sign

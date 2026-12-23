@@ -2,6 +2,7 @@
 
 import json
 
+from ..data import ROOT
 from ..pilot import field, ledger
 from . import access, planner, twin, witness
 
@@ -51,6 +52,11 @@ def handle(s, op, p, actor):
                 except (ValueError, PermissionError):
                     evaluator["receipt"] = None
         return dict(
+            measured=json.loads((ROOT / "reports/pump-cycles.json").read_text())[
+                "overall"
+            ]
+            if s.demo
+            else None,
             exercises=twin.library() if s.demo else [],
             plan=planner.example() if s.demo else None,
             latest=latest(s, k) if k else None,
