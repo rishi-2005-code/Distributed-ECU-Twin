@@ -53,6 +53,7 @@ OTHER = {
     "release",
     "diagram",
     "calibration-rul",
+    "pump-bench",
 }
 KINDS = set().union(*TRACKS.values(), OTHER)
 
@@ -182,7 +183,7 @@ def submit(s, p, actor):
         body.update(order, item=p["item"])
     if kind == "offline":
         body["days"] = number(p["days"], 30, 3650)
-    if kind in ("instrument", "hil", "serial-test", "opc-test"):
+    if kind in ("instrument", "hil", "serial-test", "opc-test", "pump-bench"):
         raise ValueError(
             "Import instrument and HIL evidence with the host qualification tool"
         )

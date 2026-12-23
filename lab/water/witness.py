@@ -106,6 +106,18 @@ def packet(s, k):
         missed=body["missed"],
         downtime_min=body["downtime_min"],
         samples=stream.hexdigest(),
+        bench=next(
+            (
+                dict(
+                    raw=r["digest"],
+                    profile=r["body"]["profile"],
+                    reviewed=r["reviewed"],
+                )
+                for r in accepted
+                if r["kind"] == "pump-bench" and r["reviewed"] <= window["start"]
+            ),
+            None,
+        ),
         comparisons=savings,
     )
 

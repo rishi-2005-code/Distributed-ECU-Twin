@@ -108,3 +108,52 @@ def qualify(raw, profile):
         within_limits=not any(w["failed"] for w in windows),
         windows=windows,
     )
+
+
+# Regression stream from firmware/native/water_capture.cpp. This detects accidental
+# fixture submission, and is deliberately not a claim of hardware attestation.
+FIXTURE = "97e3f3cc9fd8201d4118751ae0735dbe2e3c5c3862cf5a5847990e36db987c7d"
+
+
+def site_capture(raw, profile):
+    from ..fleet.store import note
+
+    if (
+        note(profile["instrument"]) == "fixture-only"
+        or hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest() == FIXTURE
+    ):
+        raise ValueError("Training data cannot be submitted")
+    report = qualify(raw, profile)
+    if not report["within_limits"]:
+        raise ValueError("Reference mismatch")
+    return report
+
+
+def submit(s, asset, raw, profile):
+    """Host-only proof intake. Never overwrite an accepted record."""
+    import time
+
+    from ..fleet.store import note, sha
+    from ..pilot.ledger import insert
+
+    report = site_capture(raw, profile)
+    if profile["asset"] != asset:
+        raise ValueError("Capture asset mismatch")
+    now = int(time.time())
+    start = whole(profile["valid_from"], 1, now)
+    captured = whole(profile["captured_utc"], start, now)
+    expiry = whole(profile["expires"], now + 1, 253402300799)
+    if captured + (report["frames"] - 1) * 0.1 > now + 1:
+        raise ValueError("Capture not complete")
+    body = dict(
+        reference=note(profile["reference"]),
+        summary="P1 channel and reference check • provenance review required",
+        captured_utc=captured,
+        profile=sha(profile),
+        report=report,
+    )
+    with s.lock, s.db:
+        s.sql("BEGIN IMMEDIATE")
+        return insert(
+            s, asset, "pump-bench", "host-import", body, report["sha256"], expiry
+        )

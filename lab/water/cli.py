@@ -22,10 +22,13 @@ def add(subs):
     capture.add_argument("--device", required=True)
     capture.add_argument("--frames", type=int, required=True)
     capture.add_argument("--out", type=Path, required=True)
-    for name in ("qualify", "from-bench"):
+    for name in ("qualify", "from-bench", "submit"):
         q = sub.add_parser(name)
         q.add_argument("raw", type=Path)
         q.add_argument("profile", type=Path)
+        if name == "submit":
+            q.add_argument("--db", required=True, type=Path)
+            q.add_argument("--asset", required=True)
         if name == "from-bench":
             q.add_argument("parameters", type=Path)
             q.add_argument("--window", type=int, required=True)
@@ -66,12 +69,25 @@ def run(a):
         if a.raw.stat().st_size > 4_032_000:
             raise ValueError("Oversized capture")
         profile = read(a.profile)
-        result = bench.qualify(a.raw.read_bytes(), profile)
-        if a.task == "from-bench":
-            if not result["within_limits"] or not 0 < a.window < len(result["windows"]):
+        raw = a.raw.read_bytes()
+        if a.task == "submit":
+            from ..fleet.store import Store
+
+            if not a.db.is_file():
+                raise ValueError("Select an existing site database")
+            store = Store(a.db)
+            try:
+                result = bench.submit(store, a.asset, raw, profile)
+            finally:
+                store.db.close()
+        elif a.task == "qualify":
+            result = bench.qualify(raw, profile)
+        elif a.task == "from-bench":
+            result = bench.site_capture(raw, profile)
+            if not 0 < a.window < len(result["windows"]):
                 raise ValueError("Require qualified running window")
             params = read(a.parameters)
-            if params["origin"] != "import" or profile["instrument"] == "fixture-only":
+            if params["origin"] != "import":
                 raise ValueError("Use your site's calibration and operating reference")
             x = params["pump_twin"]
             x.update(

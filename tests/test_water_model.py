@@ -67,3 +67,18 @@ class Water(unittest.TestCase):
         p["spec"]["bearing"] = "other"
         with self.assertRaises(ValueError):
             model.lifetime(**p)
+
+    def test_power_features(self):
+        import numpy as np
+
+        from lab.water.cycles import features, predict
+
+        a = np.arange(120, dtype=float).reshape(2, 60)
+        np.testing.assert_allclose(features(a)[0], features(a[:1])[0])
+        with self.assertRaises(ValueError):
+            features(a[:, :59])
+        with self.assertRaises(ValueError):
+            predict(None, [10, 9])
+        a[0, 0] = float("nan")
+        with self.assertRaises(ValueError):
+            features(a)

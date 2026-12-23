@@ -40,9 +40,19 @@ def handle(s, op, p, actor):
         if k:
             s.asset(k)
         run = None
+        bench = None
         evaluator = None
         if not s.demo and k:
-            run = field.window(s, k, ledger.records(s, k))
+            records = ledger.records(s, k)
+            run = field.window(s, k, records)
+            bench = next(
+                (
+                    dict(status=r["status"], raw=r["digest"])
+                    for r in records
+                    if r["kind"] == "pump-bench"
+                ),
+                None,
+            )
             evaluator = s.one(
                 "SELECT organisation FROM evaluators WHERE asset=?", (k,), False
             )
@@ -62,6 +72,7 @@ def handle(s, op, p, actor):
             latest=latest(s, k) if k else None,
             devices=access.devices(s),
             trial=run,
+            bench=bench,
             evaluator=evaluator,
             clients=s.many(
                 "SELECT client,site,expires,revoked FROM partners ORDER BY client"
