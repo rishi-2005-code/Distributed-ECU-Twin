@@ -6,6 +6,16 @@ This laboratory project combines a DC motor–generator simulator, a three-phase
 
 [NeuroTwin Industrial Intelligence experiments](docs/neuro.md) · [Plant twin and planning](docs/plant.md) · [Fleet and maintenance guide](docs/fleet.md) · [Industrial laboratory guide](docs/industry.md) · [Safety and validation](docs/assurance.md) · [ESP32 bench](docs/hardware.md) · [CAN breakout](hardware/hub/README.md) · [Automated checks](.github/workflows/verify.yml)
 
+## Motor and pump workbench
+
+**Can extra shaft drag hide lost flow?** Under **Fleet → Pump twin**, choose **Combined** at 85% speed. Compare the flow meter with the drive-only estimate and inspect the impeller in 3D. Replay 15 synthetic cases and explore how temperature and loading change the remaining-life estimate.
+
+[Try the experiment and review limits](docs/pump.md) · [P1 carrier and bench](hardware/pump/README.md) · [Measured hydraulic benchmark](reports/pump-cycles.json) · [OEM equipment API](docs/oem-v1.yaml)
+
+![Motor and pump twin showing a delivery restriction](docs/pump-twin.png)
+
+Run `make offline` after installation and open `build/NeuroTwin-Pump-Twin.html`. On a separate site database, the same workspace accepts imported readings, plans maintenance, manages recorder policies, and verifies external pilot opinions. The board and bench are unbuilt designs. Customer operation and savings require independent evidence.
+
 ## Engineering studies
 
 **Could a pump repair prevent an overflow?** In the synthetic storm experiment, restoring the second pump's modeled flow curve reduced overflow from 49.71% to 23.05% of 2,048 paired runs. Explore what still overflows and which assumptions drive the result.

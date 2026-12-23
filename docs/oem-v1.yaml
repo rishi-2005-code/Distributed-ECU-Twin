@@ -1,0 +1,67 @@
+openapi: 3.0.3
+info:
+  title: NeuroTwin Industrial Intelligence OEM equipment
+  version: 1.0.0
+paths:
+  /fleet/oem/v1/equipment:
+    get:
+      operationId: equipment
+      description: One active tenant and site per grant. Only the equipment aliases in the grant are visible. Polling returns current state.
+      security:
+        - equipmentToken: []
+      parameters:
+        - in: query
+          name: after
+          description: The previous page's next value
+          schema:
+            type: string
+            maxLength: 63
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: Page ordered by equipment alias
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [schema, equipment, next]
+                properties:
+                  schema:
+                    type: string
+                    enum: [nt.equipment.v1]
+                  equipment:
+                    type: array
+                    items:
+                      type: object
+                      required: [equipment, state, last, open_orders]
+                      properties:
+                        equipment:
+                          type: string
+                        state:
+                          type: string
+                        last:
+                          type: integer
+                          format: int64
+                          nullable: true
+                          description: Last observation time, Unix seconds
+                        open_orders:
+                          type: integer
+                          minimum: 0
+                  next:
+                    type: string
+                    nullable: true
+        '400':
+          description: Invalid limit or stale cursor
+        '403':
+          description: Unknown, inactive or out-of-scope grant
+components:
+  securitySchemes:
+    equipmentToken:
+      type: http
+      scheme: bearer
