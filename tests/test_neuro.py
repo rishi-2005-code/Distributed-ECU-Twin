@@ -106,6 +106,7 @@ class Studies(unittest.TestCase):
     def test_onnx(self):
         import onnxruntime as ort
 
+        ort.disable_telemetry_events()
         sess = ort.InferenceSession(
             str(ROOT / "research/graph.onnx"), providers=["CPUExecutionProvider"]
         )

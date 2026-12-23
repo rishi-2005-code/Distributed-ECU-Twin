@@ -157,6 +157,7 @@ def inspect_csv(path, onset, candidate=None, onnx=False):
             import onnxruntime as ort
         except ImportError as e:
             raise ValueError("Install onnxruntime for portable inference") from e
+        ort.disable_telemetry_events()
         session = ort.InferenceSession(
             str(MODEL.with_name("graph.onnx")), providers=["CPUExecutionProvider"]
         )
