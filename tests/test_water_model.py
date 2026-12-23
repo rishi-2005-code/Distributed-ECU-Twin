@@ -41,6 +41,7 @@ class Water(unittest.TestCase):
             b["sensorless"]["estimated_m3h"],
         )
         x = p["baseline"]
+        self.assertEqual(model.diagnose(x, dict(x, kw=0.0001))["state"], "Withheld")
         self.assertEqual(model.diagnose(dict(x, case_c=80), x)["state"], "Unresolved")
         self.assertEqual(
             model.diagnose(dict(x, case_c=80, cooling_mps=0.1), dict(x, cooling_mps=2))[

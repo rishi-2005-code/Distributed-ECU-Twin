@@ -64,6 +64,8 @@ def diagnose(row, baseline):
     def unknown(why):
         return dict(state="Withheld", reason=why, hypotheses=[], signals=[])
 
+    if b["head_m"] * b["flow_m3h"] * 9.80665 / 3600 > b["kw"]:
+        return unknown("Check healthy reference power balance")
     if not x["kw"] or abs(x["rpm"] / b["rpm"] - 1) > 0.05:
         return unknown("Need matched running speed")
     efficiency = x["flow_m3h"] * x["head_m"] * 9.80665 / 3600 / x["kw"]

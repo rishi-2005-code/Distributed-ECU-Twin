@@ -67,7 +67,9 @@ def check(browser, host, offline):
                     expect(page.locator('[data-wt="split"]')).to_have_text("Assemble")
                     page.click('[data-wt="home"]')
                 page.screenshot(
-                    path="build/pump-mobile.png" if mobile else "build/pump.png",
+                    path="build/pump-twin-mobile.png"
+                    if mobile
+                    else "build/pump-twin.png",
                     full_page=True,
                 )
                 page.select_option("#wt-mode", "Bearing drag")

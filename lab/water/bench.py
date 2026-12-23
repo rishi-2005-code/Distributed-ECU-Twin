@@ -105,6 +105,7 @@ def qualify(raw, profile):
         instrument=profile["instrument"],
         sha256=hashlib.sha256(raw).hexdigest(),
         frames=len(rows),
+        elapsed_ms=(rows[-1]["ms"] - rows[0]["ms"]) % 2**32,
         within_limits=not any(w["failed"] for w in windows),
         windows=windows,
     )
@@ -143,7 +144,7 @@ def submit(s, asset, raw, profile):
     start = whole(profile["valid_from"], 1, now)
     captured = whole(profile["captured_utc"], start, now)
     expiry = whole(profile["expires"], now + 1, 253402300799)
-    if captured + (report["frames"] - 1) * 0.1 > now + 1:
+    if captured + report["elapsed_ms"] / 1000 > now + 1:
         raise ValueError("Capture not complete")
     body = dict(
         reference=note(profile["reference"]),

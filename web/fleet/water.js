@@ -486,8 +486,15 @@ function pumpDesk(pack) {
   const current = () => (training ? mode : "Imported study");
   const assetKey = selected;
   const nav = document.querySelector('nav [data-tab="water"]');
-  nav.parentElement.scrollLeft =
-    nav.offsetLeft - nav.parentElement.offsetLeft - 12;
+  const keepActiveVisible = new ResizeObserver(() => {
+    if (nav.getAttribute("aria-selected") === "true") {
+      const strip = nav.parentElement;
+      strip.scrollLeft =
+        nav.offsetLeft -
+        strip.offsetLeft -
+        (strip.clientWidth - nav.offsetWidth) / 2;
+    }
+  });
 
   const jsonBox = (id, title, value) =>
     `<label>${E(title)}<textarea id="wt-${id}" rows="8" spellcheck="false">${E(JSON.stringify(value, null, 2))}</textarea></label>`;
@@ -935,5 +942,11 @@ function pumpDesk(pack) {
     }
   };
   page(0);
-  return { close };
+  keepActiveVisible.observe(nav.parentElement);
+  return {
+    close() {
+      keepActiveVisible.disconnect();
+      close();
+    },
+  };
 }

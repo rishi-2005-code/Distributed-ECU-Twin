@@ -1720,11 +1720,18 @@ footer {
     min-height: 36px;
   }
   .wt-top > div {
-    flex-wrap: wrap;
-    gap: 1px;
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .wt-top > div button:nth-child(n + 4) {
+    grid-column: span 3;
   }
   .wt-top > div button {
-    padding: 8px 9px;
+    grid-column: span 2;
+    white-space: normal;
+    padding: 6px 3px;
     font-size: 12px;
   }
   .wt-top > div button[aria-pressed="true"] {

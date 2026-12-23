@@ -16,6 +16,7 @@ class Recorder(unittest.TestCase):
         r = qualify(self.raw, self.profile)
         self.assertTrue(r["within_limits"])
         self.assertEqual(r["frames"], 90)
+        self.assertEqual(r["elapsed_ms"], 8900)
         self.profile["uncertainty"][5] = 2.01
         self.assertFalse(qualify(self.raw, self.profile)["within_limits"])
 
