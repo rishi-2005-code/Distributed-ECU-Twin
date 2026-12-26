@@ -1,5 +1,7 @@
 import unittest
+
 from sensor_time_audit import audit
+
 
 class TimeAuditTests(unittest.TestCase):
     def test_boundary(self):

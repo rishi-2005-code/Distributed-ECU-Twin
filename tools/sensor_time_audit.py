@@ -1,6 +1,7 @@
 """Inspect one sensor stream's timestamps in seconds; never modifies data."""
 import math
 
+
 def audit(timestamps, max_gap):
     if not math.isfinite(max_gap) or max_gap <= 0:
         raise ValueError("positive finite max_gap required")
